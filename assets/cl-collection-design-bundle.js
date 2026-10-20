@@ -443,6 +443,12 @@
       grid.classList.add('cl-cdb__design-grid');
       designs.forEach(function (design) { renderDesignButton(design, grid); });
     }
+    if (designs.length) {
+      choose(designs[0], grid.querySelector('.cl-cdb__design'));
+      if (designLayout === 'dropdown' && designs.length === 1) {
+        grid.querySelector('[data-cl-cdb-design-combo]').hidden = true;
+      }
+    }
     window.addEventListener('resize', fitPreview);
 
     addButton.addEventListener('click', function () {
