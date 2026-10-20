@@ -1,0 +1,32 @@
+{%- comment -%}
+  cl-customizer-pricing — the "Buy More, Save More" order summary. One of the
+  split customizer blocks. Place anywhere in GemPages (typically just above the
+  Add-to-Cart block):
+      {% render 'cl-customizer-pricing' %}
+  REQUIRES {% render 'cl-customizer-bootstrap' %} once on the same page.
+
+  The engine (cl-ai-hat-ai.js → updateTotals) fills these four hooks live as the
+  customer changes quantities:
+    [data-cl-ai-price-qty]  — total hats selected (big number)
+    [data-cl-ai-price-unit] — discounted per-hat price
+    [data-cl-ai-price-sub]  — discounted subtotal
+    [data-cl-ai-price-next] — the upsell bar ("Order N more … $X each" / "You saved …")
+  Styling lives in cl-ai-hat-ai.css (.cl-ai-b__pricing / .cl-ai-b__pr-*).
+{%- endcomment -%}
+<div class="cl-ai cl-ai--block">
+  <div class="cl-ai-b__pricing">
+    <div class="cl-ai-b__pr-row cl-ai-b__pr-row--rule">
+      <span class="cl-ai-b__pr-k">Selected</span>
+      <span class="cl-ai-b__pr-sel"><b data-cl-ai-price-qty>0</b> hats</span>
+    </div>
+    <div class="cl-ai-b__pr-row cl-ai-b__pr-row--rule">
+      <span class="cl-ai-b__pr-k">Price each</span>
+      <span class="cl-ai-b__pr-unit" data-cl-ai-price-unit>$0.00</span>
+    </div>
+    <div class="cl-ai-b__pr-next" data-cl-ai-price-next></div>
+    <div class="cl-ai-b__pr-row cl-ai-b__pr-row--top">
+      <span class="cl-ai-b__pr-k cl-ai-b__pr-k--sub">Subtotal</span>
+      <span class="cl-ai-b__pr-sub" data-cl-ai-price-sub>$0.00</span>
+    </div>
+  </div>
+</div>
