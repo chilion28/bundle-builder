@@ -6,13 +6,15 @@
 
   Product configuration:
     custom.bundle_mode = collection_design
-    custom.bundle_design_collection = one collection reference
+    custom.bundle_designs = optional list.product_reference (curated designs)
+    custom.bundle_design_collection = fallback collection reference
     custom.bundle_components = list.variant_reference
     custom.bundle_component_multiplier = integer (1 for 3-pack, 2 for 6-pack)
 {%- endcomment -%}
 
 {%- assign cdb_mode = product.metafields.custom.bundle_mode.value | default: product.metafields.custom.bundle_mode -%}
 {%- assign cdb_collection = product.metafields.custom.bundle_design_collection.value -%}
+{%- assign cdb_designs = product.metafields.custom.bundle_designs.value -%}
 {%- assign cdb_components = product.metafields.custom.bundle_components.value -%}
 {%- assign cdb_multiplier = product.metafields.custom.bundle_component_multiplier.value | default: 1 | plus: 0 -%}
 {%- if cdb_multiplier < 1 -%}{%- assign cdb_multiplier = 1 -%}{%- endif -%}
@@ -22,7 +24,9 @@
 
 {%- if cdb_mode != 'collection_design' -%}
   <div class="cl-cdb__notice">This product is not configured as a collection design bundle.</div>
-{%- elsif cdb_collection == blank or cdb_components == blank -%}
+{%- elsif cdb_components == blank -%}
+  <div class="cl-cdb__notice">Bundle configuration is incomplete.</div>
+{%- elsif cdb_designs == blank and cdb_collection == blank -%}
   <div class="cl-cdb__notice">Bundle configuration is incomplete.</div>
 {%- else -%}
   <div class="cl-cdb">

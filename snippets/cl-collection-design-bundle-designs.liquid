@@ -1,4 +1,8 @@
 {%- assign cdb_collection = product.metafields.custom.bundle_design_collection.value -%}
+{%- assign cdb_designs = product.metafields.custom.bundle_designs.value -%}
+{%- if cdb_designs == blank -%}
+  {%- assign cdb_designs = cdb_collection.products -%}
+{%- endif -%}
 {%- assign cdb_components = product.metafields.custom.bundle_components.value -%}
 {%- assign cdb_multiplier = product.metafields.custom.bundle_component_multiplier.value | default: 1 | plus: 0 -%}
 {%- if cdb_multiplier < 1 -%}{%- assign cdb_multiplier = 1 -%}{%- endif -%}
@@ -26,7 +30,7 @@
     <script type="application/json" data-cl-cdb-designs>
       [
         {%- assign emitted_design = false -%}
-        {%- for design in cdb_collection.products -%}
+        {%- for design in cdb_designs -%}
           {%- if design.type contains 'Hat' -%}
             {%- if emitted_design -%},{%- endif -%}
             {
