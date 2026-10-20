@@ -1,4 +1,4 @@
-/* cl-ai-hat-ai build: 2026-10-20a (preview aspect: config-only inline) */
+/* cl-ai-hat-ai build: 2026-10-20b (AI path fully clears manual text) */
 /* Create Your AI Hat — builder behaviour.
  * Self-contained. Loaded by snippets/cl-ai-hat-builder.liquid.
  *
@@ -928,7 +928,17 @@
     // manual "Add text" row and force the caption off. Upload path is unchanged.
     var textRow = (textToggle && textToggle.closest) ? textToggle.closest('.cl-ai-ed__textrow') : null;
     if (textRow) textRow.hidden = !!state.aiSource;
-    if (state.aiSource) { state.text = ''; }
+    // AI path: fully wipe any caption — not just state.text. A value typed in a
+    // prior (non-AI) attempt otherwise lingers in the hidden input/prop and leaks
+    // into the order as "Custom Text" even though the row is hidden.
+    if (state.aiSource) {
+      state.text = '';
+      if (textInput) textInput.value = '';
+      if (textToggle) textToggle.checked = false;
+      if (textGroup) textGroup.hidden = true;
+      if (propText) propText.value = '';
+      if (propTextColor) propTextColor.value = '';
+    }
     // Reflect any existing caption in the modal's text controls.
     if (textToggle) textToggle.checked = !!state.text;
     if (textGroup) textGroup.hidden = !state.text;
@@ -2015,8 +2025,8 @@
         if (propAiStyle && propAiStyle.value) props['_AI Style'] = propAiStyle.value;
         if (propAiAspect && propAiAspect.value) props['_AI Aspect Ratio'] = propAiAspect.value;
       }
-      if (state.text) {                       // ~90% of orders have no patch text
-        props['Custom Text'] = state.text;
+      if (state.text && !state.aiSource) {    // ~90% of orders have no patch text;
+        props['Custom Text'] = state.text;    // AI path never carries manual text
         props['Text Color'] = state.textFill;
         props['Text Outline'] = state.textOutline;
       }
