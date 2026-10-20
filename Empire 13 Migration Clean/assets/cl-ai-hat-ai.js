@@ -1,4 +1,4 @@
-/* cl-ai-hat-ai build: 2026-10-19b (force cache-bust) */
+/* cl-ai-hat-ai build: 2026-10-20a (preview aspect: config-only inline) */
 /* Create Your AI Hat — builder behaviour.
  * Self-contained. Loaded by snippets/cl-ai-hat-builder.liquid.
  *
@@ -1674,7 +1674,13 @@
     var shape = sh(state.shape);
     if (!cfgSlugs[shape]) return;
     var win = WINDOW[shape]; if (!win) return;
-    patchframe.style.aspectRatio = String(frameAspect(state.shape));
+    // Only pin an inline aspect-ratio when the config explicitly declares one
+    // (e.g. pendant). Otherwise leave it to the per-shape CSS crop rule
+    // (.cl-ai-pf[data-shape="…"]) — writing frameAspect()'s ||1 fallback inline
+    // would force a square box and beat that crop (inline > stylesheet), which
+    // stretched the rectangle frame PNG with its stitch borders showing.
+    if (FRAME_ASPECT[shape]) patchframe.style.aspectRatio = String(FRAME_ASPECT[shape]);
+    else patchframe.style.removeProperty('aspect-ratio');
     var fr = patchframe.querySelector('.cl-ai-pf__frame[data-frame="' + shape + '"]');
     if (fr) {
       fr.style.setProperty('display', 'block', 'important');

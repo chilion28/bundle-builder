@@ -123,9 +123,12 @@
 /* Preview only: crop each square frame PNG to its tan-bezel bounds (object-fit:
    cover, bezel is ~vertically centred) + a per-shape aspect ratio, so the patch
    fills the preview with no empty margin. The editor-modal frames are untouched. */
-.cl-ai-pf[data-shape="rectangle"]{aspect-ratio:1.777/1}
-.cl-ai-pf[data-shape="square"]{aspect-ratio:1.24/1}
-.cl-ai-pf[data-shape="hexagon"]{aspect-ratio:1.746/1}
+/* !important so these tuned preview crops beat the engine's inline aspect-ratio
+   (written from config.frame_aspect, which is 1 for the square-PNG shapes and
+   would otherwise show the frame PNG's full square incl. its stitch borders). */
+.cl-ai-pf[data-shape="rectangle"]{aspect-ratio:1.777/1 !important}
+.cl-ai-pf[data-shape="square"]{aspect-ratio:1.24/1 !important}
+.cl-ai-pf[data-shape="hexagon"]{aspect-ratio:1.746/1 !important}
 /* Pendant: portrait. Frame is padded to a 950x950 square (engine assumes square
    frames); cover-crop the transparent sides to show just the pendant. */
 .cl-ai-pf[data-shape="pendant"]{aspect-ratio:500/884}
@@ -231,9 +234,10 @@
 .cl-ai-b__field{margin-bottom:20px}
 .cl-ai-b__field--qty{max-width:170px}
 .cl-ai-b__label{display:block;font-weight:700;font-size:14px;margin-bottom:9px}
-.cl-ai-b__pills{display:flex;gap:10px;flex-wrap:wrap}
-.cl-ai-b__pill{flex:1;min-width:96px;background:#fff;border:1.5px solid var(--line);border-radius:10px;
-  padding:12px 10px;font-weight:600;font-size:14px;color:#374151;transition:.15s}
+.cl-ai-b__pills{display:flex;gap:8px;flex-wrap:nowrap}
+.cl-ai-b__pill{flex:1 1 0;min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:10px;
+  padding:11px 6px;font-weight:600;font-size:13px;line-height:1.2;color:#374151;transition:.15s;
+  text-align:center;white-space:normal}
 .cl-ai-b__pill:hover{border-color:#9dd6f4}
 .cl-ai-b__pill.is-active{border-color:var(--green);background:#e4f4fd;color:var(--green-dk);box-shadow:inset 0 0 0 1px var(--green)}
 
@@ -511,8 +515,10 @@
 .gps .cl-ai .cl-ai-b__pills,
 .gps .cl-ai .cl-ai-b__shapes,
 .gps .cl-ai .cl-ai-b__placed-actions{margin-bottom:10px}
-.gps .cl-ai .cl-ai-b__pill{display:block;background:#fff;color:#374151;border:1.5px solid var(--line);
-  border-radius:10px;padding:12px 10px;font-size:14px;font-weight:600;line-height:normal}
+/* Keep all style pills on one row — never wrap "Signature Series" to its own line. */
+.gps .cl-ai .cl-ai-b__pills{flex-wrap:nowrap!important;gap:8px!important}
+.gps .cl-ai .cl-ai-b__pill{flex:1 1 0!important;min-width:0!important;display:block;background:#fff;color:#374151;border:1.5px solid var(--line);
+  border-radius:10px;padding:11px 6px;font-size:13px;font-weight:600;line-height:1.2;text-align:center;white-space:normal}
 .gps .cl-ai .cl-ai-b__pill:hover{border-color:#9dd6f4}
 .gps .cl-ai .cl-ai-b__pill.is-active{background:#e4f4fd;color:var(--green-dk);border-color:var(--green);
   box-shadow:inset 0 0 0 1px var(--green)}
