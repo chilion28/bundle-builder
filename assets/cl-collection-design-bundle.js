@@ -7,7 +7,7 @@
   var PREVIEW_CONFIG = {
     'monogram-custom-hat': previewConfig('Blank-Monogram-Patch-Preview.jpg', [
       previewField('Custom Text', 'Custom Initial', 1, 'Cl-monogram.ttf', 409.333, 50.45, 457.56, 68.65, '#fed7af', 'A', null, 122),
-      previewField('Custom Text Two', 'Custom Text', 20, 'Eurostile-bold-extended.ttf', 66.6667, 49.61, 338, 54.58, '#fed7af', '', 313)
+      previewField('Custom Text Two', 'Custom Text', 20, 'Eurostile-bold-extended.ttf', 66.6667, 49.61, 338, 54.58, '#fed7af', '', 313, null, true)
     ], 720, 800),
     'monogram-2-letter-custom-hat': previewConfig('2-Letter-Engraved-Monogram-Patch-Preview.jpg', [
       previewField('Custom Text', 'Custom Initials', 2, 'Cl-amarillo-low.ttf', 276, 51.07, 322.98, 68.65, '#fed7af', 'AA'),
@@ -35,7 +35,7 @@
   function twoLetterConfig(image, color) {
     return previewConfig(image, [
       previewField('Custom Letter', 'Custom Initials', 2, 'Eurostile-bold-extended.ttf', 238.667, 51.15, 313.7, 62.97, color, 'AA'),
-      previewField('Custom Text Two', 'Custom Text', 20, 'Eurostile-bold-extended.ttf', 49.3333, 50.1, 388, 54.6, '#020000', 'CUSTOM', 369.5)
+      previewField('Custom Text Two', 'Custom Text', 20, 'Eurostile-bold-extended.ttf', 49.3333, 50.1, 388, 54.6, '#020000', 'CUSTOM', 369.5, null, true)
     ]);
   }
   var roots = document.querySelectorAll('[data-cl-collection-bundle]');
