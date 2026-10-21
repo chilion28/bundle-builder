@@ -320,7 +320,12 @@
   // proven plate/pin registry above.
   if (window.CL_ZEPTO_PREVIEW_CONFIG) {
     Object.keys(window.CL_ZEPTO_PREVIEW_CONFIG).forEach(function (handle) {
-      CL_PLATE_CFG[handle] = window.CL_ZEPTO_PREVIEW_CONFIG[handle];
+      var importedCfg = window.CL_ZEPTO_PREVIEW_CONFIG[handle];
+      // Ornament products currently have Zepto field rules but no purpose-built
+      // preview artwork. Their stored image is the angled Shopify product photo,
+      // so use an honest text-layout diagram instead of drawing over that photo.
+      if (/-ornament$/i.test(handle)) importedCfg.previewMode = 'ornament-outline';
+      CL_PLATE_CFG[handle] = importedCfg;
     });
   }
 
@@ -455,6 +460,20 @@
     var l1 = g('Custom Text') || 'CUSTOM';
     var l2 = g('Custom Text Two');
     var mo = g('Month'), yr = g('Year');
+    if (cfgObj.previewMode === 'ornament-outline') {
+      var outlineLine1 = g('Custom Text') || 'YOUR TEXT';
+      previewEl.innerHTML =
+        '<div class="cl-ornament-layout" role="img" aria-label="Text layout preview">' +
+          '<span class="cl-ornament-hole cl-ornament-hole-left"></span>' +
+          '<span class="cl-ornament-hole cl-ornament-hole-right"></span>' +
+          '<div class="cl-ornament-safe-area">' +
+            '<div class="cl-ornament-line cl-ornament-line-main">' + escapeHtml(outlineLine1) + '</div>' +
+            (l2 ? '<div class="cl-ornament-line cl-ornament-line-second">' + escapeHtml(l2) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="cl-ornament-preview-note">Text layout preview · Final artwork uses your selected design</div>';
+      return;
+    }
     var fams = {}; // fonts to preload for the re-fit
     function field(cf, text, vcenter) {
       if (!cf || !text) return '';
