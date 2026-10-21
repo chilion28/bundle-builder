@@ -234,10 +234,10 @@
 .cl-ai-b__field{margin-bottom:20px}
 .cl-ai-b__field--qty{max-width:170px}
 .cl-ai-b__label{display:block;font-weight:700;font-size:14px;margin-bottom:9px}
-.cl-ai-b__pills{display:flex;gap:8px;flex-wrap:nowrap}
-.cl-ai-b__pill{flex:1 1 0;min-width:0;background:#fff;border:1.5px solid var(--line);border-radius:10px;
-  padding:11px 6px;font-weight:600;font-size:13px;line-height:1.2;color:#374151;transition:.15s;
-  text-align:center;white-space:normal}
+.cl-ai-b__pills{display:flex;gap:6px;flex-wrap:wrap}
+.cl-ai-b__pill{flex:1 1 auto;min-width:max-content;background:#fff;border:1.5px solid var(--line);border-radius:9px;
+  padding:9px 10px;font-weight:600;font-size:13px;line-height:1.2;color:#374151;transition:.15s;
+  text-align:center;white-space:nowrap}
 .cl-ai-b__pill:hover{border-color:#9dd6f4}
 .cl-ai-b__pill.is-active{border-color:var(--green);background:#e4f4fd;color:var(--green-dk);box-shadow:inset 0 0 0 1px var(--green)}
 
@@ -515,10 +515,15 @@
 .gps .cl-ai .cl-ai-b__pills,
 .gps .cl-ai .cl-ai-b__shapes,
 .gps .cl-ai .cl-ai-b__placed-actions{margin-bottom:10px}
-/* Keep all style pills on one row — never wrap "Signature Series" to its own line. */
-.gps .cl-ai .cl-ai-b__pills{flex-wrap:nowrap!important;gap:8px!important}
-.gps .cl-ai .cl-ai-b__pill{flex:1 1 0!important;min-width:0!important;display:block;background:#fff;color:#374151;border:1.5px solid var(--line);
-  border-radius:10px;padding:11px 6px;font-size:13px;font-weight:600;line-height:1.2;text-align:center;white-space:normal}
+/* Style pills: each label stays on ONE line (white-space:nowrap); pills size to
+   their content and grow to fill the row, wrapping to a second row only when the
+   column is too narrow (mobile). Tighter type/padding than the swatch pills. */
+/* NB: the style-pill snippet renders .cl-ai-b__field WITHOUT a .cl-ai wrapper,
+   so target .gps .cl-ai-b__pill (not .gps .cl-ai …) or these never match and
+   GemPages' `.gps button{font-size:100%}` wins (pills render at 16px). */
+.gps .cl-ai-b__pills{flex-wrap:wrap!important;gap:6px!important}
+.gps .cl-ai-b__pill{flex:1 1 auto!important;min-width:max-content!important;display:block;background:#fff;color:#374151;border:1.5px solid var(--line);
+  border-radius:9px!important;padding:9px 10px!important;font-size:13px!important;font-weight:600;line-height:1.2!important;text-align:center;white-space:nowrap!important}
 .gps .cl-ai .cl-ai-b__pill:hover{border-color:#9dd6f4}
 .gps .cl-ai .cl-ai-b__pill.is-active{background:#e4f4fd;color:var(--green-dk);border-color:var(--green);
   box-shadow:inset 0 0 0 1px var(--green)}
