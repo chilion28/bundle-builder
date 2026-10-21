@@ -412,13 +412,18 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5%;
+    gap: 3%;
     width: 100%;
     height: 100%;
     padding: 4%;
     box-sizing: border-box;
     border: 2px dashed rgba(77, 60, 39, .35);
     border-radius: 14px;
+  }
+  .cl-ornament-safe-area-two-lines {
+    display: grid;
+    grid-template-rows: minmax(0, 4fr) minmax(0, 1fr);
+    gap: 2%;
   }
   .cl-ornament-hole {
     position: absolute;
@@ -434,6 +439,7 @@
   .cl-ornament-hole-right { right: 8%; }
   .cl-ornament-line {
     width: 100%;
+    min-width: 0;
     max-width: 100%;
     font-family: 'CLLicensePlate', 'Arial Narrow', sans-serif;
     font-weight: 700;
@@ -442,9 +448,20 @@
     text-transform: uppercase;
     white-space: nowrap;
     letter-spacing: -.02em;
+    transform-origin: center;
   }
-  .cl-ornament-line-main { font-size: clamp(17px, 3.6vw, 26px); }
-  .cl-ornament-line-second { font-size: clamp(13px, 3vw, 22px); }
+  .cl-ornament-line-main {
+    align-self: end;
+    font-size: clamp(30px, 5.8vw, 42px);
+  }
+  .cl-ornament-line-second {
+    align-self: start;
+    font-size: clamp(12px, 2.5vw, 18px);
+  }
+  .cl-ornament-safe-area:not(.cl-ornament-safe-area-two-lines) .cl-ornament-line-main {
+    align-self: center;
+    font-size: clamp(34px, 6.4vw, 48px);
+  }
   .cl-ornament-preview-note {
     margin-top: 7px;
     color: #6f6f6f;

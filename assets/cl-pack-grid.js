@@ -451,6 +451,33 @@
     });
   }
 
+  function fitOrnamentText(previewEl) {
+    var safeArea = previewEl.querySelector('.cl-ornament-safe-area');
+    if (!safeArea) return;
+    var safeStyle = window.getComputedStyle(safeArea);
+    var availableWidth = safeArea.clientWidth -
+      (parseFloat(safeStyle.paddingLeft) || 0) -
+      (parseFloat(safeStyle.paddingRight) || 0);
+    if (availableWidth <= 0) return;
+    var lines = safeArea.querySelectorAll('[data-cl-ornament-line]');
+    Array.prototype.forEach.call(lines, function (line) {
+      line.style.transform = 'none';
+      var measure = line.cloneNode(true);
+      measure.removeAttribute('data-cl-ornament-line');
+      measure.style.position = 'fixed';
+      measure.style.left = '-10000px';
+      measure.style.width = 'max-content';
+      measure.style.maxWidth = 'none';
+      measure.style.visibility = 'hidden';
+      measure.style.transform = 'none';
+      document.body.appendChild(measure);
+      var textWidth = measure.offsetWidth;
+      document.body.removeChild(measure);
+      var scaleX = textWidth > availableWidth ? (availableWidth / textWidth) : 1;
+      line.style.transform = 'scaleX(' + scaleX + ')';
+    });
+  }
+
   // Shared config-driven plate preview — used by the inline card AND the Edit
   // modal (in the builder section) via window.CLPlatePreview.
   function renderPlatePreview(previewEl, cfgObj, values) {
@@ -466,12 +493,19 @@
         '<div class="cl-ornament-layout" role="img" aria-label="Text layout preview">' +
           '<span class="cl-ornament-hole cl-ornament-hole-left"></span>' +
           '<span class="cl-ornament-hole cl-ornament-hole-right"></span>' +
-          '<div class="cl-ornament-safe-area">' +
-            '<div class="cl-ornament-line cl-ornament-line-main">' + escapeHtml(outlineLine1) + '</div>' +
-            (l2 ? '<div class="cl-ornament-line cl-ornament-line-second">' + escapeHtml(l2) + '</div>' : '') +
+          '<div class="cl-ornament-safe-area' + (l2 ? ' cl-ornament-safe-area-two-lines' : '') + '">' +
+            '<div class="cl-ornament-line cl-ornament-line-main" data-cl-ornament-line>' + escapeHtml(outlineLine1) + '</div>' +
+            (l2 ? '<div class="cl-ornament-line cl-ornament-line-second" data-cl-ornament-line>' + escapeHtml(l2) + '</div>' : '') +
           '</div>' +
         '</div>' +
         '<div class="cl-ornament-preview-note">Text layout preview · Final artwork uses your selected design</div>';
+      fitOrnamentText(previewEl);
+      setTimeout(function () { fitOrnamentText(previewEl); }, 100);
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('42px "CLLicensePlate"').then(function () {
+          fitOrnamentText(previewEl);
+        }).catch(function () { fitOrnamentText(previewEl); });
+      }
       return;
     }
     var fams = {}; // fonts to preload for the re-fit
