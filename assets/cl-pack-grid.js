@@ -463,7 +463,9 @@
     Array.prototype.forEach.call(lines, function (line) {
       var isMain = line.classList.contains('cl-ornament-line-main');
       var hasTwoLines = safeArea.classList.contains('cl-ornament-safe-area-two-lines');
-      var baseFontSize = isMain ? (hasTwoLines ? 42 : 48) : 18;
+      // Start generously so narrow-letter names can grow to the safe area's
+      // usable width; the measured-width fit below still shrinks wide strings.
+      var baseFontSize = isMain ? (hasTwoLines ? 56 : 64) : 18;
       line.style.fontSize = baseFontSize + 'px';
       line.style.transform = 'none';
       var measure = line.cloneNode(true);
@@ -507,7 +509,7 @@
       fitOrnamentText(previewEl);
       setTimeout(function () { fitOrnamentText(previewEl); }, 100);
       if (document.fonts && document.fonts.load) {
-        document.fonts.load('42px "CLLicensePlate"').then(function () {
+        document.fonts.load('56px "CLLicensePlate"').then(function () {
           fitOrnamentText(previewEl);
         }).catch(function () { fitOrnamentText(previewEl); });
       }
