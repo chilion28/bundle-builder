@@ -1409,6 +1409,29 @@ html body #gorgias-chat-container iframe#chat-window {
   color-scheme: light !important;
 }
 
+/* Mobile chat-panel sizing safety net.
+   When the Gorgias chat opens, the Empire theme's scroll-lock sets <body> to
+   position:fixed WITHOUT capping its height, so body keeps its full document
+   height. Gorgias's #chat-window iframe is position:absolute; height:100% inside
+   a static #gorgias-chat-container, so it resolves 100% against that full-height
+   body and stretches thousands of px tall — the chat panel's input bar ends up
+   far below the fold and users see only a blank blue panel. Pin the iframe to the
+   viewport instead so the panel is exactly one screen tall with the composer
+   visible. Mobile only; desktop keeps Gorgias's corner panel untouched. */
+@media (max-width: 768px) {
+  html body #gorgias-chat-container iframe#chat-window {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    z-index: 2147483000 !important;
+  }
+}
+
 /* AMP's drawer surface is transparent against Empire 13 unless explicitly set. */
 #amp-theme-extension .amp-cart-drawer__inner,
 #amp-theme-extension .amp-cart-drawer--scrollable {
@@ -1455,6 +1478,17 @@ html body #gorgias-chat-container iframe#chat-window {
     left: auto !important;
     right: 16px !important;
     bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* CTA safety: the mobile Gorgias launcher overlaps AMP's fixed checkout
+     button and the fixed-bundle CTA. Hide only the launcher in those two
+     contexts; the chat widget remains available everywhere else. */
+  body.amp-cart__no-scroll iframe#chat-button,
+  body:has(.amp-cart.amp-cart--open) iframe#chat-button,
+  body:has(#cl-fxb-form) iframe#chat-button {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
 }
 
@@ -1524,4 +1558,23 @@ body.mobile-search-takeover-active [data-site-header-mobile-search-button] .live
 .add-to-cart-button {
   padding: 1.4em !important;
   border-radius: 10px !important;
+}
+/* 3-Hat Fixed Bundle: preserve the complete desktop hero artwork.
+   Kept in the theme stylesheet so GemPages republishes cannot remove it. */
+@media (min-width: 768px) {
+  #gk9f1QQvpd {
+    min-height: clamp(520px, 42vw, 720px);
+    background-color: #060606 !important;
+    background-position: right center !important;
+    background-repeat: no-repeat !important;
+    background-size: auto 100% !important;
+  }
+}
+
+/* Give large desktop displays a little more visual impact without changing
+   the tablet/default desktop treatment or touching the mobile artwork. */
+@media (min-width: 1200px) {
+  #gk9f1QQvpd {
+    background-size: auto 110% !important;
+  }
 }
