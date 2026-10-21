@@ -18,6 +18,10 @@
  * ------------------------------------------------------------------------- */
 (function () {
   'use strict';
+  // GemPages and theme markup may both emit this asset. Guard at evaluation
+  // time (before DOMContentLoaded) so only one boot callback is registered.
+  if (window.__clPackBuilderScriptLoaded) return;
+  window.__clPackBuilderScriptLoaded = true;
   if (window.__clPackBuilderInit) return;
 
   function boot() {

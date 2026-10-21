@@ -1,5 +1,10 @@
 (function () {
   'use strict';
+  // This asset can be emitted by both the globally rendered cart drawer and a
+  // GemPages collection section. Claim the runtime immediately so duplicate
+  // script tags cannot register the grid controls twice.
+  if (window.__clPackGridScriptLoaded) return;
+  window.__clPackGridScriptLoaded = true;
 
   // Mirrors the builder section's per-label defaults (labels are the Zepto contract).
   var FIELD_DEFAULTS = {
