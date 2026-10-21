@@ -401,9 +401,10 @@
     padding: 9%;
     overflow: hidden;
     border: 8px solid #c9a97d;
-    border-radius: 12%;
+    border-radius: 24px;
     background: #f6f1e8;
     box-shadow: inset 0 0 0 2px #8e6d45;
+    background-clip: padding-box;
     color: #222;
   }
   .cl-ornament-safe-area {
@@ -417,7 +418,7 @@
     padding: 4%;
     box-sizing: border-box;
     border: 2px dashed rgba(77, 60, 39, .35);
-    border-radius: 8px;
+    border-radius: 14px;
   }
   .cl-ornament-hole {
     position: absolute;
@@ -432,17 +433,18 @@
   .cl-ornament-hole-left { left: 8%; }
   .cl-ornament-hole-right { right: 8%; }
   .cl-ornament-line {
-    max-width: 94%;
-    overflow: hidden;
+    width: 100%;
+    max-width: 100%;
     font-family: 'CLLicensePlate', 'Arial Narrow', sans-serif;
     font-weight: 700;
     line-height: 1;
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
+    letter-spacing: -.02em;
   }
-  .cl-ornament-line-main { font-size: clamp(20px, 6vw, 42px); }
-  .cl-ornament-line-second { font-size: clamp(14px, 4vw, 26px); }
+  .cl-ornament-line-main { font-size: clamp(17px, 3.6vw, 26px); }
+  .cl-ornament-line-second { font-size: clamp(13px, 3vw, 22px); }
   .cl-ornament-preview-note {
     margin-top: 7px;
     color: #6f6f6f;
