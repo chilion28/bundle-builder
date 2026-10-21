@@ -238,7 +238,7 @@
       var focus = getNextMilestone(totalQty);
       var titleEl = document.querySelector('[data-cl-pack-title]'); if (titleEl) titleEl.textContent = focus ? focus + '-' + capitalize(builderConfig.itemSingular) + ' Pack' : builderConfig.title;
       var pill = document.querySelector('[data-cl-reward-pill]');
-      if (pill) { var pp = perItemPriceAtQty(focus); if (focus > 0 && totalQty >= focus) { pill.textContent = money(pp.price) + ' / ' + builderConfig.itemSingular + ' ✓'; pill.classList.add('is-unlocked'); } else { pill.textContent = 'Unlock ' + money(pp.price) + '/' + builderConfig.itemSingular + ' when you buy ' + focus; pill.classList.remove('is-unlocked'); } }
+      if (pill) { var pp = perItemPriceAtQty(focus); if (focus > 0 && totalQty >= focus) { pill.textContent = money(pp.price) + ' each ✓'; pill.classList.add('is-unlocked'); } else { pill.textContent = 'Buy ' + focus + ' · ' + money(pp.price) + ' each'; pill.classList.remove('is-unlocked'); } }
       var giftEl = document.querySelector('[data-cl-reward-gift]');
       if (giftEl) { var gt = builderConfig.giftTiers.find(function (t) { return t.minQty === focus; }) || getNextGiftTier(totalQty); if (gt) { giftEl.textContent = 'Free gift: ' + gt.variants.map(function (v) { return v.title; }).join(' & '); giftEl.style.display = ''; } else giftEl.style.display = 'none'; }
       var giftRow = document.querySelector('[data-cl-gift-row]'); if (giftRow) giftRow.hidden = !builderConfig.giftTiers.some(function (t) { return totalQty >= t.minQty; });

@@ -1639,9 +1639,9 @@ gp-product.cl-in-pack .gkBonhMcMd {
 }
 .cl-golf-reward-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   margin-bottom: 12px;
 }
 .cl-golf-reward-label {
@@ -1650,6 +1650,7 @@ gp-product.cl-in-pack .gkBonhMcMd {
   letter-spacing: .12em;
   text-transform: uppercase;
   color: #6f6e6a;
+  white-space: nowrap;
 }
 .cl-golf-reward-pill {
   background: #00a0ea;
@@ -1658,9 +1659,11 @@ gp-product.cl-in-pack .gkBonhMcMd {
   font-size: 12px;
   padding: 6px 10px;
   border-radius: 14px;
-  white-space: normal;
-  text-align: right;
-  max-width: 62%;
+  white-space: nowrap;
+  text-align: center;
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
   line-height: 1.25;
 }
 .cl-golf-reward-pill.is-unlocked {
