@@ -461,6 +461,10 @@
     if (availableWidth <= 0) return;
     var lines = safeArea.querySelectorAll('[data-cl-ornament-line]');
     Array.prototype.forEach.call(lines, function (line) {
+      var isMain = line.classList.contains('cl-ornament-line-main');
+      var hasTwoLines = safeArea.classList.contains('cl-ornament-safe-area-two-lines');
+      var baseFontSize = isMain ? (hasTwoLines ? 42 : 48) : 18;
+      line.style.fontSize = baseFontSize + 'px';
       line.style.transform = 'none';
       var measure = line.cloneNode(true);
       measure.removeAttribute('data-cl-ornament-line');
@@ -473,8 +477,9 @@
       document.body.appendChild(measure);
       var textWidth = measure.offsetWidth;
       document.body.removeChild(measure);
-      var scaleX = textWidth > availableWidth ? (availableWidth / textWidth) : 1;
-      line.style.transform = 'scaleX(' + scaleX + ')';
+      var safeWidth = availableWidth * 0.94;
+      var scale = textWidth > safeWidth ? (safeWidth / textWidth) : 1;
+      line.style.fontSize = Math.max(10, baseFontSize * scale) + 'px';
     });
   }
 
