@@ -1,4 +1,4 @@
-/* cl-ai-hat-ai build: 2026-10-20b (AI path fully clears manual text) */
+/* cl-ai-hat-ai build: 2026-10-22a (bridge source flag + Enhance-with-AI trigger) */
 /* Create Your AI Hat — builder behaviour.
  * Self-contained. Loaded by snippets/cl-ai-hat-builder.liquid.
  *
@@ -296,11 +296,27 @@
       if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
     });
   }
-  // Edit / Replace buttons on the placed preview.
+  // Edit / Replace / Enhance buttons on the placed preview. Edit + Replace are
+  // ours and unchanged; Enhance hands the current photo to the AI studio.
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-cl-ai-replace]')) { openPicker(); }
     else if (e.target.closest('[data-cl-ai-edit]')) { if (edState.img) openEditor(false); }
+    else if (e.target.closest('[data-cl-ai-enhance]')) { requestEnhance(); }
   });
+
+  // "Enhance with AI": hand the customer's CURRENT photo to the AI studio (Omar's
+  // widget) as its source and ask it to open. The studio generates, then returns
+  // a design via cl:ai-image:selected, which lands back in this same editor.
+  // Passing the File object (same-origin) avoids needing a public URL before the
+  // artwork is uploaded. Inert until the studio listens for cl:image:enhance.
+  function requestEnhance() {
+    if (!edState.file) { setStatus('err', 'Add a photo first, then enhance it.'); return; }
+    var ev = new CustomEvent('cl:image:enhance', {
+      bubbles: true,
+      detail: { file: edState.file, source: 'customer-photo' }
+    });
+    document.dispatchEvent(ev);   // bubbles to window listeners too
+  }
 
   function handleFile(file, isAi) {
     if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) { setStatus('err', 'Please upload a JPG, PNG or WEBP image.'); return; }
@@ -1962,16 +1978,21 @@
     if (e.__clHandled) return; e.__clHandled = true;
     var d = (e && e.detail) || {};
     if (!d.imageUrl) return;
-    lastAiDetail = d;
-    setStatus('', 'Loading your AI design…');
+    // "Use as-is" hand-off: the studio returns the customer's ORIGINAL photo with
+    // source:'upload' (or isAi:false) — load it as a plain upload (keep the text
+    // option, write no AI provenance). Anything else is a generated AI design.
+    // Default is AI so an event with no flag keeps today's generated-image behavior.
+    var isAi = !(d.source === 'upload' || d.isAi === false);
+    lastAiDetail = isAi ? d : null;
+    setStatus('', isAi ? 'Loading your AI design…' : 'Loading your photo…');
     fetch(d.imageUrl, { mode: 'cors', credentials: 'omit' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
       .then(function (blob) {
         var type = /^image\/(png|jpe?g|webp)$/i.test(blob.type) ? blob.type : 'image/jpeg';
         var ext = type.indexOf('png') > -1 ? 'png' : type.indexOf('webp') > -1 ? 'webp' : 'jpg';
-        handleFile(new File([blob], (filePrefix || 'ai-design') + '.' + ext, { type: type }), true);
+        handleFile(new File([blob], (filePrefix || (isAi ? 'ai-design' : 'photo')) + '.' + ext, { type: type }), isAi);
       })
-      .catch(function () { setStatus('err', 'Could not load the AI image. Please try again, or upload a file.'); });
+      .catch(function () { setStatus('err', 'Could not load the image. Please try again, or upload a file.'); });
   }
   // Listen on BOTH document and window — the studio currently dispatches on
   // window; listening on both makes the handshake robust either way.
