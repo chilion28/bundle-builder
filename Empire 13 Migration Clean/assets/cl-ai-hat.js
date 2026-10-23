@@ -1315,19 +1315,43 @@
       // 2400px, so this is a high-quality downscale — and it keeps the PNG under
       // Cloudinary's 10 MB delivery cap so the PDF (same asset served as .pdf)
       // can be generated. 600 DPI (2400px) pushed circle PDFs over 10 MB.
-      var print = composeWithText(Math.round(patchSize().w * CL_AI_HAT.targetDpi));
+      var baseW = Math.round(patchSize().w * CL_AI_HAT.targetDpi);
+      var print = composeWithText(baseW);
       if (!print) return;
-      var framed = buildPreviewCanvas(print);
       uploadInFlight = new Promise(function (resolve) {
-        safeToBlob(print, function (printBlob) {
-          if (!printBlob) { uploadArtwork(null, null, resolve); return; }
-          // Tag the print file at the target DPI so it opens at the true patch
-          // size in Photoshop (no manual 150 -> 300 resize by production).
-          pngSetDpi(printBlob, CL_AI_HAT.targetDpi).then(function (dpiBlob) {
-            if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve); });
-            else uploadArtwork(dpiBlob, null, resolve);
+        // The print PNG is POSTed raw to /api/upload (Vercel), which rejects request
+        // bodies over ~4.5 MB. A detailed, high-DPI PNG can exceed that and 413 —
+        // failing every retry and landing the order as [upload-failed] with no
+        // artwork. If the PNG is over the cap, re-render the print at a smaller width
+        // (a clean downscale from the 2400px supersample; preserves alpha for shaped
+        // patches) until it fits, and tag the DPI to the ACTUAL pixels-per-inch so
+        // production still opens it at the true physical size. Images already under
+        // the cap are unchanged (dpi stays == targetDpi).
+        var SAFE_UPLOAD_BYTES = 4 * 1024 * 1024;
+        var fitAndUpload = function (canvas, w) {
+          var framed = buildPreviewCanvas(canvas);
+          safeToBlob(canvas, function (printBlob) {
+            if (!printBlob) { uploadArtwork(null, null, resolve); return; }
+            if (printBlob.size > SAFE_UPLOAD_BYTES && w > baseW * 0.45) {
+              var next = Math.max(
+                Math.round(baseW * 0.45),
+                Math.round(w * Math.sqrt(SAFE_UPLOAD_BYTES / printBlob.size) * 0.92)
+              );
+              if (next < w) {
+                var smaller = composeWithText(next);
+                if (smaller) { fitAndUpload(smaller, next); return; }
+              }
+            }
+            // Tag the print file at its true DPI so it opens at the correct patch
+            // size in Photoshop (no manual resize by production).
+            var dpi = Math.max(72, Math.round(w / patchSize().w));
+            pngSetDpi(printBlob, dpi).then(function (dpiBlob) {
+              if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve); });
+              else uploadArtwork(dpiBlob, null, resolve);
+            });
           });
-        });
+        };
+        fitAndUpload(print, baseW);
       });
     };
     if (immediate) run(); else uploadTimer = setTimeout(run, 900);
