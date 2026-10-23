@@ -467,10 +467,40 @@
       }
     }
 
+    hasThirdPartyPersonalizer() {
+      // Third-party personalizer apps (e.g. Zepto "Product Personalizer") inject
+      // their custom-text form into the product form once, on initial page load,
+      // and expose no AJAX/section-render re-init hook. An in-place innerHTML swap
+      // destroys that injected form and it never comes back, which is why variant
+      // switching on these products is "finnicky" (the form only survives when the
+      // shopper beats the app's initial async injection). Detect the app via its
+      // server-rendered script (scoped to personalized products by its prid) or an
+      // already-injected form, and fall back to a full navigation so the app
+      // re-initializes cleanly for the newly selected variant.
+      return !!(
+        document.querySelector('.product-personalizer, [id^="pplr-"]') ||
+        document.querySelector('script[src*="product-personalizer"][src*="prid"]') ||
+        window.product_personalizer_loaded
+      );
+    }
+
     async updateProductWithTransition(html, newProductUrl, targetId) {
       const updatedHtml = html.getElementById(this.id);
+
+      if (this.hasThirdPartyPersonalizer()) {
+        const destination = new URL(newProductUrl, window.location.origin);
+        const currentUrl = new URL(window.location.href);
+        for (const [key, value] of currentUrl.searchParams.entries()) {
+          if (key !== 'variant') destination.searchParams.set(key, value);
+        }
+        const variantId = updatedHtml && updatedHtml.dataset.variantId;
+        if (variantId) destination.searchParams.set('variant', variantId);
+        window.location.assign(destination.toString());
+        return;
+      }
+
       const personalizationState = this.getCombinedPersonalizationState();
-      
+
       if (this.supportsViewTransitions) {
         // Use View Transitions API for smooth transitions
         const transition = document.startViewTransition(() => {
