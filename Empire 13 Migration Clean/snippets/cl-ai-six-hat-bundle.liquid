@@ -1,0 +1,28 @@
+{%- comment -%}
+  cl-ai-six-hat-bundle — GemPages-ready wrapper for the 6-Pack AI Image Hat
+  Bundle builder. Drop this into a GemPages *Liquid* element (NOT HTML — HTML
+  escapes the tags) on the bundle product's GemPages template:
+
+      {% render 'cl-ai-six-hat-bundle' %}
+
+  It renders the working fixed-six builder (single upload + preview + 6-hat pack
+  CTA). On add-to-cart it adds ONE parent line (this product's variant); the
+  citylocs-functions cart transform expands it into the component hats at
+  checkout. So assign this template to the bundle PARENT product
+  (6-pack-custom-ai-image-hat-bundle) — `product` here must be that parent.
+
+  Optional params (all have sensible defaults):
+    component_handle  the component/colour-grid product (default 'image-hat-test')
+    upload_title / customize_title / cta_label   section copy overrides
+{%- endcomment -%}
+{%- assign comp = all_products[component_handle | default: 'image-hat-test'] -%}
+{%- if comp == blank -%}{%- assign comp = all_products['image-hat-test'] -%}{%- endif -%}
+{% render 'cl-ai-hat-builder',
+  show_prompt: false,
+  fixed_six: true,
+  variant_product: comp,
+  price_display: comp.price,
+  upload_title: upload_title | default: 'UPLOAD OR CREATE YOUR DESIGN',
+  customize_title: customize_title | default: 'YOUR FIXED 6-HAT PACK',
+  cta_label: cta_label | default: 'ADD MY 6-HAT PACK'
+%}
