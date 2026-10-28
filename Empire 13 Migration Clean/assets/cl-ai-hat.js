@@ -66,20 +66,6 @@
   // dataset — a hyphenated data-cl-ai-* attr maps to dataset.clAiX, an easy trap.
   var filePrefix = (root.getAttribute('data-cl-ai-file-prefix') || 'image-hat').replace(/[^a-z0-9-]/gi, '') || 'image-hat';
 
-  // Bulk "buy more, save more" tiers for the live pricing summary (image hats).
-  // Mirrors the standard hat footer: dollars OFF per hat at each quantity break.
-  var TIER_QTYS = [1, 2, 3, 6, 12, 24, 36];
-  var TIER_OFF  = [0, 2, 4, 5, 10, 12, 16];   // $ off each vs base price
-  function tierIndex(qty) {
-    var idx = 0;
-    for (var i = 0; i < TIER_QTYS.length; i++) {
-      if (qty === TIER_QTYS[i]) { idx = i; break; }
-      else if (qty < TIER_QTYS[i]) { idx = i - 1; break; }
-      else idx = TIER_QTYS.length - 1;
-    }
-    return Math.max(0, idx);
-  }
-
   /* ---- config-driven per-shape geometry (optional) ----
    * A product can carry its own patch geometry via a [data-cl-ai-config] JSON
    * block (emitted by the builder snippet's config_json param — the seam a
@@ -117,6 +103,13 @@
   var data = {};
   try { data = JSON.parse($('[data-cl-ai-hat-data]').textContent); } catch (e) { data = { variants: [] }; }
   var variants = data.variants || [];
+  var fixedSix = data.fixedSix || [];
+  var FIXED_SIX = root.getAttribute('data-cl-ai-fixed-six') === 'true' && fixedSix.length > 0;
+  // fixed_six adds ONE bundle-parent line; the cart transform expands it into the
+  // component hats at checkout. `bundleParent` is the parent variant id; each
+  // component comes out at `componentMultiplier` qty (3 components × 2 = 6 hats).
+  var bundleParent = data.bundleParent || null;
+  var componentMultiplier = parseInt(data.componentMultiplier, 10) > 0 ? parseInt(data.componentMultiplier, 10) : 2;
   var moneyFormat = data.moneyFormat || '${{amount}}';
 
   function formatMoney(cents) {
@@ -324,6 +317,28 @@
     img.src = localUrl;
   }
 
+  // Bridge the AI Image Studio theme-app extension into this builder. The app
+  // emits a public window event containing its selected hosted image URL; turn
+  // that remote image into the same File object used by manual uploads so QC,
+  // crop/export, storage and fulfilment metadata all follow one code path.
+  window.addEventListener('cl:ai-image:selected', function (event) {
+    var detail = event && event.detail ? event.detail : {};
+    var imageUrl = detail.imageUrl;
+    if (!imageUrl) return;
+    setStatus('ok', 'Applying your AI design…');
+    fetch(imageUrl, { mode: 'cors' }).then(function (response) {
+      if (!response.ok) throw new Error('image download failed');
+      return response.blob();
+    }).then(function (blob) {
+      var type = blob.type && /^image\//i.test(blob.type) ? blob.type : 'image/png';
+      var ext = type.indexOf('jpeg') > -1 ? 'jpg' : (type.split('/')[1] || 'png').replace('svg+xml', 'png');
+      var file = new File([blob], 'ai-studio-design.' + ext, { type: type });
+      handleFile(file);
+    }).catch(function () {
+      setStatus('err', 'We selected the design, but could not load its image. Please try “Use this design” again.');
+    });
+  });
+
   function setStatus(kind, msg) {
     if (!uploadStatus) return;
     uploadStatus.className = 'cl-ai-b__drop-status is-' + kind;
@@ -341,7 +356,6 @@
   var edStage = $('[data-cl-ai-ed-stage]');
   var edMask = $('[data-cl-ai-ed-mask]');
   var edFrame = $('[data-cl-ai-ed-frame]');
-  var edOverlay = $('[data-cl-ai-ed-overlay]');   // handles/box layer above the frame
   var edZoom = $('[data-cl-ai-ed-zoom]');
   var edWarn = $('[data-cl-ai-ed-warn]');
   var edBoxToggle = $('[data-cl-ai-ed-box]');
@@ -416,38 +430,13 @@
     }
     var pv = document.createElement('canvas'); pv.width = W; pv.height = H;
     var pctx = pv.getContext('2d');
-    if (frameBehind(shape)) {
-      // Opaque product (plate/wallet/case): art prints on top of the product.
-      pctx.drawImage(frame, 0, 0, W, H);
-      pctx.drawImage(art, 0, 0);
-    } else {
-      // Patch: art first, then the border frame with its transparent window on top.
-      pctx.drawImage(art, 0, 0);
-      pctx.drawImage(frame, 0, 0, W, H);
-    }
+    pctx.drawImage(art, 0, 0);
+    pctx.drawImage(frame, 0, 0, W, H);
     return pv;
   }
   function safeToBlob(canvas, cb) {
     try { canvas.toBlob(function (b) { cb(b); }, 'image/png'); }
     catch (e) { cb(null); }   // tainted canvas — skip rather than block the order
-  }
-
-  // Downscaled JPEG re-encode of the customer's RAW source, used as a fallback
-  // "original" when the true file upload fails (an odd source MIME 415'ing, or a
-  // transient miss). edState.img came from a same-origin object URL so the canvas
-  // isn't tainted; re-encoding also guarantees an allow-listed type (image/jpeg)
-  // and a smaller payload. Long edge capped at 5000px — far more than a small
-  // patch needs, while keeping mobile memory + the blob well under the 25MB cap.
-  function buildOriginalFallbackCanvas() {
-    if (!edState.img || !edState.natW || !edState.natH) return null;
-    var MAX_EDGE = 5000;
-    var scale = Math.min(1, MAX_EDGE / Math.max(edState.natW, edState.natH));
-    var W = Math.max(1, Math.round(edState.natW * scale));
-    var H = Math.max(1, Math.round(edState.natH * scale));
-    var c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    c.getContext('2d').drawImage(edState.img, 0, 0, W, H);
-    return c;
   }
 
   // CRC-32 (PNG chunk checksum).
@@ -541,14 +530,6 @@
   var FRAME_ASPECT = {};   // pendant + others come from config (frame_aspect)
   applyShapeCfg(FRAME_ASPECT, 'frame_aspect');
   function frameAspect(shape) { return FRAME_ASPECT[sh(shape)] || 1; }
-  /* Opaque-faced products (license plates, wallets, phone cases): the "frame" PNG
-     is the solid product, not a border with a transparent window, so the artwork
-     prints ON it. For these shapes the frame renders BEHIND the art (editor +
-     export) instead of on top. Any shape with frame_behind:true in its config
-     opts in — no per-product PNG surgery needed. */
-  var FRAME_BEHIND = {};
-  applyShapeCfg(FRAME_BEHIND, 'frame_behind');
-  function frameBehind(shape) { return !!FRAME_BEHIND[sh(shape)]; }
   /* The dashed guide on each frame is the safe area: production needs artwork —
      especially text and logos — to sit inside it, or they have to nudge it by
      hand. Measured from the frames, as a fraction of the window. */
@@ -606,8 +587,6 @@
       var src = currentFrameSrc();
       if (src && edFrame.getAttribute('src') !== src) edFrame.setAttribute('src', src);
     }
-    // Opaque products: drop the frame BEHIND the art canvas (CSS does the z-order).
-    if (edStage) edStage.classList.toggle('cl-ai-ed__stage--framebehind', frameBehind(state.shape));
     var rot = ((edState.rotation % 360) + 360) % 360;
     var iw = (rot === 90 || rot === 270) ? edState.natH : edState.natW;
     var ih = (rot === 90 || rot === 270) ? edState.natW : edState.natH;
@@ -628,19 +607,13 @@
   }
 
   function clampOffset() {
-    // Let the customer pan the artwork PARTIALLY OFF the window (push it up/down/
-    // off-canvas), not just crop within it — previously the edge of the art
-    // couldn't pass the edge of the window, so you had to zoom in first to get any
-    // slack. We now allow moving the art out until only a sliver (KEEP) of it
-    // remains inside the window, so it can never be dragged away completely.
-    // KEEP is a fraction of the smaller of art/window in each axis, so both a big
-    // (fill) and small (fit) image keep a sensible amount visible.
-    var KEEP = 0.25;
+    // Pan within the slack in BOTH directions: a larger-than-window image pans
+    // the crop (fill); a smaller-than-window image (fit / zoomed out) can be
+    // nudged around inside the padding. Old code zeroed the range when the image
+    // was smaller than the window, which killed dragging in Fit mode.
     var ext = edExtent();
-    var keepX = Math.min(ext.ew, edState.maskW) * KEEP;
-    var keepY = Math.min(ext.eh, edState.maskH) * KEEP;
-    var maxX = Math.max(0, (ext.ew + edState.maskW) / 2 - keepX);
-    var maxY = Math.max(0, (ext.eh + edState.maskH) / 2 - keepY);
+    var maxX = Math.abs(ext.ew - edState.maskW) / 2;
+    var maxY = Math.abs(ext.eh - edState.maskH) / 2;
     edState.offsetX = Math.max(-maxX, Math.min(maxX, edState.offsetX));
     edState.offsetY = Math.max(-maxY, Math.min(maxY, edState.offsetY));
   }
@@ -778,9 +751,7 @@
     clampOffset();
     if (edBgWrap) edBgWrap.hidden = !needsPad();   // show whenever the background is padding something
     // Dimmed full image (shows what's cropped out), then bright inside the window.
-    // Skipped when the frame is behind the art: the art canvas sits above the
-    // opaque product, so a stage-wide dim would tint the product itself.
-    if (!frameBehind(state.shape)) { ctx.save(); ctx.globalAlpha = 0.28; paintImage(ctx, W, H); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = 0.28; paintImage(ctx, W, H); ctx.restore();
     var mimg = edMasks[sh(state.shape)];
     if (mimg && mimg.complete && mimg.naturalWidth) {
       // Pixel-perfect: paint bright image on an offscreen, keep only the window via the mask.
@@ -798,21 +769,9 @@
       // Fallback (mask not loaded yet): clip via traced shape path.
       ctx.save(); edShapePath(ctx, W / 2, H / 2, edState.maskW, edState.maskH); ctx.clip(); paintImage(ctx, W, H); ctx.restore();
     }
-    // Paint the transform box + handles + caption box + guides on the OVERLAY
-    // canvas (z-index above the frame) so the frame's opaque bezel/rivets can't
-    // hide the resize corners. Falls back to the base ctx if the overlay element
-    // isn't in the DOM (stale cached markup).
-    var octx2 = ctx;
-    if (edOverlay) {
-      edOverlay.width = W * dpr; edOverlay.height = H * dpr;
-      edOverlay.style.width = W + 'px'; edOverlay.style.height = H + 'px';
-      octx2 = edOverlay.getContext('2d');
-      octx2.setTransform(dpr, 0, 0, dpr, 0, 0);
-      octx2.clearRect(0, 0, W, H);
-    }
-    if (edState.showBox) drawTransformBox(octx2, W, H); else edBox.handles = null;
-    drawEditorText(octx2, W, H);
-    drawGuides(octx2, W, H);
+    if (edState.showBox) drawTransformBox(ctx, W, H); else edBox.handles = null;
+    drawEditorText(ctx, W, H);
+    drawGuides(ctx, W, H);
     updateWarn();
   }
 
@@ -953,7 +912,7 @@
     function handleHit(px, py) {
       if (!edBox.handles) return -1;
       for (var i = 0; i < edBox.handles.length; i += 1) {
-        if (Math.abs(px - edBox.handles[i][0]) <= 16 && Math.abs(py - edBox.handles[i][1]) <= 16) return i;
+        if (Math.abs(px - edBox.handles[i][0]) <= 12 && Math.abs(py - edBox.handles[i][1]) <= 12) return i;
       }
       return -1;
     }
@@ -1048,18 +1007,11 @@
       }
       if (!dragging) {   // hover cursor hint over the various handles
         var h = stageXY(e);
-        // Diagonal cursor that matches which corner is under the pointer: a corner
-        // in the TL/BR direction → nwse, TR/BL → nesw. Derived from the handle's
-        // position vs the box centre, so it stays right when the art is rotated.
-        var cornerCur = function (hx, hy, cx, cy) {
-          return ((hx - cx) * (hy - cy) >= 0) ? 'nwse-resize' : 'nesw-resize';
-        };
-        var th = textHandleHit(h[0], h[1]);
         var hb = edState.showBox ? handleHit(h[0], h[1]) : -1;
-        edStage.style.cursor = th >= 0 ? cornerCur(edTextBox.handles[th][0], edTextBox.handles[th][1], edTextBox.cx, edTextBox.cy)
+        edStage.style.cursor = textHandleHit(h[0], h[1]) >= 0 ? 'nwse-resize'
           : textBodyHit(h[0], h[1]) ? 'move'
           : hb >= 4 ? ((hb === 5 || hb === 7) ? 'ew-resize' : 'ns-resize')
-          : hb >= 0 ? cornerCur(edBox.handles[hb][0], edBox.handles[hb][1], edBox.cx, edBox.cy) : 'grab';
+          : hb >= 0 ? 'nwse-resize' : 'grab';
         return;
       }
       rawX += e.clientX - lastX; rawY += e.clientY - lastY;
@@ -1315,43 +1267,19 @@
       // 2400px, so this is a high-quality downscale — and it keeps the PNG under
       // Cloudinary's 10 MB delivery cap so the PDF (same asset served as .pdf)
       // can be generated. 600 DPI (2400px) pushed circle PDFs over 10 MB.
-      var baseW = Math.round(patchSize().w * CL_AI_HAT.targetDpi);
-      var print = composeWithText(baseW);
+      var print = composeWithText(Math.round(patchSize().w * CL_AI_HAT.targetDpi));
       if (!print) return;
+      var framed = buildPreviewCanvas(print);
       uploadInFlight = new Promise(function (resolve) {
-        // The print PNG is POSTed raw to /api/upload (Vercel), which rejects request
-        // bodies over ~4.5 MB. A detailed, high-DPI PNG can exceed that and 413 —
-        // failing every retry and landing the order as [upload-failed] with no
-        // artwork. If the PNG is over the cap, re-render the print at a smaller width
-        // (a clean downscale from the 2400px supersample; preserves alpha for shaped
-        // patches) until it fits, and tag the DPI to the ACTUAL pixels-per-inch so
-        // production still opens it at the true physical size. Images already under
-        // the cap are unchanged (dpi stays == targetDpi).
-        var SAFE_UPLOAD_BYTES = 4 * 1024 * 1024;
-        var fitAndUpload = function (canvas, w) {
-          var framed = buildPreviewCanvas(canvas);
-          safeToBlob(canvas, function (printBlob) {
-            if (!printBlob) { uploadArtwork(null, null, resolve); return; }
-            if (printBlob.size > SAFE_UPLOAD_BYTES && w > baseW * 0.45) {
-              var next = Math.max(
-                Math.round(baseW * 0.45),
-                Math.round(w * Math.sqrt(SAFE_UPLOAD_BYTES / printBlob.size) * 0.92)
-              );
-              if (next < w) {
-                var smaller = composeWithText(next);
-                if (smaller) { fitAndUpload(smaller, next); return; }
-              }
-            }
-            // Tag the print file at its true DPI so it opens at the correct patch
-            // size in Photoshop (no manual resize by production).
-            var dpi = Math.max(72, Math.round(w / patchSize().w));
-            pngSetDpi(printBlob, dpi).then(function (dpiBlob) {
-              if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve); });
-              else uploadArtwork(dpiBlob, null, resolve);
-            });
+        safeToBlob(print, function (printBlob) {
+          if (!printBlob) { uploadArtwork(null, null, resolve); return; }
+          // Tag the print file at the target DPI so it opens at the true patch
+          // size in Photoshop (no manual 150 -> 300 resize by production).
+          pngSetDpi(printBlob, CL_AI_HAT.targetDpi).then(function (dpiBlob) {
+            if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve); });
+            else uploadArtwork(dpiBlob, null, resolve);
           });
-        };
-        fitAndUpload(print, baseW);
+        });
       });
     };
     if (immediate) run(); else uploadTimer = setTimeout(run, 900);
@@ -1446,29 +1374,9 @@
         return Promise.reject(e);
       });
     };
-    // When the raw source upload fails after retries (e.g. an unsupported source
-    // MIME 415'ing, order #406554), re-encode a downscaled JPEG of the source and
-    // upload THAT as the original, so production still gets a usable high-res file
-    // instead of nothing. Fail-soft: if the fallback also fails, resolve '' as before.
-    var uploadFallbackOriginal = function () {
-      var c = buildOriginalFallbackCanvas();
-      if (!c) return Promise.resolve('');
-      return new Promise(function (resolve) {
-        try {
-          c.toBlob(function (b) {
-            if (!b) { resolve(''); return; }
-            retry(function () { return providerUpload(b, nm('original', '-fallback.jpg'), 'original'); }, 3)
-              .then(resolve, function () { resolve(''); });
-          }, 'image/jpeg', 0.92);
-        } catch (e) { resolve(''); }
-      });
-    };
     var origJob = edState.file
       ? retry(function () { return providerUpload(edState.file, nm('original', '-' + origName), 'original'); }, 3)
-          .catch(function () {
-            try { console.warn('[cl-ai-hat] original upload failed after retries; trying downscaled fallback'); } catch (e) {}
-            return uploadFallbackOriginal();
-          })
+          .catch(function () { try { console.warn('[cl-ai-hat] original upload failed after retries'); } catch (e) {} return ''; })
       : Promise.resolve('');
     var jobs = [
       // The PRINT is the critical file (what production actually prints) — retry it
@@ -1476,12 +1384,7 @@
       // land an order with [upload-failed] and no artwork (see order #405134).
       retry(function () { return providerUpload(printBlob, nm('print', '.png'), 'print'); }, 3),
       origJob,
-      // Preview is fail-soft too, but give it the SAME retries as print/original —
-      // a single transient blip was silently losing the dashboard preview thumbnail
-      // (e.g. order #406647). Still soft so a hard failure never blocks the order.
-      soft(previewBlob
-        ? retry(function () { return providerUpload(previewBlob, nm('preview', '.png'), 'preview'); }, 3)
-        : Promise.resolve(''))
+      soft(previewBlob ? providerUpload(previewBlob, nm('preview', '.png'), 'preview') : Promise.resolve(''))
     ];
 
     Promise.all(jobs).then(function (urls) {
@@ -1688,12 +1591,7 @@
     var win = WINDOW[shape]; if (!win) return;
     patchframe.style.aspectRatio = String(frameAspect(state.shape));
     var fr = patchframe.querySelector('.cl-ai-pf__frame[data-frame="' + shape + '"]');
-    if (fr) {
-      fr.style.setProperty('display', 'block', 'important');
-      // Opaque products: frame (the product) sits BEHIND the art (z-index:1) so the
-      // design shows on its face; patches keep the frame on top (CSS z-index:2).
-      if (frameBehind(shape)) fr.style.setProperty('z-index', '0'); else fr.style.removeProperty('z-index');
-    }
+    if (fr) fr.style.setProperty('display', 'block', 'important');
     if (pfArt) {
       pfArt.style.left = (win.l * 100) + '%'; pfArt.style.top = (win.t * 100) + '%';
       pfArt.style.width = (win.w * 100) + '%'; pfArt.style.height = (win.h * 100) + '%';
@@ -1727,6 +1625,7 @@
    * mix styles + colours. Rows are built from the style-filtered swatch buttons.
    * ===================================================================== */
   var qtySel = {};
+  if (FIXED_SIX) fixedSix.forEach(function (item) { qtySel[String(item.id)] = item.quantity || 2; });
   var gridEl = $('[data-cl-ai-grid]');
   // SIMPLE mode = single-variant product with no colour×qty grid (e.g. pendant):
   // add one line for the resolved variant instead of iterating the grid.
@@ -1758,34 +1657,16 @@
   }
   function totalQty() { var t = 0; Object.keys(qtySel).forEach(function (k) { t += qtySel[k]; }); return t; }
 
-  var priceQtyEl = $('[data-cl-ai-price-qty]'), priceUnitEl = $('[data-cl-ai-price-unit]'),
-      priceNextEl = $('[data-cl-ai-price-next]'), priceSubEl = $('[data-cl-ai-price-sub]');
-
   function updateTotals() {
-    var q = totalQty();
-    var base = basePrice();                                  // cents
-    var idx = tierIndex(q);
-    var unit = q > 0 ? (base - TIER_OFF[idx] * 100) : 0;     // discounted unit price, cents
-    var sub = unit * q;                                      // discounted subtotal, cents
-    if (ctaPrice) ctaPrice.textContent = formatMoney(q ? sub : base);
+    var q = 0, total = 0;
+    variants.forEach(function (v) { var n = qtySel[v.id] || 0; if (n) { q += n; total += n * v.price; } });
+    if (ctaPrice) ctaPrice.textContent = formatMoney(q ? total : basePrice());
     var lbl = $('[data-cl-ai-cta-label]');
     if (lbl) lbl.textContent = q ? (ctaDefaultLabel + ' · ' + q + ' hat' + (q === 1 ? '' : 's')) : ctaDefaultLabel;
-    // Live "buy more, save more" summary
-    if (priceQtyEl) priceQtyEl.textContent = q;
-    if (priceUnitEl) priceUnitEl.textContent = formatMoney(unit);
-    if (priceSubEl) priceSubEl.textContent = formatMoney(sub);
-    if (priceNextEl) {
-      if (idx >= TIER_QTYS.length - 1) {
-        priceNextEl.textContent = 'You saved ' + formatMoney(TIER_OFF[TIER_OFF.length - 1] * 100) + ' per hat!';
-      } else {
-        var toNext = TIER_QTYS[idx + 1] - q;
-        var nextUnit = (base - TIER_OFF[idx + 1] * 100) / 100;
-        priceNextEl.textContent = 'Order ' + toNext + ' more and get them at $' + nextUnit.toFixed(2) + ' each';
-      }
-    }
   }
 
   function setRowQty(vid, n) {
+    if (FIXED_SIX) return;
     n = Math.max(0, Math.min(999, parseInt(n, 10) || 0));
     if (n) qtySel[vid] = n; else delete qtySel[vid];
     var row = gridEl && gridEl.querySelector('[data-vid="' + vid + '"]');
@@ -1795,6 +1676,19 @@
 
   function renderGrid() {
     if (!gridEl) return;
+    if (FIXED_SIX) {
+      gridEl.innerHTML = fixedSix.map(function (item) {
+        var v = variants.filter(function (variant) { return String(variant.id) === String(item.id); })[0];
+        var unavailable = !v || !v.available;
+        return '<div class="cl-ai-b__row cl-ai-b__row--fixed' + (unavailable ? ' is-soldout' : '') + '" role="listitem" data-vid="' + item.id + '">' +
+          '<span class="cl-ai-b__fixed-badge">' + item.quantity + '×</span>' +
+          '<div class="cl-ai-b__row-name">' + esc(item.label) + (unavailable ? '<span class="cl-ai-b__soldout">Sold out</span>' : '') + '</div>' +
+          '<span class="cl-ai-b__fixed-lock" aria-label="Fixed quantity">Included</span>' +
+        '</div>';
+      }).join('');
+      updateTotals();
+      return;
+    }
     // One row per colour offered in the current style — reuse the style-filtered
     // swatch buttons (they already carry the per-colour image + availability).
     var swatches = $$('[data-cl-ai-color]').filter(function (b) { return !b.hidden; });
@@ -1967,6 +1861,14 @@
         '_Artwork Print': (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
         '_Quality Score': state.score || ''
       };
+      // AI Studio appends these hidden fields to the product form when its
+      // design is selected. Our batch cart request is custom JSON, so explicitly
+      // copy them onto every fixed-pack line instead of relying on native form
+      // serialization.
+      $$('[data-ai-design-property]', root).forEach(function (input) {
+        var match = String(input.name || '').match(/^properties\[(.+)\]$/);
+        if (match && input.value) props[match[1]] = input.value;
+      });
       if (propOrig && propOrig.value) props['_Artwork Original'] = propOrig.value; // for Photoshop
       if (propPdf && propPdf.value) props['_Artwork PDF'] = propPdf.value;
       if (propPreview && propPreview.value) props['_Artwork Preview'] = propPreview.value; // framed patch visual
@@ -1975,11 +1877,19 @@
         props['Text Color'] = state.textFill;
         props['Text Outline'] = state.textOutline;
       }
+      // FIXED_SIX: one bundle-PARENT line. The cart transform expands it into the
+      // component hats at checkout (price split, artwork copied onto each). The
+      // `_component_multiplier` attribute tells the function 2 of each component.
       // SIMPLE: one line for the single resolved variant. Otherwise one line item
       // per selected colour — all share the same artwork. The tag-based bulk
       // discount then applies cart-wide across every line.
       var items;
-      if (SIMPLE) {
+      if (FIXED_SIX && bundleParent) {
+        var bundleProps = {};
+        Object.keys(props).forEach(function (k) { bundleProps[k] = props[k]; });
+        bundleProps['_component_multiplier'] = String(componentMultiplier);
+        items = [{ id: bundleParent, quantity: 1, properties: bundleProps }];
+      } else if (SIMPLE) {
         var vid = (variantIdInput && variantIdInput.value) || (variants[0] && variants[0].id);
         items = [{ id: vid, quantity: simpleQty(), properties: props }];
       } else {
@@ -1994,7 +1904,7 @@
       });
     }).then(function (r) {
       if (!r.ok) throw new Error('add failed');
-      if (!SIMPLE) { qtySel = {}; renderGrid(); }  // clear the batch so re-clicking can't duplicate it
+      if (!SIMPLE && !FIXED_SIX) { qtySel = {}; renderGrid(); }  // clear editable batches only
       setCta(false);
       if (window.AMP_API && typeof window.AMP_API.OPEN_CART === 'function') {
         window.AMP_API.OPEN_CART();

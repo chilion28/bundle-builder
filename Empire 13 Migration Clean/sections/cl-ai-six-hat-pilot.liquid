@@ -1,0 +1,61 @@
+{%- comment -%}
+  Dedicated six-hat AI Studio pilot. This section intentionally lives outside
+  the existing image-hat-test GemPages template so the current test page remains
+  unchanged. The app block is rendered first; the fixed builder consumes the
+  resulting artwork through the existing uploader handoff.
+{%- endcomment -%}
+
+{%- assign component_product = all_products[section.settings.component_product] -%}
+{%- if component_product == blank -%}
+  {%- assign component_product = all_products['image-hat-test'] -%}
+{%- endif -%}
+
+<section class="cl-ai-six" data-cl-ai-six-hat-pilot>
+  <div class="cl-ai-six__inner">
+    {%- for block in section.blocks -%}
+      <div class="cl-ai-six__studio" {{ block.shopify_attributes }}>
+        {%- render block -%}
+      </div>
+    {%- endfor -%}
+
+    {% render 'cl-ai-hat-builder',
+      show_prompt: false,
+      fixed_six: true,
+      variant_product: component_product,
+      price_display: component_product.price,
+      upload_title: section.settings.upload_title,
+      customize_title: section.settings.customize_title,
+      cta_label: section.settings.cta_label
+    %}
+  </div>
+</section>
+
+<style>
+  .cl-ai-six{padding:32px 16px 64px;background:#f7f8fa}
+  .cl-ai-six__inner{width:min(1200px,100%);margin:0 auto}
+  .cl-ai-six__studio{margin-bottom:28px}
+  @media(max-width:749px){.cl-ai-six{padding:16px 10px 40px}}
+</style>
+
+{% schema %}
+{
+  "name": "AI six-hat pilot",
+  "settings": [
+    {
+      "type": "product",
+      "id": "component_product",
+      "label": "Hat component product",
+      "info": "Product containing the Snapback and Trucker variants. Defaults to image-hat-test."
+    },
+    { "type": "text", "id": "upload_title", "label": "Upload title", "default": "UPLOAD OR CREATE YOUR DESIGN" },
+    { "type": "text", "id": "customize_title", "label": "Bundle title", "default": "YOUR FIXED 6-HAT PACK" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "ADD MY 6-HAT PACK" }
+  ],
+  "blocks": [
+    { "type": "@app" }
+  ],
+  "presets": [
+    { "name": "AI six-hat pilot" }
+  ]
+}
+{% endschema %}

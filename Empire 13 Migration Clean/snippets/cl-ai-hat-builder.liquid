@@ -16,10 +16,12 @@
 
 {{ 'cl-ai-hat.css' | asset_url | stylesheet_tag }}
 
+{%- assign builder_product = variant_product | default: product -%}
+
 {%- comment -%} Locate Style / Color options on the product {%- endcomment -%}
 {%- assign style_opt = null -%}
 {%- assign color_opt = null -%}
-{%- for opt in product.options_with_values -%}
+{%- for opt in builder_product.options_with_values -%}
   {%- assign dn = opt.name | downcase -%}
   {%- if dn contains 'style' -%}{%- assign style_opt = opt -%}{%- endif -%}
   {%- if dn contains 'color' or dn contains 'colour' -%}{%- assign color_opt = opt -%}{%- endif -%}
@@ -33,6 +35,7 @@
 {%- assign shape_list = shapes | default: 'Rectangle,Square,Circle,Hexagon' | split: ',' -%}
 
 <div class="cl-ai cl-ai-b{% if show_prompt == false %} cl-ai-b--upload{% endif %}{% if shape_list.size == 1 %} cl-ai-b--single-shape{% endif %}" data-cl-ai-builder
+     {% if fixed_six %}data-cl-ai-fixed-six="true"{% endif %}
      data-cl-ai-default-shape="{{ shape_list[0] }}"
      data-cl-ai-file-prefix="{{ file_prefix | default: 'image-hat' }}"
      data-patch-font="{{ 'AkzidenzGrotesk-Black.woff2' | asset_url }}">
@@ -209,7 +212,7 @@ Now create:' }}</pre>
 
   {%- comment -%} ===== STEP 3 — CUSTOMIZE (form) ===== {%- endcomment -%}
   {% form 'product', product, id: 'cl-ai-hat-form', class: 'cl-ai-b__form' %}
-    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" data-cl-ai-variant-id>
+    <input type="hidden" name="id" value="{{ builder_product.selected_or_first_available_variant.id }}" data-cl-ai-variant-id>
     <input type="hidden" name="properties[Patch Shape]" value="Rectangle" data-cl-ai-prop-shape>
     {%- comment -%} Fulfilment needs: the print-ready composite (customer's exact
       crop), the untouched original for Photoshop, and a PDF of the composite. {%- endcomment -%}
@@ -249,7 +252,19 @@ Now create:' }}</pre>
 
       {%- comment -%} Style + Colour + quantity grid — only for multi-variant products.
         Single-variant products (pendant) show a simple qty instead (JS SIMPLE add). {%- endcomment -%}
-      {%- if show_variants != false -%}
+      {%- if fixed_six -%}
+      <div class="cl-ai-b__field cl-ai-b__fixed-pack">
+        <div class="cl-ai-b__fixed-head">
+          <div>
+            <span class="cl-ai-b__fixed-kicker">YOUR FIXED 6-HAT PACK</span>
+            <strong>One design, applied to all six hats</strong>
+          </div>
+          <span class="cl-ai-b__fixed-total">6 hats</span>
+        </div>
+        <div class="cl-ai-b__grid" data-cl-ai-grid role="list" aria-label="Included hats"></div>
+        <p class="cl-ai-b__fixed-note">Includes 2 of each style shown. Hat styles and quantities are locked for this pilot.</p>
+      </div>
+      {%- elsif show_variants != false -%}
 
       {%- comment -%} Style {%- endcomment -%}
       <div class="cl-ai-b__field">
@@ -281,7 +296,7 @@ Now create:' }}</pre>
             {%- for val in color_opt.values -%}
               {%- comment -%} Find a representative variant image for this colour (theme's `variant_image` swatch pattern) {%- endcomment -%}
               {%- assign swatch_img = null -%}
-              {%- for v in product.variants -%}
+              {%- for v in builder_product.variants -%}
                 {%- if v.options contains val and v.image -%}{%- assign swatch_img = v.image -%}{%- break -%}{%- endif -%}
               {%- endfor -%}
               <button type="button" class="cl-ai-b__swatch{% if swatch_img %} cl-ai-b__swatch--img{% endif %}{% if val == color_opt.selected_value %} is-active{% endif %}"
@@ -420,12 +435,32 @@ Now create:' }}</pre>
   {%- comment -%} Variant data for the JS (Style|Color → variant id) {%- endcomment -%}
   <script type="application/json" data-cl-ai-hat-data>
   {
-    "productId": {{ product.id | json }},
+    "productId": {{ builder_product.id | json }},
     "styleOptionIndex": {% if style_opt %}{{ style_opt.position }}{% else %}0{% endif %},
     "colorOptionIndex": {% if color_opt %}{{ color_opt.position }}{% else %}0{% endif %},
     "moneyFormat": {{ shop.money_format | json }},
+    {%- comment -%} fixed_six: the single bundle PARENT variant the customer buys.
+      The cart transform (citylocs-functions) expands it into the component hats at
+      checkout, splitting the parent price and copying the shared artwork onto each
+      hat. `product` here is the bundle parent (the page product), NOT builder_product
+      (the component/image-hat-test product used for the colour grid). {%- endcomment -%}
+    "bundleParent": {% if fixed_six %}{{ product.selected_or_first_available_variant.id | default: 68009945530456 }}{% else %}null{% endif %},
+    "componentMultiplier": 2,
+    {%- assign fixed_snapback = null -%}
+    {%- assign fixed_trucker_black = null -%}
+    {%- assign fixed_trucker_gray = null -%}
+    {%- for v in builder_product.variants -%}
+      {%- if v.option1 == 'Snapback' and v.option2 == 'Snapback Black' -%}{%- assign fixed_snapback = v -%}{%- endif -%}
+      {%- if v.option1 == 'Trucker' and v.option2 == 'Trucker Black' -%}{%- assign fixed_trucker_black = v -%}{%- endif -%}
+      {%- if v.option1 == 'Trucker' and v.option2 == 'Trucker Gray/Black' -%}{%- assign fixed_trucker_gray = v -%}{%- endif -%}
+    {%- endfor -%}
+    "fixedSix": {% if fixed_six %}[
+      { "id": {{ fixed_snapback.id | default: 44404775387224 }}, "quantity": 2, "label": "Snapback — Black" },
+      { "id": {{ fixed_trucker_black.id | default: 44404775682136 }}, "quantity": 2, "label": "Trucker — Black" },
+      { "id": {{ fixed_trucker_gray.id | default: 44404775714904 }}, "quantity": 2, "label": "Trucker — Gray & Black" }
+    ]{% else %}[]{% endif %},
     "variants": [
-      {%- for v in product.variants -%}
+      {%- for v in builder_product.variants -%}
         {
           "id": {{ v.id }},
           "available": {{ v.available }},
