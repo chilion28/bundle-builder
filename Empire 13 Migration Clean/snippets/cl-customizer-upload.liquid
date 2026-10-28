@@ -6,7 +6,7 @@
   Optional params: upload_step, upload_title, upload_note, show_prompt_tip,
                    qc_step, qc_title.
 {%- endcomment -%}
-<div class="cl-ai__step">
+<div class="cl-ai cl-ai--block cl-ai__step">
   <div class="cl-ai__step-head">
     <span class="cl-ai__step-num">STEP {{ upload_step | default: 2 }}</span>
     <h2 class="cl-ai__step-title">{{ upload_title | default: 'UPLOAD YOUR AI ARTWORK' }}</h2>
