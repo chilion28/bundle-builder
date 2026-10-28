@@ -35,11 +35,11 @@
     <button type="button" class="cl-ai-b__placed-btn" data-cl-ai-edit>✎ Edit image</button>
     <button type="button" class="cl-ai-b__placed-btn" data-cl-ai-replace>↻ Replace</button>
     {%- comment -%} Enhance with AI lives in this row so it is available any time,
-      even after a Replace. Off by default — pass show_enhance:true once the AI
-      studio listens for the cl:image:enhance event. {%- endcomment -%}
-    {%- if show_enhance -%}
+      even after a Replace. Shown by default (fires cl:image:enhance for the AI
+      studio); pass show_enhance:false to force it off on a non-AI product. {%- endcomment -%}
+    {%- unless show_enhance == false -%}
       <button type="button" class="cl-ai-b__placed-btn cl-ai-b__placed-btn--ai" data-cl-ai-enhance>✨ Enhance with AI</button>
-    {%- endif -%}
+    {%- endunless -%}
   </div>
   <div class="cl-ai-b__drop-status" data-cl-ai-upload-status></div>
 </div>
