@@ -119,6 +119,11 @@
   try { data = JSON.parse($('[data-cl-ai-hat-data]').textContent); } catch (e) { data = { variants: [] }; }
   var variants = data.variants || [];
   var moneyFormat = data.moneyFormat || '${{amount}}';
+  // Bundle mode: when the page product is a bundle PARENT (has bundle_components),
+  // the bootstrap emits a multiplier. The engine adds the parent variant as ONE
+  // line carrying `_component_multiplier`; the citylocs-functions cart transform
+  // then expands it into the component hats at checkout. 0 = not a bundle.
+  var bundleMultiplier = parseInt(data.bundleMultiplier, 10) > 0 ? parseInt(data.bundleMultiplier, 10) : 0;
 
   function formatMoney(cents) {
     var amount = (cents / 100).toFixed(2);
@@ -2075,6 +2080,9 @@
         props['Text Color'] = state.textFill;
         props['Text Outline'] = state.textOutline;
       }
+      // Bundle parent line: tell the cart transform how many of each component to
+      // make (3 components x 2 = the 6-hat pack). Non-bundle products skip this.
+      if (bundleMultiplier > 0) props['_component_multiplier'] = String(bundleMultiplier);
       // SIMPLE: one line for the single resolved variant. Otherwise one line item
       // per selected colour — all share the same artwork. The tag-based bulk
       // discount then applies cart-wide across every line.

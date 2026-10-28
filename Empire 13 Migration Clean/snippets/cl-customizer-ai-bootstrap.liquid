@@ -45,6 +45,17 @@
 {%- if cfg.frame_image != blank -%}{%- assign frame_url = cfg.frame_image | image_url: width: 2000 -%}{%- endif -%}
 {%- if cfg.mask_image != blank -%}{%- assign mask_url = cfg.mask_image | image_url: width: 2000 -%}{%- endif -%}
 
+{%- comment -%} Bundle mode: if THIS product is a bundle parent (has the
+  custom.bundle_components list), emit a component multiplier so the engine stamps
+  `_component_multiplier` on the cart line and the cart transform makes the full
+  pack. Reads custom.bundle_component_multiplier (default 2 = 3 components x 2 =
+  6 hats). 0 on normal products. {%- endcomment -%}
+{%- assign bundle_mult = 0 -%}
+{%- assign bundle_components = product.metafields.custom.bundle_components.value -%}
+{%- if bundle_components and bundle_components.size > 0 -%}
+  {%- assign bundle_mult = product.metafields.custom.bundle_component_multiplier.value | default: 2 -%}
+{%- endif -%}
+
 {%- if cfg.shapes_json != blank -%}
   {%- assign customizer_config = cfg.shapes_json -%}
 {%- else -%}
@@ -105,6 +116,7 @@
     "styleOptionIndex": {% if style_opt %}{{ style_opt.position }}{% else %}0{% endif %},
     "colorOptionIndex": {% if color_opt %}{{ color_opt.position }}{% else %}0{% endif %},
     "moneyFormat": {{ shop.money_format | json }},
+    "bundleMultiplier": {{ bundle_mult }},
     "variants": [
       {%- for v in product.variants -%}
         {
