@@ -1,0 +1,115 @@
+{%- comment -%}
+  cl-customizer-bundle-summary — the "YOUR 6-HAT BUNDLE" sidebar summary card for
+  the AI image bundle. One of the split customizer blocks; place anywhere in
+  GemPages (a Liquid element, not HTML):
+
+      {% render 'cl-customizer-bundle-summary' %}
+
+  REQUIRES {% render 'cl-customizer-ai-bootstrap' %} once on the same page.
+  Renders the component hats (from custom.bundle_components x the multiplier), a
+  live "YOUR CUSTOMIZATION" recap the engine fills (cl-ai-hat-ai.js updateSummary),
+  the compare-at -> price with savings, and its OWN add-to-cart button (the engine
+  adds the parent line + _component_multiplier). Do NOT also place
+  cl-customizer-cta — this card already has the button.
+
+  Optional params: kicker, heading, includes_note, cta_label.
+{%- endcomment -%}
+{%- assign mult = product.metafields.custom.bundle_component_multiplier.value | default: 2 | plus: 0 -%}
+{%- if mult < 1 -%}{%- assign mult = 1 -%}{%- endif -%}
+{%- assign components = product.metafields.custom.bundle_components.value -%}
+{%- assign hat_count = components.size | times: mult -%}
+{%- assign compare_price = product.compare_at_price | default: product.price -%}
+{%- assign savings = compare_price | minus: product.price -%}
+
+<aside class="cl-aibsum" aria-live="polite">
+  <p class="cl-aibsum__kicker">{{ kicker | default: 'YOUR 6-HAT BUNDLE' }}</p>
+  <h3 class="cl-aibsum__title">{{ heading | default: product.title }}</h3>
+
+  <div class="cl-aibsum__note">
+    <p class="cl-aibsum__note-title">YOUR {{ hat_count }} HATS</p>
+    <p>{{ includes_note | default: 'Your selected design and personalization will be applied to all ' | append: '' }}{% unless includes_note != blank %}{{ hat_count }} hats.{% endunless %}</p>
+  </div>
+
+  <ul class="cl-aibsum__list" role="list">
+    {%- for v in components -%}
+      {%- assign img = v.image | default: v.product.featured_image -%}
+      {%- assign name = v.title -%}
+      {%- if name == blank or name == 'Default Title' -%}{%- assign name = v.product.title -%}{%- endif -%}
+      {%- assign display = name -%}
+      {%- assign parts = name | split: ' / ' -%}
+      {%- if parts.size >= 3 -%}
+        {%- assign style = parts | first | strip -%}
+        {%- assign color = parts | last | strip | remove: ' TR' -%}
+        {%- assign display = style | append: ' — ' | append: color -%}
+      {%- endif -%}
+      <li class="cl-aibsum__row">
+        <span class="cl-aibsum__thumb">
+          <span class="cl-aibsum__badge" aria-hidden="true">{{ mult }}x</span>
+          {%- if img != blank -%}{{ img | image_url: width: 180 | image_tag: loading: 'lazy', widths: '90, 135, 180', alt: name }}{%- endif -%}
+        </span>
+        <span class="cl-aibsum__name">{{ display }}</span>
+      </li>
+    {%- endfor -%}
+  </ul>
+
+  <div class="cl-aibsum__custom">
+    <p class="cl-aibsum__custom-h">YOUR CUSTOMIZATION</p>
+    <div class="cl-aibsum__custom-row">
+      <span class="cl-aibsum__custom-k">Design</span>
+      <span class="cl-aibsum__custom-v" data-cl-ai-summary-design>Add your design above</span>
+    </div>
+    <div class="cl-aibsum__custom-row" data-cl-ai-summary-text-row hidden>
+      <span class="cl-aibsum__custom-k">Custom Text</span>
+      <span class="cl-aibsum__custom-v" data-cl-ai-summary-text></span>
+    </div>
+  </div>
+
+  <div class="cl-aibsum__price">
+    <span class="cl-aibsum__price-k">Price</span>
+    <div class="cl-aibsum__price-v">
+      {%- if compare_price > product.price -%}<s>{{ compare_price | money }}</s>{%- endif -%}
+      <strong>{{ product.price | money }}</strong>
+      {%- if savings > 0 -%}<small>You save {{ savings | money }}</small>{%- endif -%}
+    </div>
+  </div>
+
+  {% form 'product', product, id: 'cl-ai-hat-form', class: 'cl-aibsum__form cl-ai cl-ai--block' %}
+    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" data-cl-ai-variant-id>
+    <button type="submit" class="cl-aibsum__cta" data-cl-ai-cta>
+      <span data-cl-ai-cta-label>{{ cta_label | default: 'ADD MY 6-HAT BUNDLE' }}</span> <span aria-hidden="true">→</span>
+    </button>
+  {% endform %}
+</aside>
+
+<style>
+  .cl-aibsum{--aib-ink:#17221b;--aib-accent:#4a90e2;--aib-green:#1a7f45;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(19,49,35,.1);padding:26px 24px;max-width:460px;color:var(--aib-ink);font-family:inherit}
+  .cl-aibsum__kicker{margin:0 0 4px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.12em;color:#8a94a6}
+  .cl-aibsum__title{margin:0 0 18px;text-align:center;font-size:26px;line-height:1.15;font-weight:800}
+  .cl-aibsum__note{background:#eef4fb;border-left:4px solid var(--aib-accent);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+  .cl-aibsum__note-title{margin:0 0 4px;font-size:13px;font-weight:800;letter-spacing:.04em;color:#1f3b63}
+  .cl-aibsum__note p{margin:0;font-size:14px;line-height:1.45;color:#3d5673}
+  .cl-aibsum__list{list-style:none;margin:0 0 18px;padding:0}
+  .cl-aibsum__row{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #eef0f2}
+  .cl-aibsum__row:last-child{border-bottom:0}
+  .cl-aibsum__thumb{position:relative;flex:0 0 58px;width:58px;height:58px;border-radius:12px;background:#f3f5f7;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .cl-aibsum__thumb img{width:100%;height:100%;object-fit:cover}
+  .cl-aibsum__badge{position:absolute;top:-6px;left:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#153f2a;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .cl-aibsum__name{font-size:17px;font-weight:800}
+  .cl-aibsum__custom{background:#f5f6f8;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+  .cl-aibsum__custom-h{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#8a94a6}
+  .cl-aibsum__custom-row{display:flex;gap:16px;font-size:14px;line-height:1.5}
+  .cl-aibsum__custom-row+.cl-aibsum__custom-row{margin-top:2px}
+  .cl-aibsum__custom-k{flex:0 0 92px;color:#6b7280}
+  .cl-aibsum__custom-v{font-weight:800}
+  .cl-aibsum__price{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eef0f2;padding-top:16px;margin-bottom:16px}
+  .cl-aibsum__price-k{font-size:17px}
+  .cl-aibsum__price-v{display:flex;align-items:baseline;gap:10px}
+  .cl-aibsum__price-v s{color:#9aa3af;font-size:16px}
+  .cl-aibsum__price-v strong{font-size:30px;font-weight:800}
+  .cl-aibsum__price-v small{display:block;width:100%;text-align:right;color:var(--aib-green);font-size:14px;font-weight:800}
+  .cl-aibsum__form{margin:0}
+  .cl-aibsum__cta{width:100%;appearance:none;border:0;border-radius:12px;background:var(--aib-accent);color:#fff;font-size:17px;font-weight:800;letter-spacing:.02em;padding:16px 20px;cursor:pointer;transition:background .15s ease}
+  .cl-aibsum__cta:hover{background:#3b7fce}
+  .cl-aibsum__cta:disabled{opacity:.65;cursor:default}
+  @media (max-width:480px){.cl-aibsum{padding:22px 18px}.cl-aibsum__title{font-size:23px}}
+</style>

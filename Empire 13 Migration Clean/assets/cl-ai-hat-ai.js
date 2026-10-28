@@ -347,6 +347,7 @@
       syncModeButtons();
       runQualityCheck(file, img.naturalWidth, img.naturalHeight); // quality reflects the SOURCE image
       openEditor(true);
+      updateSummary();
     };
     img.onerror = function () { setStatus('err', 'Could not read that image. Try another file.'); };
     img.src = localUrl;
@@ -1810,6 +1811,22 @@
   var priceQtyEl = $('[data-cl-ai-price-qty]'), priceUnitEl = $('[data-cl-ai-price-unit]'),
       priceNextEl = $('[data-cl-ai-price-next]'), priceSubEl = $('[data-cl-ai-price-sub]');
 
+  // Live "YOUR CUSTOMIZATION" recap for the bundle summary block. The hooks only
+  // exist when cl-customizer-bundle-summary is on the page; a no-op otherwise.
+  function updateSummary() {
+    var dEl = $('[data-cl-ai-summary-design]');
+    if (dEl) {
+      if (!edState.img && !state.artUrl) dEl.textContent = 'Add your design above';
+      else if (state.aiSource) dEl.textContent = (lastAiDetail && lastAiDetail.styleName) ? ('AI · ' + lastAiDetail.styleName) : 'AI design';
+      else dEl.textContent = 'Your uploaded design';
+    }
+    var tRow = $('[data-cl-ai-summary-text-row]'), tEl = $('[data-cl-ai-summary-text]');
+    if (tRow && tEl) {
+      if (state.text) { tEl.textContent = state.text; tRow.hidden = false; }
+      else { tEl.textContent = ''; tRow.hidden = true; }
+    }
+  }
+
   function updateTotals() {
     var q = totalQty();
     var base = basePrice();                                  // cents
@@ -1948,6 +1965,7 @@
     var on = textToggle ? textToggle.checked : false;
     state.text = on && textInput ? textInput.value.trim() : '';
     if (propText) propText.value = state.text;
+    updateSummary();
     if (propTextColor) propTextColor.value = state.text ? state.textFill : '';
     if (countEl && textInput) countEl.textContent = String(textInput.value.length);
     // First time text is added, drop it at the shape's default spot so it's visible.
