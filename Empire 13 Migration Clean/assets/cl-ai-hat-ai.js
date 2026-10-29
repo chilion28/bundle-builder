@@ -301,21 +301,41 @@
       if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
     });
   }
-  // Edit / Replace / Enhance buttons on the placed preview. Edit + Replace are
-  // ours and unchanged; Enhance hands the current photo to the AI studio.
+  // ── Consolidated Step 2 flow ──────────────────────────────────────────────
+  // When a [data-cl-ai-step2] block is on the page, an upload shows a two-choice
+  // card ("Use my photo as-is" / "Enhance with AI") instead of auto-opening the
+  // editor, and Omar's AI studio (a GemPages Shopify-App block) stays hidden until
+  // the customer picks Enhance. Entirely inert when no [data-cl-ai-step2] exists,
+  // so the legacy flow and other products are unaffected.
+  var STEP2 = !!$('[data-cl-ai-step2]');
+  function studioWrap() { var s = $('.ai-image-studio'); return s ? (s.closest('.shopify-app-block') || s) : null; }
+  function hideStudio() { var w = studioWrap(); if (w) w.classList.add('cl-ai-studio-hidden'); }
+  function revealStudio() { var w = studioWrap(); if (w) { w.classList.remove('cl-ai-studio-hidden'); try { w.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} } }
+  function showStep2(file) {
+    var el = $('[data-cl-ai-step2]'); if (!el) return;
+    var fn = $('[data-cl-ai-step2-fname]', el); if (fn && file) fn.textContent = file.name || 'your photo';
+    var th = $('[data-cl-ai-step2-thumb]', el); if (th && file) { try { th.src = URL.createObjectURL(file); } catch (e) {} }
+    el.hidden = false;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+  function hideStep2() { var el = $('[data-cl-ai-step2]'); if (el) el.hidden = true; }
+  if (STEP2) hideStudio();
+
+  // Edit / Replace / Enhance on the placed preview + the Step 2 choice buttons.
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-cl-ai-replace]')) { openPicker(); }
+    else if (e.target.closest('[data-cl-ai-step2-asis]')) { hideStep2(); openEditor(true); }
+    else if (e.target.closest('[data-cl-ai-step2-enhance]')) { hideStep2(); revealStudio(); }
     else if (e.target.closest('[data-cl-ai-edit]')) { if (edState.img) openEditor(false); }
     else if (e.target.closest('[data-cl-ai-enhance]')) { requestEnhance(); }
   });
 
-  // "Enhance with AI": hand the customer's CURRENT photo to the AI studio (Omar's
-  // widget) as its source and ask it to open. The studio generates, then returns
-  // a design via cl:ai-image:selected, which lands back in this same editor.
-  // Passing the File object (same-origin) avoids needing a public URL before the
-  // artwork is uploaded. Inert until the studio listens for cl:image:enhance.
+  // "Enhance with AI": reveal Omar's AI studio (it reads the current upload itself
+  // when "Create my designs" runs). We also dispatch cl:image:enhance for any
+  // future listener that wants the File directly (the studio currently self-reads).
   function requestEnhance() {
     if (!edState.file) { setStatus('err', 'Add a photo first, then enhance it.'); return; }
+    if (STEP2) revealStudio();
     var ev = new CustomEvent('cl:image:enhance', {
       bubbles: true,
       detail: { file: edState.file, source: 'customer-photo' }
@@ -346,7 +366,10 @@
       edState.fit = Math.abs(srcAspect - shapeAspect()) / shapeAspect() > 0.25;
       syncModeButtons();
       runQualityCheck(file, img.naturalWidth, img.naturalHeight); // quality reflects the SOURCE image
-      openEditor(true);
+      // Step 2 flow: a fresh UPLOAD shows the two-choice card; an AI-returned
+      // design (isAi) goes straight to the positioning editor. Legacy flow (no
+      // Step 2 block) always opens the editor as before.
+      if (STEP2 && !isAi) { showStep2(file); } else { openEditor(true); }
       updateSummary();
     };
     img.onerror = function () { setStatus('err', 'Could not read that image. Try another file.'); };

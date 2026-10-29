@@ -1,0 +1,80 @@
+{%- comment -%}
+  cl-customizer-step2 — the "Great, now what would you like to do?" two-choice card
+  from the mockup. One of the split customizer blocks; place in GemPages (a Liquid
+  element) BELOW the upload block and ABOVE Omar's AI Studio Shopify-App block:
+
+      {% render 'cl-customizer-step2' %}
+
+  REQUIRES {% render 'cl-customizer-ai-bootstrap' %} once on the same page.
+  Hidden until the customer uploads (the engine reveals it, fills the filename, and
+  hides the AI studio until "Enhance with AI" is clicked). "Use my photo as-is" opens
+  the positioning editor; "Enhance with AI" reveals the studio below.
+
+  Optional params: asis_label, enhance_label.
+{%- endcomment -%}
+<div class="cl-ai cl-ai--block cl-ai-step2" data-cl-ai-step2 hidden>
+  <div class="cl-ai-step2__head">
+    <span class="cl-ai-step2__num" aria-hidden="true">2</span>
+    <span class="cl-ai-step2__title">Great &mdash; now what would you like to do?</span>
+  </div>
+
+  <div class="cl-ai-step2__file">
+    <span class="cl-ai-step2__thumb"><img data-cl-ai-step2-thumb src="" alt=""></span>
+    <span class="cl-ai-step2__meta">
+      <span class="cl-ai-step2__fname" data-cl-ai-step2-fname>your photo</span>
+      <span class="cl-ai-step2__uploaded">Uploaded</span>
+    </span>
+    <button type="button" class="cl-ai-step2__replace" data-cl-ai-replace>Replace</button>
+  </div>
+
+  <div class="cl-ai-step2__choice cl-ai-step2__choice--asis">
+    <span class="cl-ai-step2__choice-body">
+      <span class="cl-ai-step2__choice-h">Use my photo as-is</span>
+      <span class="cl-ai-step2__choice-p">Go straight to positioning &amp; checkout. Your photo stays exactly as uploaded &mdash; you can still add text.</span>
+    </span>
+    <button type="button" class="cl-ai-step2__btn cl-ai-step2__btn--dark" data-cl-ai-step2-asis>{{ asis_label | default: 'Use as-is' }} &rarr;</button>
+  </div>
+
+  <div class="cl-ai-step2__or"><span>OR</span></div>
+
+  <div class="cl-ai-step2__choice cl-ai-step2__choice--ai">
+    <span class="cl-ai-step2__choice-h cl-ai-step2__choice-h--ai">&#10022; Enhance with AI</span>
+    <span class="cl-ai-step2__choice-p">Restyle your photo with one of our looks. Pick a style and we&rsquo;ll create a new version.</span>
+    <button type="button" class="cl-ai-step2__btn cl-ai-step2__btn--blue" data-cl-ai-step2-enhance>{{ enhance_label | default: 'Enhance with AI' }}</button>
+  </div>
+</div>
+
+<style>
+  /* Utility: the engine adds this to Omar's AI studio (Shopify-App) wrapper to
+     keep it hidden until "Enhance with AI" is clicked. */
+  .cl-ai-studio-hidden{display:none !important}
+  .cl-ai-step2{--s2-blue:#2e86de;--s2-ink:#17221b;background:#fff !important;border:1px solid #e6e9ee !important;border-radius:16px !important;padding:22px !important;max-width:620px;color:var(--s2-ink);font-family:inherit}
+  .cl-ai-step2[hidden]{display:none !important}
+  .cl-ai-step2 *{box-sizing:border-box}
+  .cl-ai-step2 .cl-ai-step2__head{display:flex !important;align-items:center !important;gap:12px !important;margin:0 0 16px !important}
+  .cl-ai-step2 .cl-ai-step2__num{flex:0 0 28px !important;width:28px !important;height:28px !important;border-radius:999px !important;background:var(--s2-blue) !important;color:#fff !important;font-size:14px !important;font-weight:800 !important;display:flex !important;align-items:center !important;justify-content:center !important}
+  .cl-ai-step2 .cl-ai-step2__title{font-size:19px !important;font-weight:800 !important;color:#141a21 !important}
+  .cl-ai-step2 .cl-ai-step2__file{display:flex !important;align-items:center !important;gap:14px !important;background:#f6f7f9 !important;border-radius:12px !important;padding:12px 14px !important;margin:0 0 16px !important}
+  .cl-ai-step2 .cl-ai-step2__thumb{flex:0 0 46px !important;width:46px !important;height:46px !important;border-radius:10px !important;overflow:hidden !important;background:#e7ebf0 !important;display:flex !important;align-items:center !important;justify-content:center !important}
+  .cl-ai-step2 .cl-ai-step2__thumb img{width:100% !important;height:100% !important;object-fit:cover !important}
+  .cl-ai-step2 .cl-ai-step2__meta{display:flex !important;flex-direction:column !important;flex:1 1 auto !important;min-width:0 !important}
+  .cl-ai-step2 .cl-ai-step2__fname{font-weight:800 !important;color:#141a21 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+  .cl-ai-step2 .cl-ai-step2__uploaded{color:#1a7f45 !important;font-size:13px !important;font-weight:700 !important}
+  .cl-ai-step2 .cl-ai-step2__replace{appearance:none !important;-webkit-appearance:none !important;border:1px solid #d7dce2 !important;background:#fff !important;color:#141a21 !important;font:inherit !important;font-weight:700 !important;font-size:13px !important;padding:8px 14px !important;border-radius:10px !important;cursor:pointer !important}
+  .cl-ai-step2 .cl-ai-step2__choice{border:1px solid #e6e9ee !important;border-radius:12px !important;padding:16px !important}
+  .cl-ai-step2 .cl-ai-step2__choice--asis{display:flex !important;align-items:center !important;gap:16px !important}
+  .cl-ai-step2 .cl-ai-step2__choice--ai{border-color:#bcdcff !important;background:#f3f9ff !important}
+  .cl-ai-step2 .cl-ai-step2__choice-body{flex:1 1 auto !important}
+  .cl-ai-step2 .cl-ai-step2__choice-h{display:block !important;font-size:16px !important;font-weight:800 !important;color:#141a21 !important;margin:0 0 3px !important}
+  .cl-ai-step2 .cl-ai-step2__choice-h--ai{color:#15528f !important}
+  .cl-ai-step2 .cl-ai-step2__choice-p{display:block !important;font-size:13.5px !important;line-height:1.45 !important;color:#5a6673 !important}
+  .cl-ai-step2 .cl-ai-step2__choice--ai .cl-ai-step2__choice-p{margin:0 0 14px !important}
+  .cl-ai-step2 .cl-ai-step2__or{display:flex !important;align-items:center !important;text-align:center !important;color:#9aa3af !important;font-size:12px !important;font-weight:800 !important;letter-spacing:.1em !important;margin:14px 0 !important}
+  .cl-ai-step2 .cl-ai-step2__or::before,.cl-ai-step2 .cl-ai-step2__or::after{content:'' !important;flex:1 !important;height:1px !important;background:#e6e9ee !important}
+  .cl-ai-step2 .cl-ai-step2__or span{padding:0 12px !important}
+  .cl-ai-step2 .cl-ai-step2__btn{appearance:none !important;-webkit-appearance:none !important;border:0 !important;font:inherit !important;font-weight:800 !important;font-size:15px !important;padding:12px 20px !important;border-radius:10px !important;cursor:pointer !important;white-space:nowrap !important}
+  .cl-ai-step2 .cl-ai-step2__btn--dark{flex:0 0 auto !important;background:#141a21 !important;color:#fff !important}
+  .cl-ai-step2 .cl-ai-step2__btn--blue{display:block !important;width:100% !important;background:var(--s2-blue) !important;color:#fff !important;margin-top:2px !important}
+  .cl-ai-step2 .cl-ai-step2__btn--blue:hover{background:#2374c7 !important}
+  @media (max-width:520px){.cl-ai-step2 .cl-ai-step2__choice--asis{flex-direction:column !important;align-items:stretch !important}.cl-ai-step2 .cl-ai-step2__btn--dark{width:100% !important}}
+</style>
