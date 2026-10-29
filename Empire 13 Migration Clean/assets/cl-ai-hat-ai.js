@@ -2248,19 +2248,19 @@
         } else { setSimpleQty(lines[0].quantity); }
         showEditBanner(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
         setCta(false, 'Update cart');
-        // Artwork — re-ingest the ORIGINAL (raw) if present, else the print, and
-        // open the positioning editor. Skip obvious non-images (upload-failed/local).
-        var artSrc = p0['_Artwork Original'] || p0['_Artwork Print'] || '';
-        if (artSrc && !/^\s*\[(upload-failed|local-preview)\]/i.test(artSrc)) {
-          restoring = true;
-          fetch(artSrc, { mode: 'cors', credentials: 'omit' })
-            .then(function (r) { if (!r.ok) throw new Error('art ' + r.status); return r.blob(); })
-            .then(function (blob) {
-              var type = /^image\/(png|jpe?g|webp)$/i.test(blob.type) ? blob.type : 'image/jpeg';
-              var ext = type.indexOf('png') > -1 ? 'png' : type.indexOf('webp') > -1 ? 'webp' : 'jpg';
-              handleFile(new File([blob], 'restored.' + ext, { type: type }), !!p0['_AI Generation ID']);
-            })
-            .catch(function () { restoring = false; });
+        // Artwork — DISPLAY the saved design without fetching it. applyArtwork sets
+        // it as a background-image (cross-origin images display without CORS), so this
+        // works even before R2 has CORS. We carry the saved URLs on the hidden inputs
+        // so "Update cart" reuses the exact same artwork; only a real Replace/Edit
+        // needs a new upload. Skip obvious non-images (upload-failed/local-preview).
+        var printArt = p0['_Artwork Print'] || '';
+        if (printArt && !/^\s*\[(upload-failed|local-preview)\]/i.test(printArt)) {
+          applyArtwork(printArt);
+          if (propArt) propArt.value = printArt;
+          if (propOrig && p0['_Artwork Original']) propOrig.value = p0['_Artwork Original'];
+          if (propPdf && p0['_Artwork PDF']) propPdf.value = p0['_Artwork PDF'];
+          if (propPreview && p0['_Artwork Preview']) propPreview.value = p0['_Artwork Preview'];
+          state.artUrl = printArt;
         }
       })
       .catch(function () {});
