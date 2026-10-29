@@ -2174,15 +2174,29 @@
         items = Object.keys(qtySel).filter(function (k) { return qtySel[k] > 0; })
           .map(function (k) { return { id: k, quantity: qtySel[k], properties: props }; });
       }
-      setCta(true, 'Adding…');
-      return fetch('/cart/add.js', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: items })
+      setCta(true, editBatch ? 'Updating…' : 'Adding…');
+      // Edit mode: REPLACE — zero out the original batch lines first, then add the
+      // new config, so "Update cart" doesn't duplicate the order.
+      var pre = (editBatch && editLineKeys.length)
+        ? fetch('/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ updates: editLineKeys.reduce(function (u, k) { u[k] = 0; return u; }, {}) }) })
+        : Promise.resolve();
+      return pre.then(function () {
+        return fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: items })
+        });
       });
     }).then(function (r) {
       if (!r.ok) throw new Error('add failed');
       if (!SIMPLE) { qtySel = {}; renderGrid(); }  // clear the batch so re-clicking can't duplicate it
+      // Finished an edit: drop the edit state so the next click is a normal add.
+      if (editBatch) {
+        editBatch = ''; editLineKeys = [];
+        var bn = $('[data-cl-ai-edit-banner]'); if (bn && bn.parentNode) bn.parentNode.removeChild(bn);
+        try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+      }
       setCta(false);
       if (window.AMP_API && typeof window.AMP_API.OPEN_CART === 'function') {
         window.AMP_API.OPEN_CART();
