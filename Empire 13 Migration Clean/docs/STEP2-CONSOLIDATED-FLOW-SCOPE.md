@@ -44,7 +44,18 @@ page (`image-hat-test`) and the 6-hat bundle (same split blocks / `cl-ai-hat-ai.
    `display:none` it via our CSS and toggle it on the Enhance choice. CONFIRM his studio
    doesn't need an explicit "open" call beyond being visible + receiving the image event.
 
+## IMPORTANT: how Omar's studio is embedded (Diane, 2026-10-28)
+Omar's AI studio is loaded via a **GemPages "Shopify App" block** (a GemPages element that
+embeds a Shopify app block), NOT a `{% render %}` Liquid snippet. So `.ai-image-studio`
+lives inside a GemPages Shopify-app container in the page DOM. Our hide-by-default +
+reveal-on-Enhance must target that container (the GemPages app wrapper OR `.ai-image-studio`
+inside it) — still doable with our CSS/JS since it's same-document, but the selector is the
+GemPages app element, not a clean snippet root. Identify it first (see below).
+
 ## Verify-first (start of build tomorrow)
+- Identify the GemPages Shopify-App wrapper that holds `.ai-image-studio` and confirm we
+  can `display:none` it by default and reveal it on the Enhance click without breaking the
+  app block's own init.
 - Confirm the exact wrapper/selector for Omar's studio on the live page and that
   hiding it (display:none) + revealing on click works, and that revealing + firing
   `cl:image:enhance` makes it load the uploaded image. (His studio may key off its own
