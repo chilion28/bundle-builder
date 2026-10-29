@@ -71,6 +71,14 @@
 
       {% render 'cl-bundle-breakdown', item: item %}
 
+      {%- comment -%} Edit-in-cart: lines from the image customizer carry a hidden
+        _cl_batch group id. Link back to the product in edit mode so the customer can
+        re-open their design. See docs/CART-EDIT-RECOVERY-SCOPE.md. {%- endcomment -%}
+      {%- assign cl_batch = item.properties['_cl_batch'] -%}
+      {%- if cl_batch != blank -%}
+        <a class="cl-ai-cart-edit" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:13px;font-weight:700;color:#2e86de;text-decoration:none" href="{{ item.product.url }}?cl_edit={{ cl_batch | url_encode }}">&#9998; Edit design</a>
+      {%- endif -%}
+
       <div class="cart-item--content-price">
         <span class="cart-item--price-title">
           {{ 'cart.general.price' | t }}

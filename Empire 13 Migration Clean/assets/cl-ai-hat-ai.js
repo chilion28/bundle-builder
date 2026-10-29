@@ -308,6 +308,7 @@
   // the customer picks Enhance. Entirely inert when no [data-cl-ai-step2] exists,
   // so the legacy flow and other products are unaffected.
   var STEP2 = !!$('[data-cl-ai-step2]');
+  var restoring = false;   // true while a cart-edit restore re-ingests the artwork
   function studioWrap() { return $('.ai-image-studio'); }
   function hideStudio() { var w = studioWrap(); if (w) w.classList.add('cl-ai-studio-hidden'); }
   // Reveal = MOVE the studio out of its (collapsed) GemPages grid cell into our own
@@ -380,9 +381,12 @@
       syncModeButtons();
       runQualityCheck(file, img.naturalWidth, img.naturalHeight); // quality reflects the SOURCE image
       // Step 2 flow: a fresh UPLOAD shows the two-choice card; an AI-returned
-      // design (isAi) goes straight to the positioning editor. Legacy flow (no
-      // Step 2 block) always opens the editor as before.
-      if (STEP2 && !isAi) { showStep2(file); } else { openEditor(true); }
+      // design (isAi) goes straight to the positioning editor. A cart-edit restore
+      // also goes straight to the editor (the customer already has a design).
+      // Legacy flow (no Step 2 block) always opens the editor as before.
+      if (restoring) { restoring = false; openEditor(true); }
+      else if (STEP2 && !isAi) { showStep2(file); }
+      else { openEditor(true); }
       updateSummary();
     };
     img.onerror = function () { setStatus('err', 'Could not read that image. Try another file.'); };
@@ -2181,4 +2185,67 @@
   document.addEventListener('submit', function (e) {
     if (e.target && e.target.id === 'cl-ai-hat-form') addToCart(e);
   }, true);
+
+  // ── Edit-in-cart restore (Phase 2) ─────────────────────────────────────────
+  // ?cl_edit=<batch> on the product URL = the customer clicked "Edit design" in
+  // the cart. Read /cart.js, find that batch's lines, and rebuild the page:
+  // quantities, shape, and the artwork (re-opened in the editor). We remember the
+  // line keys so Phase 3 can REPLACE them on save. See CART-EDIT-RECOVERY-SCOPE.md.
+  var editBatch = (function () { try { return new URLSearchParams(window.location.search).get('cl_edit') || ''; } catch (e) { return ''; } })();
+  var editLineKeys = [];   // used by the replace-on-save step (Phase 3)
+  function showEditBanner(n) {
+    if ($('[data-cl-ai-edit-banner]')) return;
+    // Anchor to the first VISIBLE customizer block (root [data-cl-ai-builder] is the
+    // hidden config holder in the split layout).
+    var dz = $('[data-cl-ai-drop]');
+    var anchor = $('[data-cl-ai-step2]') || (dz && dz.closest('.cl-ai__step, .cl-ai--block, .cl-ai')) || $('[data-cl-ai-preview]');
+    if (!anchor || !anchor.parentNode) return;
+    var b = document.createElement('div');
+    b.setAttribute('data-cl-ai-edit-banner', '');
+    b.setAttribute('role', 'status');
+    b.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:10px;background:#eef4fb;border:1px solid #bcdcff;color:#15528f;font-size:14px;font-weight:600';
+    b.textContent = 'Editing your cart item (' + n + ' hat' + (n === 1 ? '' : 's') + '). Make your changes, then "Update cart".';
+    anchor.parentNode.insertBefore(b, anchor);
+  }
+  function restoreFromCart() {
+    fetch('/cart.js', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (cart) {
+        var lines = (cart.items || []).filter(function (it) {
+          return it.properties && it.properties._cl_batch === editBatch;
+        });
+        if (!lines.length) return;
+        editLineKeys = lines.map(function (l) { return l.key; });
+        var p0 = lines[0].properties || {};
+        // Shape — click the matching shape control so state + UI stay in sync.
+        if (p0['Patch Shape']) {
+          var sb = $('[data-cl-ai-shape][data-value="' + p0['Patch Shape'] + '"]');
+          if (sb) sb.click(); else state.shape = p0['Patch Shape'];
+        }
+        // Quantities.
+        if (!SIMPLE) {
+          qtySel = {};
+          lines.forEach(function (l) { qtySel[String(l.variant_id)] = l.quantity; });
+          renderGrid(); updateTotals();
+        } else { setSimpleQty(lines[0].quantity); }
+        showEditBanner(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
+        setCta(false, 'Update cart');
+        // Artwork — re-ingest the ORIGINAL (raw) if present, else the print, and
+        // open the positioning editor. Skip obvious non-images (upload-failed/local).
+        var artSrc = p0['_Artwork Original'] || p0['_Artwork Print'] || '';
+        if (artSrc && !/^\s*\[(upload-failed|local-preview)\]/i.test(artSrc)) {
+          restoring = true;
+          fetch(artSrc, { mode: 'cors', credentials: 'omit' })
+            .then(function (r) { if (!r.ok) throw new Error('art ' + r.status); return r.blob(); })
+            .then(function (blob) {
+              var type = /^image\/(png|jpe?g|webp)$/i.test(blob.type) ? blob.type : 'image/jpeg';
+              var ext = type.indexOf('png') > -1 ? 'png' : type.indexOf('webp') > -1 ? 'webp' : 'jpg';
+              handleFile(new File([blob], 'restored.' + ext, { type: type }), !!p0['_AI Generation ID']);
+            })
+            .catch(function () { restoring = false; });
+        }
+      })
+      .catch(function () {});
+  }
+  if (editBatch) restoreFromCart();
 })();
