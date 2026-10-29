@@ -108,8 +108,9 @@
   .cl-aibsum__price-v strong{font-size:30px;font-weight:800}
   .cl-aibsum__price-v small{display:block;width:100%;text-align:right;color:var(--aib-green);font-size:14px;font-weight:800}
   .cl-aibsum__form{margin:0}
-  .cl-aibsum__cta{width:100%;appearance:none;border:0;border-radius:12px;background:var(--aib-accent);color:#fff;font-size:17px;font-weight:800;letter-spacing:.02em;padding:16px 20px;cursor:pointer;transition:background .15s ease}
-  .cl-aibsum__cta:hover{background:#3b7fce}
-  .cl-aibsum__cta:disabled{opacity:.65;cursor:default}
+  /* Scoped under .cl-aibsum (two classes) + !important so it beats GemPages' .gps button reset. */
+  .cl-aibsum .cl-aibsum__cta{display:block !important;width:100% !important;appearance:none !important;-webkit-appearance:none !important;border:0 !important;border-radius:12px !important;background:var(--aib-accent) !important;color:#fff !important;font-size:17px !important;font-weight:800 !important;letter-spacing:.02em;padding:16px 20px !important;margin:0 !important;cursor:pointer !important;text-align:center !important;line-height:1.2 !important;transition:background .15s ease}
+  .cl-aibsum .cl-aibsum__cta:hover{background:#3b7fce !important}
+  .cl-aibsum .cl-aibsum__cta:disabled{opacity:.65 !important;cursor:default !important}
   @media (max-width:480px){.cl-aibsum{padding:22px 18px}.cl-aibsum__title{font-size:23px}}
 </style>
