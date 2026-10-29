@@ -31,6 +31,7 @@
     <span class="cl-ai-step2__choice-body">
       <span class="cl-ai-step2__choice-h">Use my photo as-is</span>
       <span class="cl-ai-step2__choice-p">Go straight to positioning &amp; checkout. Your photo stays exactly as uploaded &mdash; you can still add text.</span>
+      <span class="cl-ai-step2__multi-note" data-cl-ai-step2-multi-note hidden>Using a photo as-is works with a single image. To combine multiple photos, choose <b>Enhance with AI</b> below.</span>
     </span>
     <button type="button" class="cl-ai-step2__btn cl-ai-step2__btn--dark" data-cl-ai-step2-asis>{{ asis_label | default: 'Use as-is' }} &rarr;</button>
   </div>
@@ -75,6 +76,8 @@
   .cl-ai-step2 .cl-ai-step2__choice-h--ai{color:#15528f !important}
   .cl-ai-step2 .cl-ai-step2__choice-p{display:block !important;font-size:13.5px !important;line-height:1.45 !important;color:#5a6673 !important}
   .cl-ai-step2 .cl-ai-step2__choice--ai .cl-ai-step2__choice-p{margin:0 0 14px !important}
+  .cl-ai-step2 .cl-ai-step2__multi-note{display:block !important;margin-top:8px !important;padding:8px 10px !important;border-radius:8px !important;background:#fff7e6 !important;border:1px solid #ffe3a3 !important;font-size:12.5px !important;line-height:1.4 !important;color:#8a5a00 !important}
+  .cl-ai-step2 .cl-ai-step2__multi-note[hidden]{display:none !important}
   .cl-ai-step2 .cl-ai-step2__or{display:flex !important;align-items:center !important;text-align:center !important;color:#9aa3af !important;font-size:12px !important;font-weight:800 !important;letter-spacing:.1em !important;margin:14px 0 !important}
   .cl-ai-step2 .cl-ai-step2__or::before,.cl-ai-step2 .cl-ai-step2__or::after{content:'' !important;flex:1 !important;height:1px !important;background:#e6e9ee !important}
   .cl-ai-step2 .cl-ai-step2__or span{padding:0 12px !important}

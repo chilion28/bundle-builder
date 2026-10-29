@@ -292,14 +292,25 @@
       drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-drag'); });
     });
     drop.addEventListener('drop', function (e) {
-      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleFile(f);
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
     });
   }
   if (fileInput) {
     fileInput.addEventListener('change', function () {
-      if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+      if (fileInput.files && fileInput.files.length) handleFiles(fileInput.files);
     });
+  }
+
+  // Multi-image upload: keep up to 3 files. The FIRST is ingested for the
+  // preview / single-image (use-as-is) path; Step 2 reflects the count and only
+  // allows "Enhance with AI" when >1 (you can't place several photos on one patch
+  // — the AI studio blends them). state.files holds them for the AI handoff.
+  function handleFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []).filter(function (f) { return f && /^image\/(png|jpe?g|webp)$/i.test(f.type); }).slice(0, 3);
+    if (!files.length) { if (fileList && fileList.length) setStatus('err', 'Please upload JPG, PNG or WEBP images.'); return; }
+    state.files = files;
+    state.multi = files.length > 1;
+    handleFile(files[0]);
   }
   // ── Consolidated Step 2 flow ──────────────────────────────────────────────
   // When a [data-cl-ai-step2] block is on the page, an upload shows a two-choice
@@ -327,8 +338,15 @@
   }
   function showStep2(file) {
     var el = $('[data-cl-ai-step2]'); if (!el) return;
-    var fn = $('[data-cl-ai-step2-fname]', el); if (fn && file) fn.textContent = file.name || 'your photo';
+    var n = (state.files && state.files.length) || 1;
+    var fn = $('[data-cl-ai-step2-fname]', el);
+    if (fn) fn.textContent = n > 1 ? (n + ' images') : (file && file.name || 'your photo');
     var th = $('[data-cl-ai-step2-thumb]', el); if (th && file) { try { th.src = URL.createObjectURL(file); } catch (e) {} }
+    // Multiple images -> "Use as-is" can't place them on one patch; AI only.
+    var asis = $('[data-cl-ai-step2-asis]', el);
+    var note = $('[data-cl-ai-step2-multi-note]', el);
+    if (asis) { asis.disabled = n > 1; asis.style.opacity = n > 1 ? '0.45' : ''; asis.style.cursor = n > 1 ? 'not-allowed' : ''; }
+    if (note) note.hidden = n <= 1;
     el.hidden = false;
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
   }
