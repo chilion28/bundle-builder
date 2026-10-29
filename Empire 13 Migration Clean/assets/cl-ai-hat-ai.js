@@ -308,9 +308,22 @@
   // the customer picks Enhance. Entirely inert when no [data-cl-ai-step2] exists,
   // so the legacy flow and other products are unaffected.
   var STEP2 = !!$('[data-cl-ai-step2]');
-  function studioWrap() { var s = $('.ai-image-studio'); return s ? (s.closest('.shopify-app-block') || s) : null; }
+  function studioWrap() { return $('.ai-image-studio'); }
   function hideStudio() { var w = studioWrap(); if (w) w.classList.add('cl-ai-studio-hidden'); }
-  function revealStudio() { var w = studioWrap(); if (w) { w.classList.remove('cl-ai-studio-hidden'); try { w.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} } }
+  // Reveal = MOVE the studio out of its (collapsed) GemPages grid cell into our own
+  // full-width mount beside the Step 2 card. GemPages shrank the studio's grid
+  // column to ~0 and never recovered it however we hid it, so we take the studio
+  // out of that grid entirely; in a normal flow container it renders full width.
+  function revealStudio() {
+    var s = studioWrap(); if (!s) return;
+    // Move the studio into the full-width mount inside the Step 2 card. The studio
+    // is display:block / max-width:100%, so it just needs a full-width parent; its
+    // original GemPages grid cell collapsed to ~0 width and never recovered.
+    var mount = $('[data-cl-ai-studio-mount]');
+    if (mount && s.parentNode !== mount) mount.appendChild(s);
+    s.classList.remove('cl-ai-studio-hidden');
+    try { (mount || s).scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
   function showStep2(file) {
     var el = $('[data-cl-ai-step2]'); if (!el) return;
     var fn = $('[data-cl-ai-step2-fname]', el); if (fn && file) fn.textContent = file.name || 'your photo';
@@ -325,7 +338,7 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-cl-ai-replace]')) { openPicker(); }
     else if (e.target.closest('[data-cl-ai-step2-asis]')) { hideStep2(); openEditor(true); }
-    else if (e.target.closest('[data-cl-ai-step2-enhance]')) { hideStep2(); revealStudio(); }
+    else if (e.target.closest('[data-cl-ai-step2-enhance]')) { revealStudio(); }
     else if (e.target.closest('[data-cl-ai-edit]')) { if (edState.img) openEditor(false); }
     else if (e.target.closest('[data-cl-ai-enhance]')) { requestEnhance(); }
   });

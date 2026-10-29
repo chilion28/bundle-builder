@@ -41,13 +41,19 @@
     <span class="cl-ai-step2__choice-h cl-ai-step2__choice-h--ai">&#10022; Enhance with AI</span>
     <span class="cl-ai-step2__choice-p">Restyle your photo with one of our looks. Pick a style and we&rsquo;ll create a new version.</span>
     <button type="button" class="cl-ai-step2__btn cl-ai-step2__btn--blue" data-cl-ai-step2-enhance>{{ enhance_label | default: 'Enhance with AI' }}</button>
+    {%- comment -%} The engine moves Omar's AI studio here on "Enhance with AI" (its
+      own GemPages grid cell collapses to ~0 width, so we re-home it in this
+      full-width card). {%- endcomment -%}
+    <div class="cl-ai-step2__studio-mount" data-cl-ai-studio-mount></div>
   </div>
 </div>
 
 <style>
   /* Utility: the engine adds this to Omar's AI studio (Shopify-App) wrapper to
-     keep it hidden until "Enhance with AI" is clicked. */
-  .cl-ai-studio-hidden{display:none !important}
+     keep it hidden until "Enhance with AI" is clicked. We collapse it WITHOUT
+     display:none so the GemPages column keeps its width (display:none collapsed
+     the column and the revealed studio came back at ~0 width). */
+  .cl-ai-studio-hidden{max-height:0 !important;min-height:0 !important;height:0 !important;opacity:0 !important;overflow:hidden !important;pointer-events:none !important;margin:0 !important;padding:0 !important}
   .cl-ai-step2{--s2-blue:#2e86de;--s2-ink:#17221b;background:#fff !important;border:1px solid #e6e9ee !important;border-radius:16px !important;padding:22px !important;max-width:620px;color:var(--s2-ink);font-family:inherit}
   .cl-ai-step2[hidden]{display:none !important}
   .cl-ai-step2 *{box-sizing:border-box}
@@ -76,5 +82,8 @@
   .cl-ai-step2 .cl-ai-step2__btn--dark{flex:0 0 auto !important;background:#141a21 !important;color:#fff !important}
   .cl-ai-step2 .cl-ai-step2__btn--blue{display:block !important;width:100% !important;background:var(--s2-blue) !important;color:#fff !important;margin-top:2px !important}
   .cl-ai-step2 .cl-ai-step2__btn--blue:hover{background:#2374c7 !important}
+  .cl-ai-step2 .cl-ai-step2__studio-mount{width:100% !important;margin-top:14px !important}
+  .cl-ai-step2 .cl-ai-step2__studio-mount:empty{margin-top:0 !important}
+  .cl-ai-step2 .cl-ai-step2__studio-mount .ai-image-studio{width:100% !important;max-width:100% !important}
   @media (max-width:520px){.cl-ai-step2 .cl-ai-step2__choice--asis{flex-direction:column !important;align-items:stretch !important}.cl-ai-step2 .cl-ai-step2__btn--dark{width:100% !important}}
 </style>
