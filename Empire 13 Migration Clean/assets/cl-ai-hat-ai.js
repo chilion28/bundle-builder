@@ -357,7 +357,7 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-cl-ai-replace]')) { openPicker(); }
     else if (e.target.closest('[data-cl-ai-step2-asis]')) { hideStep2(); openEditor(true); }
-    else if (e.target.closest('[data-cl-ai-step2-enhance]')) { revealStudio(); }
+    else if (e.target.closest('[data-cl-ai-step2-enhance]')) { requestEnhance(); }
     else if (e.target.closest('[data-cl-ai-edit]')) { if (edState.img) openEditor(false); }
     else if (e.target.closest('[data-cl-ai-enhance]')) { requestEnhance(); }
   });
@@ -366,11 +366,14 @@
   // when "Create my designs" runs). We also dispatch cl:image:enhance for any
   // future listener that wants the File directly (the studio currently self-reads).
   function requestEnhance() {
-    if (!edState.file) { setStatus('err', 'Add a photo first, then enhance it.'); return; }
+    // Omar's studio listens for cl:image:enhance and reads detail.files (array,
+    // up to 3) — detail.file kept as the first for back-compat.
+    var files = (state.files && state.files.length) ? state.files : (edState.file ? [edState.file] : []);
+    if (!files.length) { setStatus('err', 'Add a photo first, then enhance it.'); return; }
     if (STEP2) revealStudio();
     var ev = new CustomEvent('cl:image:enhance', {
       bubbles: true,
-      detail: { file: edState.file, source: 'customer-photo' }
+      detail: { files: files, file: files[0], source: 'customer-photo' }
     });
     document.dispatchEvent(ev);   // bubbles to window listeners too
   }
