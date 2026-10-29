@@ -2118,6 +2118,10 @@
         '_Artwork Print': (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
         '_Quality Score': state.score || ''
       };
+      // Group id shared by every line from this one add-to-cart (one artwork across
+      // the selected colours). Lets edit-in-cart find and replace the whole batch.
+      // Hidden from the customer (leading underscore). See CART-EDIT-RECOVERY-SCOPE.md.
+      props['_cl_batch'] = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       if (propOrig && propOrig.value) props['_Artwork Original'] = propOrig.value; // for Photoshop
       if (propPdf && propPdf.value) props['_Artwork PDF'] = propPdf.value;
       if (propPreview && propPreview.value) props['_Artwork Preview'] = propPreview.value; // framed patch visual
