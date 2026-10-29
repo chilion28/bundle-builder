@@ -82,35 +82,38 @@
 </aside>
 
 <style>
-  .cl-aibsum{--aib-ink:#17221b;--aib-accent:#4a90e2;--aib-green:#1a7f45;background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(19,49,35,.1);padding:26px 24px;max-width:460px;color:var(--aib-ink);font-family:inherit}
-  .cl-aibsum__kicker{margin:0 0 4px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.12em;color:#8a94a6}
-  .cl-aibsum__title{margin:0 0 18px;text-align:center;font-size:26px;line-height:1.15;font-weight:800}
-  .cl-aibsum__note{background:#eef4fb;border-left:4px solid var(--aib-accent);border-radius:10px;padding:14px 16px;margin-bottom:18px}
-  .cl-aibsum__note-title{margin:0 0 4px;font-size:13px;font-weight:800;letter-spacing:.04em;color:#1f3b63}
-  .cl-aibsum__note p{margin:0;font-size:14px;line-height:1.45;color:#3d5673}
-  .cl-aibsum__list{list-style:none;margin:0 0 18px;padding:0}
-  .cl-aibsum__row{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #eef0f2}
-  .cl-aibsum__row:last-child{border-bottom:0}
-  .cl-aibsum__thumb{position:relative;flex:0 0 58px;width:58px;height:58px;border-radius:12px;background:#f3f5f7;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .cl-aibsum__thumb img{width:100%;height:100%;object-fit:cover}
-  .cl-aibsum__badge{position:absolute;top:-6px;left:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#153f2a;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
-  .cl-aibsum__name{font-size:17px;font-weight:800}
-  .cl-aibsum__custom{background:#f5f6f8;border-radius:12px;padding:14px 16px;margin-bottom:16px}
-  .cl-aibsum__custom-h{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#8a94a6}
-  .cl-aibsum__custom-row{display:flex;gap:16px;font-size:14px;line-height:1.5}
-  .cl-aibsum__custom-row+.cl-aibsum__custom-row{margin-top:2px}
-  .cl-aibsum__custom-k{flex:0 0 92px;color:#6b7280}
-  .cl-aibsum__custom-v{font-weight:800}
-  .cl-aibsum__price{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eef0f2;padding-top:16px;margin-bottom:16px}
-  .cl-aibsum__price-k{font-size:17px}
-  .cl-aibsum__price-v{display:flex;align-items:baseline;gap:10px}
-  .cl-aibsum__price-v s{color:#9aa3af;font-size:16px}
-  .cl-aibsum__price-v strong{font-size:30px;font-weight:800}
-  .cl-aibsum__price-v small{display:block;width:100%;text-align:right;color:var(--aib-green);font-size:14px;font-weight:800}
-  .cl-aibsum__form{margin:0}
-  /* Scoped under .cl-aibsum (two classes) + !important so it beats GemPages' .gps button reset. */
-  .cl-aibsum .cl-aibsum__cta{display:block !important;width:100% !important;appearance:none !important;-webkit-appearance:none !important;border:0 !important;border-radius:12px !important;background:var(--aib-accent) !important;color:#fff !important;font-size:17px !important;font-weight:800 !important;letter-spacing:.02em;padding:16px 20px !important;margin:0 !important;cursor:pointer !important;text-align:center !important;line-height:1.2 !important;transition:background .15s ease}
+  /* Every rule is scoped under .cl-aibsum (2+ classes) and !important's the
+     reset-prone props so GemPages' .gps element/class resets can't strip the
+     card's styling (badges, thumbnails, rows, button). */
+  .cl-aibsum{--aib-accent:#4a90e2;--aib-green:#1a7f45;background:#fff !important;border-radius:18px !important;box-shadow:0 10px 34px rgba(19,49,35,.1) !important;padding:28px 24px !important;max-width:460px;color:#17221b !important;font-family:inherit}
+  .cl-aibsum *{box-sizing:border-box}
+  .cl-aibsum .cl-aibsum__kicker{margin:0 0 4px !important;text-align:center !important;font-size:12px !important;font-weight:800 !important;letter-spacing:.12em !important;color:#8a94a6 !important}
+  .cl-aibsum .cl-aibsum__title{margin:0 0 18px !important;text-align:center !important;font-size:28px !important;line-height:1.12 !important;font-weight:800 !important;color:#141a21 !important}
+  .cl-aibsum .cl-aibsum__note{background:#eef4fb !important;border-left:4px solid var(--aib-accent) !important;border-radius:10px !important;padding:14px 16px !important;margin:0 0 18px !important}
+  .cl-aibsum .cl-aibsum__note-title{margin:0 0 4px !important;font-size:13px !important;font-weight:800 !important;letter-spacing:.04em !important;color:#1f3b63 !important}
+  .cl-aibsum .cl-aibsum__note p{margin:0 !important;font-size:14px !important;line-height:1.45 !important;color:#3d5673 !important}
+  .cl-aibsum .cl-aibsum__list{list-style:none !important;margin:0 0 18px !important;padding:0 !important}
+  .cl-aibsum .cl-aibsum__row{display:flex !important;align-items:center !important;gap:16px !important;padding:12px 0 !important;border-bottom:1px solid #eef0f2 !important}
+  .cl-aibsum .cl-aibsum__row:last-child{border-bottom:0 !important}
+  .cl-aibsum .cl-aibsum__thumb{position:relative !important;flex:0 0 58px !important;width:58px !important;height:58px !important;border-radius:14px !important;background:#f3f5f7 !important;overflow:visible !important;display:flex !important;align-items:center !important;justify-content:center !important}
+  .cl-aibsum .cl-aibsum__thumb img{width:100% !important;height:100% !important;object-fit:cover !important;border-radius:14px !important}
+  .cl-aibsum .cl-aibsum__badge{position:absolute !important;top:-7px !important;left:-7px !important;min-width:24px !important;height:24px !important;padding:0 6px !important;border-radius:999px !important;background:#17264a !important;color:#fff !important;font-size:11px !important;font-weight:800 !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .cl-aibsum .cl-aibsum__name{font-size:18px !important;font-weight:800 !important;color:#141a21 !important}
+  .cl-aibsum .cl-aibsum__custom{background:#f5f6f8 !important;border-radius:12px !important;padding:14px 16px !important;margin:0 0 16px !important}
+  .cl-aibsum .cl-aibsum__custom-h{margin:0 0 8px !important;text-align:left !important;font-size:12px !important;font-weight:800 !important;letter-spacing:.06em !important;color:#8a94a6 !important}
+  .cl-aibsum .cl-aibsum__custom-row{display:flex !important;gap:16px !important;text-align:left !important;font-size:14px !important;line-height:1.5 !important}
+  .cl-aibsum .cl-aibsum__custom-row+.cl-aibsum__custom-row{margin-top:2px !important}
+  .cl-aibsum .cl-aibsum__custom-k{flex:0 0 100px !important;color:#6b7280 !important;font-weight:600 !important}
+  .cl-aibsum .cl-aibsum__custom-v{font-weight:800 !important;color:#141a21 !important}
+  .cl-aibsum .cl-aibsum__price{display:flex !important;align-items:baseline !important;justify-content:space-between !important;border-top:1px solid #eef0f2 !important;padding-top:16px !important;margin:0 0 16px !important}
+  .cl-aibsum .cl-aibsum__price-k{font-size:17px !important;color:#17221b !important}
+  .cl-aibsum .cl-aibsum__price-v{display:flex !important;align-items:baseline !important;flex-wrap:wrap !important;justify-content:flex-end !important;gap:4px 10px !important}
+  .cl-aibsum .cl-aibsum__price-v s{color:#9aa3af !important;font-size:16px !important}
+  .cl-aibsum .cl-aibsum__price-v strong{font-size:30px !important;font-weight:800 !important;color:#141a21 !important}
+  .cl-aibsum .cl-aibsum__price-v small{flex:1 0 100% !important;text-align:right !important;color:var(--aib-green) !important;font-size:14px !important;font-weight:800 !important}
+  .cl-aibsum .cl-aibsum__form{margin:0 !important}
+  .cl-aibsum .cl-aibsum__cta{display:block !important;width:100% !important;appearance:none !important;-webkit-appearance:none !important;border:0 !important;border-radius:12px !important;background:var(--aib-accent) !important;color:#fff !important;font-size:17px !important;font-weight:800 !important;letter-spacing:.02em !important;padding:16px 20px !important;margin:0 !important;cursor:pointer !important;text-align:center !important;line-height:1.2 !important;transition:background .15s ease}
   .cl-aibsum .cl-aibsum__cta:hover{background:#3b7fce !important}
   .cl-aibsum .cl-aibsum__cta:disabled{opacity:.65 !important;cursor:default !important}
-  @media (max-width:480px){.cl-aibsum{padding:22px 18px}.cl-aibsum__title{font-size:23px}}
+  @media (max-width:480px){.cl-aibsum{padding:22px 18px !important}.cl-aibsum .cl-aibsum__title{font-size:24px !important}}
 </style>
