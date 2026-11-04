@@ -39,11 +39,17 @@
 {%- comment -%} ---- read the product's customizer metaobject (shape + geometry) ---- {%- endcomment -%}
 {%- assign cfg = product.metafields.custom.customizer_config.value -%}
 {%- assign shape_key = cfg.shape_name | default: 'Rectangle' -%}
+{%- assign fixed_shape = product.metafields.custom.patch_shape.value | default: '' | strip -%}
+{%- if fixed_shape != blank -%}{%- assign shape_key = fixed_shape | capitalize -%}{%- endif -%}
 {%- assign file_prefix = cfg.file_prefix | default: 'image-hat' -%}
 {%- assign frame_url = '' -%}
 {%- assign mask_url = '' -%}
 {%- if cfg.frame_image != blank -%}{%- assign frame_url = cfg.frame_image | image_url: width: 2000 -%}{%- endif -%}
 {%- if cfg.mask_image != blank -%}{%- assign mask_url = cfg.mask_image | image_url: width: 2000 -%}{%- endif -%}
+{%- if fixed_shape != blank -%}
+  {%- assign frame_url = '' -%}
+  {%- assign mask_url = '' -%}
+{%- endif -%}
 
 {%- comment -%} Bundle mode: if THIS product is a bundle parent (has the
   custom.bundle_components list), emit a component multiplier so the engine stamps
@@ -56,9 +62,20 @@
   {%- assign bundle_mult = product.metafields.custom.bundle_component_multiplier.value | default: 2 -%}
 {%- endif -%}
 
+{%- comment -%} Does this product define its OWN patch geometry? Basic built-in
+  shapes (rectangle/square/circle/hexagon) leave these blank and rely on the
+  engine's calibrated per-shape geometry. Emitting a full-frame 1x1 placeholder
+  for them would OVERRIDE that built-in geometry and square the editor mask, so
+  only emit geometry the metaobject actually sets. Works for any product type:
+  custom-frame products (pendant, wallet, ...) set these fields and get their
+  geometry; basic-shape products leave them blank and get the built-in. {%- endcomment -%}
+{%- assign has_geo = false -%}
+{%- if cfg.window_l != blank or cfg.window_t != blank or cfg.window_w != blank or cfg.window_h != blank or cfg.frame_aspect != blank or cfg.safe_w != blank or cfg.safe_h != blank or cfg.patch_in_w != blank or cfg.patch_in_h != blank or cfg.usable != blank or cfg.text_y != blank or cfg.text_maxw != blank -%}
+  {%- assign has_geo = true -%}
+{%- endif -%}
 {%- if cfg.shapes_json != blank -%}
   {%- assign customizer_config = cfg.shapes_json -%}
-{%- else -%}
+{%- elsif has_geo -%}
   {%- capture customizer_config -%}
 {
   "shapes": {
@@ -74,15 +91,21 @@
   }
 }
   {%- endcapture -%}
+{%- else -%}
+  {%- comment -%} No per-product geometry: emit empty shapes so the engine uses
+    its built-in per-shape geometry (no override, correct mask for any shape). {%- endcomment -%}
+  {%- assign customizer_config = '{ "shapes": {} }' -%}
 {%- endif -%}
 
 {%- comment -%} Locate Style / Color options (for the variant-resolution data) {%- endcomment -%}
 {%- assign style_opt = null -%}
 {%- assign color_opt = null -%}
+{%- assign shape_opt = null -%}
 {%- for opt in product.options_with_values -%}
   {%- assign dn = opt.name | downcase -%}
   {%- if dn contains 'style' -%}{%- assign style_opt = opt -%}{%- endif -%}
   {%- if dn contains 'color' or dn contains 'colour' -%}{%- assign color_opt = opt -%}{%- endif -%}
+  {%- if dn contains 'patch shape' or dn == 'shape' -%}{%- assign shape_opt = opt -%}{%- endif -%}
 {%- endfor -%}
 
 {%- assign shape_list = shape_key | split: ',' -%}
@@ -115,6 +138,7 @@
     "productId": {{ product.id | json }},
     "styleOptionIndex": {% if style_opt %}{{ style_opt.position }}{% else %}0{% endif %},
     "colorOptionIndex": {% if color_opt %}{{ color_opt.position }}{% else %}0{% endif %},
+    "shapeOptionIndex": {% if shape_opt %}{{ shape_opt.position }}{% else %}0{% endif %},
     "moneyFormat": {{ shop.money_format | json }},
     "bundleMultiplier": {{ bundle_mult }},
     "variants": [
@@ -144,7 +168,7 @@
   <div class="cl-ai-ed__backdrop" data-cl-ai-ed-backdrop></div>
   <div class="cl-ai-ed__panel">
     <p class="cl-ai-ed__title">Position your artwork</p>
-    <p class="cl-ai-ed__hint">Drag to move · scroll or slider to zoom · buttons to rotate. Keep the subject inside the dashed line.</p>
+    <p class="cl-ai-ed__hint">Drag to move · wheel or slider to zoom · buttons to rotate. On mobile, swipe outside the artwork to scroll.</p>
 
     <div class="cl-ai-ed__stage" data-cl-ai-ed-stage>
       <canvas class="cl-ai-ed__canvas" data-cl-ai-ed-canvas></canvas>
