@@ -1,0 +1,62 @@
+{%- comment -%}
+  CityLocs golf / pack builder (Buy More Save More) — theme-owned so a GemPages
+  republish can't revert it. In the GemPages editor the page's Custom Code
+  element contains ONLY:  {% render 'cl-golf-builder' %}
+  Code lives in assets/cl-golf-builder.css + assets/cl-golf-builder.js.
+{%- endcomment -%}
+{{ 'cl-golf-builder.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  This legacy GemPages builder can navigate directly to checkout before the
+  theme-level promo bridge is evaluated. Render the same authoritative bridge
+  here so the active promotion config exists before the builder script runs.
+  The manager itself is idempotent and safely ignores the theme-level duplicate.
+{%- endcomment -%}
+{% render 'cl-free-gift-buy2-init' %}
+
+<script>
+  window.CL_BUILDER_CONFIG = {
+    title: {{ collection.metafields.custom.builder_title | json }},
+    itemSingular: {{ collection.metafields.custom.builder_item_singular | json }},
+    itemPlural: {{ collection.metafields.custom.builder_item_plural | json }},
+    addButtonText: {{ collection.metafields.custom.builder_add_button_text | json }},
+    milestones: {{ collection.metafields.custom.builder_milestones.value | json }},
+    milestoneStyle: {{ collection.metafields.custom.builder_milestone_style | json }},
+    giftTiers: [
+  {% for tier in collection.metafields.custom.gift_tiers.value %}
+    {
+      minQty: {{ tier.minimum_quantity.value | json }},
+      variants: [
+        {% for variant in tier.gift_variants.value %}
+          {
+            id: {{ variant.id | json }},
+            title: {{ variant.product.title | json }},
+            variantTitle: {{ variant.title | json }},
+            image: {{ variant.image | default: variant.product.featured_image | image_url: width: 160 | json }},
+            price: {{ variant.price | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }{% unless forloop.last %},{% endunless %}
+  {% endfor %}
+],
+    freeGiftProducts: [
+  {% for variant in collection.metafields.custom.builder_free_gift_variants.value %}
+    {
+      id: {{ variant.id | json }},
+      title: {{ variant.product.title | json }},
+      variantTitle: {{ variant.title | json }},
+      image: {{ variant.image | default: variant.product.featured_image | image_url: width: 160 | json }},
+      price: {{ variant.price | json }},
+      tags: {{ variant.product.tags | json }}
+    }{% unless forloop.last %},{% endunless %}
+  {% endfor %}
+],
+    freeGiftVariants: {{ collection.metafields.custom.builder_free_gift_variants.value | map: 'id' | json }},
+    freeGiftPackSize: {{ collection.metafields.custom.builder_free_gift_pack_size | json }},
+    freeGiftDiscountCode: {{ collection.metafields.custom.builder_free_gift_discount_code | json }},
+    freeGiftLabel: {{ collection.metafields.custom.builder_free_gift_label | json }}
+  };
+</script>
+
+<script src="{{ 'cl-golf-builder.js' | asset_url }}" defer></script>
