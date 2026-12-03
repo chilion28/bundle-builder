@@ -122,40 +122,35 @@ Codex owns the Empire 13 migration. Starting state:
   caution) even inside this folder. Coordinate before touching pack-builder files
   (`cl-pack-grid*`) — those overlap with Claude's area.
 
-### Handoff → Codex: OPEN TASK — golf-section 3-way merge (DEV theme only)
+### RESOLVED: golf builder is now theme-owned (2026-12-02)
 
-**Status: not started.** Do this on a DEV theme; do NOT push to live (`153643909208`).
+The old 3-way merge task is obsolete. The golf-hats pack-builder code no longer lives
+in `sections/gp-section-623576563790643742.liquid`. It now lives in theme files that a
+GemPages republish never touches:
 
-Empire 13 was published to production on 2026-08-13. Republishing the golf-hats GemPages
-page (`623565268597080822`) reverts our pack-builder summary code, because
-`sections/gp-section-623576563790643742.liquid` holds BOTH the grass footer AND the
-pack-builder cart JS/CSS. Live currently has our summary code restored wholesale (a
-stopgap that re-reverts on every GemPages republish).
+- `snippets/cl-golf-builder.liquid` (metafield config + `cl-free-gift-buy2-init` render + CSS/JS tags)
+- `assets/cl-golf-builder.css`
+- `assets/cl-golf-builder.js` (has a load guard, `window.__clGolfBuilderInit`)
 
-**Goal:** one merged `sections/gp-section-623576563790643742.liquid` keeping BOTH
-(a) GemPages' newer native boilerplate/golf-ball markup, and (b) our reward-tracks /
-locked-gift / per-swatch count-badge summary code.
+In the GemPages editor (page `623565268597080822`) the Custom Code element (`gsftd6nWbr`)
+contains ONLY `{% render 'cl-golf-builder' %}`. The section itself is now GemPages markup
+plus the grass-footer / golf-ball CSS, so republishing loses nothing of ours.
 
-- **OURS** (our code = git HEAD = backup):
-  `.cl-backups/golf-sections-20260813-110407/sections/gp-section-623576563790643742.liquid`
-- **THEIRS** (GemPages new boilerplate): pull fresh from live `153643909208` (read only).
-- **BASE** (pre reward-tracks): `git show e7cc0ba^:sections/gp-section-623576563790643742.liquid`
-- `git merge-file -p OURS BASE THEIRS` → **2 conflicts**:
-  1. Mobile `@media` block: OURS is clean; THEIRS is a malformed CSS comment
-     `/*…{visibility:hidden;}* 8-12-2026/` that never closes `*/` (breaks following CSS).
-     → **take OURS.**
-  2. JS card-data: OURS `stock: getCardStock(card)` vs THEIRS
-     `available: isVariantAvailable(variantId)` — two inventory models. Reconcile into one
-     internally-consistent model; **this is the part that needs real testing.**
-- **Test on an unpublished dev theme** (`Dev 8-10-2026` = `153606324312`, or
-  `citylocsdev.myshopify.com` per MIGRATION_AUDIT.md), `--nodelete`, never `--allow-live`.
-  Smoke-test: add/remove hats, 4-pack reward unlock, free-gift lock→unlock, count badge,
-  sold-out variants, Add Selected to Cart, grass/golf-ball footer (desktop + ≤812px).
-- Hand the verified file back — **Claude owns the live push** for pack-builder.
-- **Durable fix (the real point):** move the reward-tracks/locked-gift/badge code INTO
-  GemPages as a Custom Code element on page `623565268597080822` so republishes preserve
-  it. If infeasible, document that this section must be re-merged after any golf-page
-  republish. See the [[empire13-golive-2026-08-13]] context in Claude's memory.
+**Rules going forward**
+- Edit the builder in the snippet/assets (pull-before-edit and push-only-that-file still
+  apply), never by pasting code back into the GemPages Custom Code element.
+- Do NOT restore an older version from GemPages history; it may bring back the old inline code.
+- If the builder ever vanishes after a GemPages publish, check that the Custom Code element
+  still holds the render line.
+- The builder must not depend on GemPages' card markup staying fixed. GemPages moved the
+  product handle from the card's `gp-data`/`gp-context` attribute into
+  `<script type="application/json">` blocks, which silently broke discounts and the
+  sold-out check. Always get the handle via `getProductHandleFromCard()` (checks both).
+- Sold-out is decided by the SELECTED variant's `available` flag from `/products/<handle>.js`,
+  not by the card's default-variant `gp-data` stock (it does not follow the swatch).
+- Test sold-out variants in both the card button and the quick-view modal.
+- Tip: when checking live in the in-app browser, make sure it is not stuck in a theme
+  preview (the "Draft" bar), or you will be testing the wrong theme.
 
 ---
 
