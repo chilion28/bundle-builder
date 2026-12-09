@@ -1,0 +1,1043 @@
+<!-- Winter Breeze -->
+<!-- Common Base Styling -->
+{% assign primary_font = "Raleway"%}
+{% assign primary_font_color = "#000000" %} <!-- Black text color -->
+{% assign primary_font_size = "15px"%}
+{% assign secondary_font = "Raleway" %}
+{% assign secondary_font_color = "#333333" %} <!-- Grey text color -->
+{% assign theme_color = "#303336" %}
+<style>
+   /* ### GOOGLE FONTS ### */
+     {% capture google_fonts_url -%}
+         https://fonts.googleapis.com/css2?subset=latin-ext&family={{ primary_font | replace: " ", "+" }}:wght@300;400;700
+         {%- if secondary_font != blank and secondary_font != primary_font -%}
+             &family={{ secondary_font | replace: " ", "+" }}:wght@300;400;700
+         {%- endif -%}
+     {%- endcapture %}
+     @import url("{{ google_fonts_url }}");
+</style>
+<style type="text/css">
+   /* ### BASE - PAGE SIZING AND MARGIN SETUP NORMALIZATION ACROSS BROWSERS ### */
+     @page {
+       margin: 12mm !important;
+       margin-top: 12mm !important;
+       margin-right: 12mm !important;
+       margin-bottom: 12mm !important;
+       margin-left: 12mm !important;
+     }
+     @media print {
+       .chrome {
+         display: flex;
+         flex-direction: column;
+       }
+       .safari {
+         padding-top: 15px;
+         box-sizing: border-box;
+       }
+       .printer-preview-content:after {
+         content: "";
+         display: table;
+         clear: both;
+       }
+       .printer-preview-content .printer-preview-content {
+         padding-left: 15px;
+         padding-right: 15px;
+         box-sizing: border-box;
+       }
+     }
+     @media screen {
+       .printer-preview-content {
+         padding: 20px 0;
+         min-height: 800px;
+         /* background-image: url(http://basehold.it/i/20) */
+       }
+       .printer-preview-content .printer-preview-content {
+         margin-right: auto;
+         margin-left: auto;
+         max-width: 680px;
+       }
+     }
+     @media screen,print {
+
+       /* ### BASE - TYPOGRAPHY AND REMOVAL OF STANDARD SHOPIFY STYLING ### */
+       .printer-preview-content .t635 * {
+         color: {{ secondary_font_color }};
+         font-family: '{{ primary_font }}';
+         font-size: {{ primary_font_size }};
+         font-weight: 400;
+         line-height: 20px;
+         -webkit-font-smoothing: antialiased;
+         -moz-osx-font-smoothing: grayscale;
+         text-rendering: optimizeLegibility;
+         margin: 0 0 0 0;
+         padding: 0 0 0 0;
+         print-color-adjust: exact;
+         overflow: visible !important;
+       }
+       .printer-preview-content .t635 h1 {
+         font-size: 28px;
+         line-height: 40px;
+       }
+       .printer-preview-content .t635 h2 {
+         font-size: 18px;
+         line-height: 20px;
+       }
+       .printer-preview-content .t635 h3 {
+         font-size: 14px;
+         line-height: 20px;
+       }
+       .printer-preview-content .t635 h1,
+       .printer-preview-content .t635 h2,
+       .printer-preview-content .t635 h3 {
+         margin-bottom: 20px;
+       }
+       .printer-preview-content .t635 a,
+       .printer-preview-content .t635 a * {
+         text-decoration: none !important;
+       }
+       .printer-preview-content .t635 b,
+       .printer-preview-content .t635 b * {
+         font-weight: bold;
+       }
+       .printer-preview-content .t635 .text-right {
+         text-align: right;
+       }
+       .printer-preview-content .t635 .text-center {
+         text-align: center;
+       }
+       .printer-preview-content .t635 .no-wrap {
+         white-space: nowrap;
+       }
+
+       /* ### BASE - GRID AND RE-USABLE LAYOUT COMPONENTS ### */
+       .printer-preview-content .t635 .row {
+         width: 100%;
+         display: block;
+         clear: both;
+       }
+       .printer-preview-content .t635 .row:after {
+         content: "";
+         display: table;
+         clear: both;
+       }
+       .printer-preview-content .t635 .col-xs-1,
+       .printer-preview-content .t635 .col-xs-2,
+       .printer-preview-content .t635 .col-xs-3,
+       .printer-preview-content .t635 .col-xs-4,
+       .printer-preview-content .t635 .col-xs-5,
+       .printer-preview-content .t635 .col-xs-6,
+       .printer-preview-content .t635 .col-xs-7,
+       .printer-preview-content .t635 .col-xs-8,
+       .printer-preview-content .t635 .col-xs-9,
+       .printer-preview-content .t635 .col-xs-10,
+       .printer-preview-content .t635 .col-xs-11,
+       .printer-preview-content .t635 .col-xs-12 {
+         float: left;
+         min-height: 1px;
+         margin-bottom: 40px;
+       }
+       .printer-preview-content .t635 .col-xs-12 {
+         width: 100%;
+       }
+       .printer-preview-content .t635 .col-xs-11 {
+         width: 91.66666667%;
+       }
+       .printer-preview-content .t635 .col-xs-10 {
+         width: 83.33333333%;
+       }
+       .printer-preview-content .t635 .col-xs-9 {
+         width: 75%;
+       }
+       .printer-preview-content .t635 .col-xs-8 {
+         width: 66.66666667%;
+       }
+       .printer-preview-content .t635 .col-xs-7 {
+         width: 58.33333333%;
+       }
+       .printer-preview-content .t635 .col-xs-6 {
+         width: 50%;
+       }
+       .printer-preview-content .t635 .col-xs-5 {
+         width: 41.66666667%;
+       }
+       .printer-preview-content .t635 .col-xs-4 {
+         width: 33.33333333%;
+       }
+       .printer-preview-content .t635 .col-xs-3 {
+         width: 25%;
+       }
+       .printer-preview-content .t635 .col-xs-2 {
+         width: 16.66666667%;
+       }
+       .printer-preview-content .t635 .col-xs-1 {
+         width: 8.33333333%;
+       }
+       .printer-preview-content .t635 .col-no-margin {
+         margin-bottom: 0 !important;
+       }
+       .printer-preview-content .t635 .clear-fix::after {
+         content: "";
+         clear: both;
+         display: table;
+       }
+       .printer-preview-content .t635 .half-margin-top {
+         margin-top: 10px !important;
+       }
+       .printer-preview-content .t635 .half-margin-bottom {
+         margin-bottom: 10px !important;
+       }
+       .printer-preview-content .t635 .margin-bottom {
+         margin-bottom: 20px !important;
+         margin-top: 1px;
+       }
+       .printer-preview-content .t635 .margin-top {
+         margin-top: 20px !important;
+       }
+       .printer-preview-content .t635 .double-margin-top {
+         margin-top: 40px !important;
+       }
+       .printer-preview-content .t635 .double-margin-bottom {
+         margin-bottom: 40px !important;
+       }
+
+       .printer-preview-content .t635 .strikethrough {
+         text-decoration: line-through !important;
+       }
+
+       .printer-preview-content .t635 .break {
+         word-break: break-all !important;
+       }
+
+       /* ### BASE - TABLE STYLING ### */
+       .printer-preview-content .t635 table,
+       .printer-preview-content .t635 .table {
+         width: 100%;
+         max-width: 100%;
+         background-color: transparent;
+         border-collapse: collapse;
+       }
+       .printer-preview-content .t635 table thead {
+         display: table-row-group;
+       }
+       .printer-preview-content .t635 table tbody tr {
+         page-break-inside:avoid !important;
+         page-break-after:auto !important;
+       }
+       .printer-preview-content .t635 table tbody tr td {
+         page-break-inside:avoid !important;
+       }
+       .printer-preview-content .t635 th {
+         white-space: nowrap;
+         text-align: left;
+         vertical-align: middle;
+         border-top: 0;
+         border-bottom: 0;
+       }
+       .printer-preview-content .t635 td {
+         vertical-align: middle;
+         border-top: 0;
+         border-bottom: 0;
+       }
+       .printer-preview-content .t635 .order-table tbody > tr td {
+         background-color: #FFFFFF;
+       }
+       .printer-preview-content .t635 .pricing-table {
+         position: relative;
+         top: 1px;
+       }
+       .printer-preview-content .t635 .pricing-table tbody > tr > td {
+         background-color: #FFFFFF;
+       }
+   /*    .printer-preview-content .t635 .pricing-table tbody > tr > td.pricing-table-title {
+         word-break: break-all;
+       }*/
+       .printer-preview-content .t635 th.order-table-qty {
+         width: 10%;
+       }
+       .printer-preview-content .t635 th.order-table-price {
+         width: 10%;
+       }
+       .printer-preview-content .t635 th.order-table-item-total,
+       .printer-preview-content .t635 th.order-table-reason {
+         width: 17%;
+       }
+       .printer-preview-content .t635 th.order-table-return-comments {
+         width: 30%;
+       }
+       .printer-preview-content .t635 .pricing-table-text {
+         text-align: right;
+         white-space: nowrap;
+       }
+
+       /* ### BASE - PRODUCT IMAGE SIZING TO RETAIN LINE HEIGHT RYTHM) ### */
+       .printer-preview-content .t635 .product-image-wrapper {
+         width: 120px;
+         max-height: 120px;
+         vertical-align: middle;
+         text-align: center;
+       }
+       .printer-preview-content .t635 .product-image {
+         padding: 0 4px;
+         page-break-inside:avoid !important;
+         max-width: 120px;
+         height: auto;
+         max-height: 120px;
+   }
+
+       /* ### BASE - LISTS RESET ### */
+       .printer-preview-content .t635 ul {
+         list-style: none;
+       }
+       .printer-preview-content .t635 li {
+         color: {{ secondary_font_color }};
+         list-style: none;
+       }
+
+       /* ### BASE - LOGO ### */
+       .printer-preview-content .t635 .logo-wrapper {
+         display: inline-block;
+         width: 100%;
+         padding-bottom: 10px;
+       }
+       .printer-preview-content .t635 .logo {
+         float: left;
+         padding-right: 15px;
+         max-width: 50%;
+         max-height: 118.0px;
+       }
+
+       /* ### BASE - BARCODE ### */
+       .printer-preview-content .t635 .order-number-barcode,
+       .printer-preview-content .t635 .product-barcode {
+         display: block;
+       }
+
+       /* ### BASE - ADDITONAL COMMON SHARED TYPOGRAPHY AND ALIGNMENT ### */
+       .printer-preview-content .t635 .address {
+         margin-right: 5%;
+       }
+       .printer-preview-content .t635 .col-xs-8 .notes,
+       .printer-preview-content .t635 .col-xs-6 .notes {
+         margin-right: 20%;
+       }
+       .printer-preview-content .t635 .notes-title,
+       .printer-preview-content .t635 .return-codes {
+         margin: 10px 0;
+       }
+       /* ### BASE - HORIZONTAL RULE MARKS ### */
+       .printer-preview-content .t635 hr {
+         background: {{ theme_color }};
+         border-top: 0;
+         border: 0;
+         height: 2px;
+         width: 100%;
+         margin-bottom: -2px;
+       }
+
+       .printer-preview-content .t635 .line-item-property,
+       .printer-preview-content .t635 .line-item-property * {
+        font-weight: 700 !important;
+        color: #000000 !important;
+        }
+
+     }
+
+
+</style>
+<!-- Template Specific Styling -->
+<style type="text/css">
+   @media screen,print {
+     /* ### ENABLE PRINT COLOR ADJUSTMENT ### */
+     .t635{
+       -webkit-print-color-adjust: exact; /* For WebKit browsers (Chrome, Safari) */
+       print-color-adjust: exact; /* Standard (Firefox) */
+     }
+
+     /* ### DESIGN SPECIFIC - TYPOGRAPHY ### */
+     .printer-preview-content .t635 h1,
+     .printer-preview-content .t635 h1 * {
+       font-family: '{{ secondary_font }}';
+       color: {{ theme_color }};
+       font-weight: bold;
+     }
+     .printer-preview-content .t635 h2,
+     .printer-preview-content .t635 h2 * {
+       font-family: '{{ secondary_font }}';
+       color: {{ primary_font_color }};
+     }
+     .printer-preview-content .t635 h3,
+     .printer-preview-content .t635 h3 * {
+       font-family: '{{ secondary_font }}';
+       color: {{ primary_font_color }};
+     }
+
+     /* ### DESIGN SPECIFIC - LOGO POSITIONING ### */
+     .printer-preview-content .t635 .logo {
+       float: right;
+       padding-right: 0;
+       margin-bottom: 20px;
+     }
+
+     /* ### DESIGN SPECIFIC - STORE DETAILS ### */
+     .printer-preview-content .t635 .shop-block {
+       text-align: center;
+     }
+     .printer-preview-content .t635 .shop-block .shop-address-block b,
+     .printer-preview-content .t635 .shop-block .shop-address-block b * {
+       color: {{ primary_font_color }};
+     }
+     .printer-preview-content .t635 .shop-block .shop-domain,
+     .printer-preview-content .t635 .shop-block .shop-domain * {
+       font-weight: bold;
+     }
+
+     .printer-preview-content .t635 .shop-return-address b,
+     .printer-preview-content .t635 .shop-return-address b * {
+       color: {{ primary_font_color }};
+     }
+
+     /* ### DESIGN SPECIFIC - ORDER DETAILS ### */
+     .printer-preview-content .t635 .order-details-title,
+     .printer-preview-content .t635 .order-details-title * {
+       display: inline-block;
+       font-weight: bold;
+       color: {{ primary_font_color }};
+     }
+
+     /* ### DESIGN SPECIFIC - BILL TO AND SHIP TO ADDRESS ### */
+     .printer-preview-content .t635 .address-title,
+     .printer-preview-content .t635 .address-title * {
+       font-weight: bold;
+       color: {{ theme_color }};
+     }
+     .printer-preview-content .t635 .address {
+       margin-left: 2%;
+     }
+
+     /* ### DESIGN SPECIFIC - TABLE HEADER ### */
+     .printer-preview-content .t635 .order-table thead tr th {
+       padding-left: 4px;
+       padding-right: 4px;
+       border-top: 2px solid {{ theme_color }};
+       padding-top: 8px;
+       border-bottom: 2px solid {{ theme_color }};
+       padding-bottom:8px;
+       font-weight: bold;
+     }
+
+     /* ### DESIGN SPECIFIC - TABLE BODY (SHARED) ### */
+     .printer-preview-content .t635 .order-table tbody tr td,
+     .printer-preview-content .t635 .pricing-table tbody tr td {
+       padding-left: 4px;
+       padding-right: 4px;
+       border-top: 0;
+       padding-top: 10px;
+       border-bottom: 1px solid #efefef;
+       padding-bottom:9px;
+     }
+     /* ### DESIGN SPECIFIC - ORDER TABLE SPECIFIC ### */
+     .printer-preview-content .t635 .order-table tbody > tr > td.line-item-description,
+     .printer-preview-content .t635 .order-table tbody > tr > td.line-item-qty {
+       font-weight: bold;
+       color: {{ primary_font_color }};
+     }
+     /* Custom image groups: a slim header per image, thick bottom rule, its lines listed underneath */
+     .printer-preview-content .t635 .order-table tbody > tr.cl-design-head > td {
+       background-color: #FFFFFF !important;
+       border-top: 3px solid #CCCCCC;
+       border-bottom: 1px solid #efefef;
+       padding-top: 6px;
+       padding-bottom: 6px;
+     }
+     .printer-preview-content .t635 .order-table tbody > tr.cl-design-line > td {
+       padding-top: 5px;
+       padding-bottom: 5px;
+     }
+     .printer-preview-content .t635 .order-table tbody > tr.cl-design-line .product-image-wrapper {
+       width: 70px;
+     }
+     .printer-preview-content .t635 .order-table tbody > tr.cl-design-line .product-image {
+       max-width: 60px;
+       max-height: 60px;
+     }
+     .printer-preview-content .t635 .cl-dh-img {
+       display: inline-block;
+       vertical-align: middle;
+       width: 110px;
+       text-align: center;
+     }
+     .printer-preview-content .t635 .cl-dh-text {
+       display: inline-block;
+       vertical-align: middle;
+       padding-left: 8px;
+     }
+     .printer-preview-content .t635 .cl-dh-title {
+       font-size: 16px;
+       font-weight: 800;
+       color: {{ primary_font_color }};
+     }
+     .printer-preview-content .t635 .cl-dh-sub {
+       font-weight: 700;
+       color: {{ primary_font_color }};
+     }
+     .printer-preview-content .t635 .order-table tbody > tr > td.line-item-description p.line-item-sku {
+       font-weight: normal;
+     }
+     .printer-preview-content .t635 .order-table tbody > tr > td.line-item-description span.line-item-refund {
+       display: inline-block;
+       padding: 2px 8px;
+       margin-top: 5px;
+       background-color: #FFEA8A;
+       border-radius: 20px;
+     }
+     /* ### DESIGN SPECIFIC - PRICING TABLE SPECIFIC ### */
+     .printer-preview-content .t635 .pricing-table tbody > tr.pricing-table-total-row > td {
+       border-top: 2px solid {{ theme_color }};
+       border-bottom: 2px solid {{ theme_color }};
+       padding-bottom:8px;
+     }
+     .printer-preview-content .t635 .pricing-table tbody > tr > td.pricing-table-title,
+     .printer-preview-content .t635 .pricing-table tbody > tr > td.pricing-table-title span,
+     .printer-preview-content .t635 .pricing-table tbody > tr > td.pricing-table-title * {
+       font-weight: bold;
+       color: {{ primary_font_color }};
+     }
+     .printer-preview-content .t635 .pricing-table tbody > tr.pricing-table-total-row .pricing-table-title,
+     .printer-preview-content .t635 .pricing-table tbody > tr.pricing-table-total-row .pricing-table-title *,
+     .printer-preview-content .t635 .pricing-table tbody > tr.pricing-table-total-row .pricing-table-text,
+     .printer-preview-content .t635 .pricing-table tbody > tr.pricing-table-total-row .pricing-table-text * {
+       font-weight: bold;
+       color: {{ primary_font_color }};
+     }
+
+     /* ### DESIGN SPECIFIC - ORDER NOTES ### */
+     .printer-preview-content .t635 .notes-title,
+     .printer-preview-content .t635 .notes-title * {
+       font-weight: bold;
+       color: {{ primary_font_color }};
+     }
+
+     /* ### DESIGN SPECIFIC - RETURN FORM REASON CODES ### */
+     .printer-preview-content .t635 .return-codes b,
+     .printer-preview-content .t635 .return-code b * {
+       font-weight: bold;
+       color: {{ primary_font_color }};
+     }
+
+     /* ### DESIGN SPECIFIC - THANK YOU MESSAGE ### */
+     .printer-preview-content .t635 .thanks-text {
+       text-align: center;
+       font-weight: bold;
+       color: {{ theme_color }};
+     }
+     .printer-preview-content .t635 .thanks-text * {
+       font-weight: bold;
+       color: {{ theme_color }};
+     }
+
+     /* ### DESIGN SPECIFIC - GIFT MESSAGE ### */
+     .printer-preview-content .t635 .gift-text {
+       text-align: center;
+       font-weight: bold;
+       width: 80%;
+       margin: 0 10%;
+       padding-bottom:20px;
+       font-size: 18px;
+     }
+     .printer-preview-content .t635 .gift-text * {
+       font-weight: bold;
+       font-size: 18px;
+     }
+     .printer-preview-content .t635 .gift-text svg {
+       padding-bottom:10px;
+     }
+
+     /* ### DESIGN SPECIFIC - TERMS AND CONDITIONS ### */
+     .printer-preview-content .t635 .terms-text {
+       font-size: 13px;
+       text-align: center;
+     }
+     .printer-preview-content .t635 .terms-text * {
+       font-size: 13px;
+     }
+
+     /* ### DESIGN SPECIFIC - SOCIAL ICONS ### */
+     .printer-preview-content .t635 .social-icons {
+       display: inline;
+       width: 20px;
+       margin: 10px 4px;
+     }
+
+   }
+</style>
+<div class="printer-preview-content" contenteditable="true" spellcheck="false" title="Click to edit text (changes will be printed but not saved)">
+   <div class="t635">
+       <div class="row">
+           <div id="header-row">
+               <div class="col-xs-6">
+                   <div class="template-title">
+                       <h1 class="editable" data-key="template_type_name">Invoice</h1>
+                   </div>
+                   <ul class="order-details">
+                       <li class="order-details-invoice">
+                           <span class="order-details-title editable" data-key="invoice_number">Invoice Number</span>
+                           <span class="order-details-text">{{ order.name }}</span>
+                       </li>
+                       {% if order.name != blank %}
+<s-barcode type="code128" value="{{ order.name | remove: '#' }}" height="8" width="35"></s-barcode>
+                       {% endif %}
+                       <li class="order-details-date">
+                           <span class="order-details-title editable" data-key="date">Date</span>
+                           <span class="order-details-text">{{ order.created_at | date: "%A %m-%d-%Y" }}</span>
+                       </li>
+                       {% capture transaction_text %}{{ order.unique_gateways.first | replace: "_", " " | capitalize }}{% endcapture %}
+                       {% for transaction in order.transactions %}
+                           {% if transaction.status != "failure" and transaction.status != "error" %}
+                               {% if transaction.kind == "authorization" or transaction.kind == "sale" %}
+                                   {% if transaction.payment_details.credit_card_company != blank and transaction.payment_details.credit_card_company != "unknown" %}
+                                       {% capture t_text %}{{ transaction.payment_details.credit_card_company }}{% endcapture %}
+                                   {% else %}
+                                       {% capture t_text %}{{ transaction.gateway | replace: "_", " " | capitalize }}{% endcapture %}
+                                   {% endif %}
+                                   {% unless transaction_text contains t_text %}
+                                       {% if transaction_text != blank %}
+                                           {% assign transaction_text = transaction_text | append: ", " %}
+                                       {% endif %}
+                                       {% assign transaction_text = transaction_text | append: t_text %}
+                                   {% endunless %}
+                               {% endif %}
+                           {% endif %}
+                       {% endfor %}
+                       {% if transaction_text != blank and transaction_text != "manual" %}
+                           <li class="order-details-payment">
+                               <span class="order-details-title editable" data-key="payment_method">Payment Method</span>
+                               <span class="order-details-text">{{ transaction_text }}</span>
+                           </li>
+                       {% endif %}
+                       {% if order.shipping_method.title != blank %}
+                           <li class="order-details-shipping">
+                               <span class="order-details-title editable" data-key="shipping_method">Shipping Method</span>
+                               <span class="order-details-text">{{ order.shipping_method.title }}</span>
+                           </li>
+                       {% endif %}
+                       {% assign total_items_count = 0 %}
+                       {% for line_item in order.line_items %}
+                           {% assign total_items_count = total_items_count | plus: line_item.quantity %}
+                       {% endfor %}
+                       <li class="order-details-item-count">
+                           <span class="order-details-title editable" data-key="total_items_count">Total Items</span>
+                           <span class="order-details-text">{{ total_items_count }}</span>
+                       </li>
+                   </ul>
+               </div>
+               <div class="col-xs-6 col-no-margin">
+                   <div class="logo-wrapper">
+                       <a href="https://{{ shop.domain }}" target="_blank">
+                           <img class="logo" alt="Logo" src="https://cdn.filestackcontent.com/api/file/U2qgWdg6Q06frBxr3tof" />
+                       </a>
+                   </div>
+               </div>
+           </div>
+           <div class="clear-fix"></div>
+       </div>
+       <div class="row">
+           <div class="col-xs-2">
+               <div class="address-title bill-to-title editable" data-key="bill_to">Bill To</div>
+           </div>
+           <div class="col-xs-4">
+               <ul class="address">
+                   {% assign billing_address = order.billing_address | default: order.customer.default_address %}
+                   {% if billing_address and billing_address != blank %}
+                       <li>{{ billing_address.name }}</li>
+                       {% if billing_address.company != blank %}
+                           <li>{{ billing_address.company }}</li>
+                       {% endif %}
+                       <li>{{ billing_address.address1 }}</li>
+                       {% if billing_address.address2 != blank %}
+                           <li>{{ billing_address.address2 }}</li>
+                       {% endif %}
+                       <li>{{ billing_address.city }}, {% if billing_address.province_code != blank %}{{ billing_address.province_code }}{% else %}{{ billing_address.province }}{% endif %} {{ billing_address.zip | upcase }}</li>
+                       {% if shop.address.country != billing_address.country %}
+                           <li>{{ billing_address.country }}</li>
+                       {% endif %}
+                   {% elsif order.customer != blank %}
+                       {% if order.customer.name != blank %}
+                           <li>{{ order.customer.name }}</li>
+                       {% endif %}
+                       {% if order.customer.email != blank %}
+                           <li>{{ order.customer.email }}</li>
+                       {% endif %}
+                   {% endif %}
+               </ul>
+           </div>
+           <div class="col-xs-2">
+               {% if order.shipping_address and order.shipping_address != "" and order.shipping_address != nil %}
+                   <div class="address-title ship-to-title editable" data-key="ship_to">Ship To</div>
+               {% endif %}
+           </div>
+           <div class="col-xs-4">
+               <ul class="address">
+                   {% assign shipping_address = order.shipping_address %}
+                   {% if shipping_address and shipping_address != blank %}
+                       <li>{{ shipping_address.name }}</li>
+                       {% if shipping_address.company != blank %}
+                           <li>{{ shipping_address.company }}</li>
+                       {% endif %}
+                       <li>{{ shipping_address.address1 }}</li>
+                       {% if shipping_address.address2 != blank %}
+                           <li>{{ shipping_address.address2 }}</li>
+                       {% endif %}
+                       <li>{{ shipping_address.city }}, {% if shipping_address.province_code != blank %}{{ shipping_address.province_code }}{% else %}{{ shipping_address.province }}{% endif %} {{ shipping_address.zip | upcase }}</li>
+                       {% if shop.address.country != shipping_address.country %}
+                           <li>{{ shipping_address.country }}</li>
+                       {% endif %}
+                       <li><span class="editable" data-key="tel">Tel</span> {{ shipping_address.phone }}</li>
+                   {% endif %}
+               </ul>
+           </div>
+           <div class="clear-fix"></div>
+       </div>
+       <div class="row">
+           <div class="col-xs-12 col-no-margin">
+
+
+               <table class="order-table table">
+    <thead>
+        <tr>
+            <th colspan=2 class="order-table-title editable" data-key="item">Item</th>
+            <th class="order-table-qty text-center editable" data-key="qty">Qty</th>
+            <th class="order-table-price text-right editable" data-key="price">Price</th>
+            <th class="order-table-item-total text-right editable" data-key="item_total">Item Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% assign line_items = order.line_items %}
+        <!-- Bold Product Options Snippet 1 -->
+        {% assign hidden_variant_ids = "" %}
+        {% for line_item in line_items %}
+            {% if line_item.properties._boldVariantIds %}
+                {% assign hidden_variant_ids = hidden_variant_ids | append: ',' %}
+                {% assign hidden_variant_ids = hidden_variant_ids | append: line_item.properties._boldVariantIds %}
+            {% endif %}
+        {% endfor %}
+        {% assign hidden_variant_ids = hidden_variant_ids | split: ',' %}
+        <!-- END Bold Product Options Snippet 1 -->
+
+        {% comment %}
+          STEP 1 - the order the invoice always used: sort by line id, then group by variant (first appearance).
+          We only collect the line ids here (seq_ids), no output yet.
+        {% endcomment %}
+        {% assign grouped_source = line_items | sort_natural: "id" %}
+        {% assign processed_variants = "," %}
+        {% assign seq = "" %}
+        {% for anchor in grouped_source %}
+            {% if anchor.quantity < 1 %}{% continue %}{% endif %}
+            {% if hidden_variant_ids contains anchor.variant_id %}{% continue %}{% endif %}
+            {% assign v_key = anchor.variant_id | append: "" %}
+            {% capture v_search %},{{ v_key }},{% endcapture %}
+            {% if processed_variants contains v_search %}{% continue %}{% endif %}
+            {% assign processed_variants = processed_variants | append: v_key | append: "," %}
+            {% for line_item in grouped_source %}
+                {% assign this_key = line_item.variant_id | append: "" %}
+                {% unless this_key == v_key %}{% continue %}{% endunless %}
+                {% if line_item.quantity < 1 %}{% continue %}{% endif %}
+                {% if hidden_variant_ids contains line_item.variant_id %}{% continue %}{% endif %}
+                {% assign seq = seq | append: line_item.id | append: "," %}
+            {% endfor %}
+        {% endfor %}
+        {% assign seq_ids = seq | split: "," %}
+
+        {% comment %}
+          STEP 2 - give every line a design key. A custom image line has an _Artwork Print (or _Artwork URL)
+          property; its key = print file + shape + text + text colour (same rule as the production dashboard).
+          Lines with no artwork get "-". A failed upload gets its own key so it never merges.
+        {% endcomment %}
+        {% assign seq_keys = "" %}
+        {% assign seq_qtys = "" %}
+        {% for sid in seq_ids %}
+            {% assign k_val = "-" %}
+            {% assign k_qty = 0 %}
+            {% for li in line_items %}
+                {% assign li_id = li.id | append: "" %}
+                {% unless li_id == sid %}{% continue %}{% endunless %}
+                {% assign k_qty = li.quantity %}
+                {% assign k_art = li.properties['_Artwork Print'] | default: li.properties['_Artwork URL'] %}
+                {% if k_art != blank %}
+                    {% assign k_head = k_art | slice: 0, 1 %}
+                    {% if k_head == "[" %}
+                        {% capture k_val %}line:{{ li.id }}{% endcapture %}
+                    {% else %}
+                        {% assign k_file = k_art | split: "?" | first %}
+                        {% capture k_val %}{{ k_file }}|{{ li.properties['Patch Shape'] }}|{{ li.properties['Custom Text'] }}|{{ li.properties['Text Color'] }}{% endcapture %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+            {% assign seq_keys = seq_keys | append: k_val | append: "~~" %}
+            {% assign seq_qtys = seq_qtys | append: k_qty | append: "," %}
+        {% endfor %}
+        {% assign seq_keys = seq_keys | split: "~~" %}
+        {% assign seq_qtys = seq_qtys | split: "," %}
+
+        {% comment %}
+          STEP 3 - final order: every other item stays exactly where it was. A custom image design appears at the
+          position of its first line, and all lines with the same design are pulled up right under it.
+        {% endcomment %}
+        {% assign placed = "," %}
+        {% assign final = "" %}
+        {% assign final_keys = "" %}
+        {% assign final_qtys = "" %}
+        {% for sid in seq_ids %}
+            {% assign i = forloop.index0 %}
+            {% capture sid_mark %},{{ sid }},{% endcapture %}
+            {% if placed contains sid_mark %}{% continue %}{% endif %}
+            {% assign placed = placed | append: sid | append: "," %}
+            {% assign k1 = seq_keys[i] %}
+            {% assign final = final | append: sid | append: "," %}
+            {% assign final_keys = final_keys | append: k1 | append: "~~" %}
+            {% assign final_qtys = final_qtys | append: seq_qtys[i] | append: "," %}
+            {% if k1 != "-" %}
+                {% for sid2 in seq_ids %}
+                    {% assign j = forloop.index0 %}
+                    {% if j <= i %}{% continue %}{% endif %}
+                    {% capture sid2_mark %},{{ sid2 }},{% endcapture %}
+                    {% if placed contains sid2_mark %}{% continue %}{% endif %}
+                    {% if seq_keys[j] == k1 %}
+                        {% assign placed = placed | append: sid2 | append: "," %}
+                        {% assign final = final | append: sid2 | append: "," %}
+                        {% assign final_keys = final_keys | append: k1 | append: "~~" %}
+                        {% assign final_qtys = final_qtys | append: seq_qtys[j] | append: "," %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+        {% assign final_ids = final | split: "," %}
+        {% assign final_keys = final_keys | split: "~~" %}
+        {% assign final_qtys = final_qtys | split: "," %}
+        {% assign letters = "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z" | split: "," %}
+        {% assign design_marks = "" %}
+        {% assign design_count = 0 %}
+        {% assign printed_plate_previews = "|" %}
+
+        {% comment %} STEP 4 - print the rows. {% endcomment %}
+        {% for fid in final_ids %}
+            {% assign fi = forloop.index0 %}
+            {% assign cl_key = final_keys[fi] %}
+            {% for line_item in line_items %}
+                {% assign line_id_str = line_item.id | append: "" %}
+                {% unless line_id_str == fid %}{% continue %}{% endunless %}
+                {% assign adjusted_item_price = line_item.final_price %}
+                {% assign adjusted_line_price = line_item.final_line_price %}
+                {% for line_item2 in line_items %}
+                    {% if line_item.properties._boldVariantIds contains line_item2.variant_id and line_item.properties._boldBuilderId == line_item2.properties._boldBuilderId %}
+                        {% assign adjusted_item_price = adjusted_item_price | plus: line_item2.price %}
+                        {% assign adjusted_line_option_price = line_item2.line_price %}
+                        {% assign adjusted_line_price = adjusted_line_price | plus: adjusted_line_option_price %}
+                    {% endif %}
+                {% endfor %}
+
+                {% assign cl_in_design = false %}
+                {% if cl_key != "-" %}
+                    {% assign cl_in_design = true %}
+                    {% capture design_mark %}~~{{ cl_key }}~~{% endcapture %}
+                    {% unless design_marks contains design_mark %}
+                        {% assign design_marks = design_marks | append: design_mark %}
+                        {% if design_count < 26 %}
+                            {% assign cl_letter = letters[design_count] %}
+                        {% else %}
+                            {% assign cl_first = design_count | divided_by: 26 | minus: 1 %}
+                            {% assign cl_second = design_count | modulo: 26 %}
+                            {% capture cl_letter %}{{ letters[cl_first] }}{{ letters[cl_second] }}{% endcapture %}
+                        {% endif %}
+                        {% assign design_count = design_count | plus: 1 %}
+                        {% assign cl_design_qty = 0 %}
+                        {% for fk in final_keys %}
+                            {% if fk == cl_key %}{% assign cl_design_qty = cl_design_qty | plus: final_qtys[forloop.index0] %}{% endif %}
+                        {% endfor %}
+                        {% assign cl_head_art = line_item.properties['_Artwork Print'] | default: line_item.properties['_Artwork URL'] %}
+                        {% assign cl_head_prev = line_item.properties['_Artwork Preview'] | default: cl_head_art %}
+                        {% assign cl_head_chr = cl_head_art | slice: 0, 1 %}
+                        <tr class="cl-design-head">
+                            <td colspan="5">
+                                <span class="cl-dh-img">{% if cl_head_chr != "[" and cl_head_prev != blank %}<img src="{{ cl_head_prev }}" alt="Image {{ cl_letter }}" width="100" border="0" style="width:100px;max-width:100px;height:auto !important;">{% endif %}</span>
+                                <span class="cl-dh-text">
+                                    <span class="cl-dh-title">Image {{ cl_letter }}</span>
+                                    <span class="cl-dh-sub"> &middot; {{ cl_design_qty }} item{% if cl_design_qty != 1 %}s{% endif %}{% if line_item.properties['Patch Shape'] != blank %} &middot; {{ line_item.properties['Patch Shape'] }}{% endif %}{% if line_item.properties['Custom Text'] != blank %} &middot; Text: {{ line_item.properties['Custom Text'] }}{% if line_item.properties['Text Color'] != blank %} ({{ line_item.properties['Text Color'] }}){% endif %}{% endif %}{% if cl_head_chr == "[" %} &middot; ARTWORK UPLOAD FAILED, see dashboard{% endif %}</span>
+                                </span>
+                            </td>
+                        </tr>
+                    {% endunless %}
+                {% endif %}
+                <tr class="{% if cl_in_design %}cl-design-line{% endif %}">
+                    <td class="product-image-wrapper">{% if line_item.image != blank %}<img class="product-image" src="{{ line_item.image | img_url: 'medium' }}"/>{% endif %}</td>
+                    <td class="line-item-description">
+                        <p style="font-weight: 700;"><a href="https://{{ shop.domain }}/products/{{ line_item.product.handle }}" style="font-weight: 700;color: inherit;" target="_blank">
+                                {{ line_item.title | replace: " - Default Title", "" }}</a></p>
+                        {% assign plate_preview = line_item.properties['_Plate Preview Image'] %}
+                        {% if plate_preview != blank %}
+                          {% capture plate_preview_marker %}|{{ plate_preview }}|{% endcapture %}
+                          {% unless printed_plate_previews contains plate_preview_marker %}
+                            <div class="line-item-property" style="margin:8px 0 10px;page-break-inside:avoid;">
+                              <p style="font-weight:700;margin-bottom:5px;">Selected Plate Preview:</p>
+                              <a href="{{ plate_preview }}" target="_blank">
+                                <img src="{{ plate_preview }}" alt="Selected personalized plate preview" width="220" border="0" style="display:block;width:220px;max-width:100%;height:auto !important;">
+                              </a>
+                            </div>
+                            {% assign printed_plate_previews = printed_plate_previews | append: plate_preview | append: "|" %}
+                          {% endunless %}
+                        {% endif %}
+                        {% assign cl_preview = line_item.properties['_Artwork Preview'] %}
+                        {% if cl_preview != blank and cl_in_design == false %}
+                          <p class="line-item-property" style="font-weight:700;">Preview:</p>
+                          <a href="{{ cl_preview }}" target="_blank"><img src="{{ cl_preview }}" alt="Patch Preview" width="120" border="0" style="width:120px;height:auto !important;"></a>
+                        {% endif %}
+                        {% for p in line_item.properties %}
+                            {% assign p_internal = p.first | slice: 0 %}
+                            {% assign cl_dup = false %}
+                            {% if cl_in_design and p.first == "Patch Shape" or cl_in_design and p.first == "Custom Text" or cl_in_design and p.first == "Text Color" %}{% assign cl_dup = true %}{% endif %}
+                            {% unless cl_dup or p.first contains "builder_id" or p.first contains "builder_info" or p.first contains "master_builder" or p_internal == "_" or p.last == "" or p.last == blank %}
+                                {% if p.last contains "cdn.shopify.com" or p.last contains "/uploads/" or p.last contains ".png?" or p.last contains ".jpg?" or p.last contains "//uploadery.s3" %}
+                                    <p class="line-item-property">{{ p.first }}:<br>
+                                    </p>
+                                    <a href="{{ p.last }}" target="_blank"><img src="{{ p.last }}" alt="{{ p.first }}" width="60" border="0" style="width: 60px; height: auto !important;"></a>
+                                {% else %}
+                                    <p class="line-item-property">{{ p.first }}: {{ p.last | newline_to_br }}</p>
+                                {% endif %}
+                            {% endunless %}
+                        {% endfor %}
+                        {% if line_item.variant.barcode != blank %}
+                            <s-barcode type="code128" value="{{ line_item.variant.barcode }}" height="4"></s-barcode>
+                            <p class="line-item-sku">{{ line_item.variant.barcode }}</p>
+                        {% endif %}
+                        {% assign refunded_quantity = 0 %}
+                        {% for refund in order.refunds %}
+                            {% for refund_line_item in refund.refund_line_items %}
+                                {% if line_item.id == refund_line_item.line_item_id %}
+                                    {% assign refunded_quantity = refunded_quantity | plus: refund_line_item.quantity %}
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                        {% if refunded_quantity > 0 %}
+                            <span class="line-item-refund">Refunded &times; {{ refunded_quantity }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center line-item-qty">&times; {{ line_item.quantity }}</td>
+                    <td class="text-right no-wrap line-item-price">
+                        {% if line_item.original_price and line_item.original_price > adjusted_item_price %}
+                            {% assign original_price = line_item.original_price %}
+                        {% elsif line_item.variant.compare_at_price and line_item.variant.compare_at_price > adjusted_item_price %}
+                            {% assign original_price = line_item.variant.compare_at_price %}
+                        {% elsif line_item.variant.price and line_item.variant.price > adjusted_item_price %}
+                            {% assign original_price = line_item.variant.price %}
+                        {% else %}
+                            {% assign original_price = 0 %}
+                        {% endif %}
+                        {% if original_price > 0 and original_price > adjusted_item_price %}
+                            <p class="strikethrough"><s>{{ original_price | money }}</s></p>
+                        {% endif %}
+                        <p>{{ adjusted_item_price | money }}</p>
+                    </td>
+                    <td class="text-right no-wrap line-item-line-price">{{ adjusted_line_price | money }}</td>
+                </tr>
+            {% endfor %}
+        {% endfor %}
+    </tbody>
+</table>
+
+
+
+
+           </div>
+           <div class="clear-fix"></div>
+       </div>
+       <div class="row">
+           <div class="col-xs-8">
+               <div class="notes">
+                   {% if order.note != blank %}
+                       <div class="notes-title editable" data-key="order_notes">Notes</div>
+                   {% endif %}
+                   <div class="notes-text">
+                       {{ order.note | newline_to_br }}
+                   </div>
+               </div>
+           </div>
+           <div class="col-xs-4">
+               <div>
+                   <table class="pricing-table table">
+                       <tbody>
+                           {% for discount in order.discounts %}
+                               {% if discount.amount != 0.00 %}
+                                   <tr>
+                                       <td class="pricing-table-title"><span class="editable" data-key="discount">Discounts</span>{% if discount.title != blank %} <span class="break">{{ discount.title }}</span>{% endif %}</td>
+                                       <td class="pricing-table-text">-{{ discount.amount | money }}</td>
+                                   </tr>
+                               {% endif %}
+                           {% else %}
+                               {% if order.total_discounts != 0.00 %}
+                                   <tr>
+                                       <td class="pricing-table-title"><span class="editable" data-key="discount">Discounts</span></td>
+                                       <td class="pricing-table-text">-{{ order.total_discounts | money }}</td>
+                                   </tr>
+                               {% endif %}
+                           {% endfor %}
+                           <tr>
+                               <td class="pricing-table-title editable" data-key="subtotal">Sub-total</td>
+                               <td class="pricing-table-text">{{ order.subtotal_price | money }}</td>
+                           </tr>
+                           <tr>
+                               <td class="pricing-table-title editable" data-key="shipping_handling">Shipping</td>
+                               <td class="pricing-table-text">{{ order.shipping_price | default: 0 | money }}</td>
+                           </tr>
+                           {% if order.tax_price != 0.00 and order.tax_price != blank %}
+                               <tr>
+                                   <td class="pricing-table-title editable" data-key="total_tax">Total Tax</td>
+                                   <td class="pricing-table-text">{{ order.tax_price | money }}</td>
+                               </tr>
+                           {% endif %}
+                           <tr class="pricing-table-total-row">
+                               <td class="pricing-table-title"><span class="editable" data-key="total">Total</span></td>
+                               <td class="pricing-table-text">{{ order.total_price | money }}</td>
+                           </tr>
+                       </tbody>
+                   </table>
+               </div>
+               <div class="clear-fix"></div>
+           </div>
+           <div class="clear-fix"></div>
+       </div>
+       <div class="row">
+           <div class="col-xs-12 margin-bottom">
+               <div class="thanks-text full-editable" data-key="thanks">
+                   <p>Thanks for your Business</p>
+               </div>
+               <div class="terms-text full-editable" data-key="terms_and_conditions">
+                   <p></p>
+               </div>
+           </div>
+           <div class="clear-fix"></div>
+       </div>
+       <div class="row">
+           <div class="col-xs-12 shop-block col-no-margin">
+               <div class="shop-address-block full-editable" data-key="shop_block">
+                   <p>
+                       <b>Citylocs.com </b>
+                   </p>
+                   <p>15747 E Valley Blvd / City of Industry, CA 91744 / </p>
+                   <p>info@citylocs.com / 626-336-2303</p>
+               </div>
+               <a href="https://{{ shop.domain }}" target="_blank">
+                   <div class="shop-domain editable" data-key="shop_domain">
+                   </div>
+               </a>
+               <div class="shop-social">
+                   <a target="_blank" href="https://www.facebook.com/shopify">
+                       <img class="social-icons" src="https://www.orderprintertemplates.com/facebook_9.png" />
+                   </a>      <a target="_blank" href="https://instagram.com/shopify">
+                       <img class="social-icons" src="https://www.orderprintertemplates.com/instagram_9.png" />
+                   </a>      <a target="_blank" href="https://twitter.com/shopify">
+                       <img class="social-icons" src="https://www.orderprintertemplates.com/twitter_9.png" />
+                   </a></div>
+           </div>
+           <div class="clear-fix"></div>
+       </div>
+   </div>
+</div>
