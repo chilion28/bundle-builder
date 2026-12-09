@@ -10,7 +10,7 @@
     <h1 class="cl-reorder__title">{{ section.settings.heading | escape }}</h1>
     <p class="cl-reorder__intro">{% if customer %}{{ section.settings.intro_logged_in | escape }}{% else %}{{ section.settings.intro | escape }}{% endif %}</p>
     {%- if customer -%}
-      {%- paginate customer.orders by 30 -%}
+      {%- paginate customer.orders by 50 -%}
         {%- assign mine_first = true -%}
         <script type="application/json" data-cl-reorder-mine>[
         {%- for order in customer.orders -%}
@@ -29,7 +29,13 @@
         <div class="cl-reorder__mine" data-cl-reorder-mine-box hidden>
           <h2 class="cl-reorder__sub">Your past designs</h2>
           <div class="cl-reorder__results" data-cl-reorder-mine-results></div>
-          {%- if paginate.next -%}<p><a class="cl-reorder__older" href="{{ paginate.next.url }}">Show older orders</a></p>{%- endif -%}
+          {%- if paginate.previous or paginate.next -%}
+            <p class="cl-reorder__pager">
+              {%- if paginate.previous -%}<a class="cl-reorder__older" href="{{ paginate.previous.url }}">&larr; Newer orders</a>{%- endif -%}
+              {%- if paginate.previous and paginate.next -%} &nbsp;&middot;&nbsp; {%- endif -%}
+              {%- if paginate.next -%}<a class="cl-reorder__older" href="{{ paginate.next.url }}">Older orders &rarr;</a>{%- endif -%}
+            </p>
+          {%- endif -%}
         </div>
       {%- endpaginate -%}
       <details class="cl-reorder__guest" data-cl-reorder-guest>
