@@ -25,7 +25,7 @@
     var src = safeUrl(d.preview) || safeUrl(d.print);
     if (src) { var img = el('img'); img.alt = 'Your design'; img.loading = 'lazy'; img.src = src; c.appendChild(img); }
     var meta = el('div', 'cl-reorder__meta');
-    meta.appendChild(el('b', '', (d.shape ? d.shape + ' custom image' : 'Custom image')));
+    meta.appendChild(el('b', '', (d.shape ? 'Custom image \u00b7 ' + d.shape : 'Custom image')));
     var hats = (d.hats || []).map(function (h) { return h.qty + ' × ' + (h.variant || 'hat'); }).join(', ');
     meta.appendChild(document.createTextNode('Last ordered: ' + (hats || d.totalQty + ' hat(s)') + (d.text ? ' · Text: ' + d.text : '')));
     c.appendChild(meta);
