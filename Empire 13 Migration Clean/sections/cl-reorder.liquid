@@ -9,6 +9,34 @@
   <div class="cl-reorder__inner">
     <h1 class="cl-reorder__title">{{ section.settings.heading | escape }}</h1>
     <p class="cl-reorder__intro">{{ section.settings.intro | escape }}</p>
+    {%- if customer -%}
+      {%- paginate customer.orders by 30 -%}
+        {%- assign mine_first = true -%}
+        <script type="application/json" data-cl-reorder-mine>[
+        {%- for order in customer.orders -%}
+          {%- for li in order.line_items -%}
+            {%- assign art = li.properties['_Artwork Print'] | default: li.properties['_Artwork URL'] -%}
+            {%- assign h = li.product.handle | default: '' -%}
+            {%- assign art_head = art | slice: 0, 8 -%}
+            {%- assign h_head = h | slice: 0, 9 -%}
+            {%- if art_head == 'https://' and h_head == 'image-hat' -%}
+              {%- unless mine_first -%},{%- endunless -%}{%- assign mine_first = false -%}
+              {"handle":{{ h | json }},"shape":{{ li.properties['Patch Shape'] | json }},"print":{{ art | json }},"original":{{ li.properties['_Artwork Original'] | json }},"pdf":{{ li.properties['_Artwork PDF'] | json }},"preview":{{ li.properties['_Artwork Preview'] | json }},"editor":{{ li.properties['_Artwork Editor'] | json }},"text":{{ li.properties['Custom Text'] | json }},"textColor":{{ li.properties['Text Color'] | json }},"ai":{"generationId":{{ li.properties['_AI Generation ID'] | json }},"prompt":{{ li.properties['_AI Prompt'] | json }},"style":{{ li.properties['_AI Style'] | json }},"aspect":{{ li.properties['_AI Aspect Ratio'] | json }}},"variant":{{ li.variant.title | json }},"qty":{{ li.quantity | default: 1 }},"orderName":{{ order.name | json }},"orderDate":{{ order.created_at | date: '%b %-d, %Y' | json }}}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        ]</script>
+        <div class="cl-reorder__mine" data-cl-reorder-mine-box hidden>
+          <h2 class="cl-reorder__sub">Your past designs</h2>
+          <div class="cl-reorder__results" data-cl-reorder-mine-results></div>
+          {%- if paginate.next -%}<p><a class="cl-reorder__older" href="{{ paginate.next.url }}">Show older orders</a></p>{%- endif -%}
+        </div>
+      {%- endpaginate -%}
+      <details class="cl-reorder__guest" data-cl-reorder-guest>
+        <summary>Looking for an order placed as a guest? Find it by order number</summary>
+    {%- else -%}
+      <p class="cl-reorder__login">Have an account? <a href="{{ routes.account_login_url }}?return_url={{ page.url | url_encode }}">Log in</a> to see your past designs without typing anything.</p>
+    {%- endif -%}
     <form class="cl-reorder__form" data-cl-reorder-form novalidate>
       <label class="cl-reorder__field">
         <span>Order number</span>
@@ -22,6 +50,7 @@
     </form>
     <p class="cl-reorder__msg" data-cl-reorder-msg role="status" aria-live="polite" hidden></p>
     <div class="cl-reorder__results" data-cl-reorder-results></div>
+    {%- if customer -%}</details>{%- endif -%}
   </div>
 </div>
 <script src="{{ 'cl-reorder.js' | asset_url }}" defer></script>

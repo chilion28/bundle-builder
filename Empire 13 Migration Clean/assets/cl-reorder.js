@@ -40,6 +40,42 @@
     return c;
   }
 
+  // Logged-in shortcut: the section embeds the customer's own past hat designs (read by
+  // Shopify Liquid from customer.orders, so no lookup/email needed). De-dupe by print file.
+  (function () {
+    var node = root.querySelector('[data-cl-reorder-mine]');
+    var box = root.querySelector('[data-cl-reorder-mine-box]');
+    var mineResults = root.querySelector('[data-cl-reorder-mine-results]');
+    var guest = root.querySelector('[data-cl-reorder-guest]');
+    if (!node || !box || !mineResults) return;
+    var rows = [];
+    try { rows = JSON.parse(node.textContent || '[]'); } catch (e) { rows = []; }
+    var byPrint = {}, list = [];
+    rows.forEach(function (r) {
+      if (!safeUrl(r.print)) return;
+      var d = byPrint[r.print];
+      if (!d) {
+        d = byPrint[r.print] = {
+          id: 'm' + (list.length + 1), handle: r.handle, shape: r.shape || '', print: r.print,
+          original: safeUrl(r.original), pdf: safeUrl(r.pdf), preview: safeUrl(r.preview), editor: r.editor || '',
+          text: r.text || '', textColor: r.textColor || '', ai: r.ai || {}, hats: [], totalQty: 0,
+          orderName: r.orderName || '', orderDate: r.orderDate || ''
+        };
+        list.push(d);
+      }
+      d.totalQty += Number(r.qty) || 0;
+      d.hats.push({ variant: r.variant || '', qty: Number(r.qty) || 1 });
+    });
+    if (!list.length) { if (guest) guest.open = true; return; }
+    box.hidden = false;
+    list.forEach(function (d) {
+      var c = card(d, { orderName: d.orderName });
+      var when = el('div', 'cl-reorder__meta', 'Order ' + d.orderName + (d.orderDate ? ' \u00b7 ' + d.orderDate : ''));
+      c.insertBefore(when, c.querySelector('.cl-reorder__go'));
+      mineResults.appendChild(c);
+    });
+  })();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var order = form.elements.order.value.trim(), email = form.elements.email.value.trim();

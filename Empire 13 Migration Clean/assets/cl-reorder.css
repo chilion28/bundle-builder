@@ -16,3 +16,10 @@
 .cl-reorder__meta b{display:block;font-size:16px;color:#111}
 .cl-reorder__go{display:block;text-align:center;padding:12px;border-radius:8px;background:#111;color:#fff !important;font-weight:700;text-decoration:none}
 @media (max-width:560px){.cl-reorder__form{grid-template-columns:1fr}}
+
+.cl-reorder__sub{font-size:20px;margin:6px 0 4px}
+.cl-reorder__mine{margin:0 0 22px}
+.cl-reorder__login{margin:0 0 16px;color:#374151}
+.cl-reorder__guest{margin-top:18px;border-top:1px solid #e5e7eb;padding-top:14px}
+.cl-reorder__guest summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+.cl-reorder__older{font-weight:600}
