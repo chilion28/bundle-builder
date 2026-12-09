@@ -31,3 +31,14 @@ Rollback: unpublish the page; revert engine = re-push live copy saved before (en
 - Tested: hat + metal plate (AI design) on dev theme incl. add-to-cart. Mini plate NOT yet tested.
 - Next: swap patch, pendant/ornament, enamel pins (_cl_pin_set), bundle-hat (different page).
 - Banner says "hats" only for image-hat* handles, otherwise "options".
+
+
+## Enhance with AI after a reorder (fix 2026-12-09)
+
+Reordered designs are handed to the AI studio as the saved PRINT (bundle orders have no
+original). The print is an opaque RGBA PNG; the studio request timed out (Shopify 60s
+gateway, shown as "The image service returned an unexpected response") on it, while the same
+picture as a flat JPEG finished in ~18s. `assets/cl-ai-hat-ai.js` now flattens an OPAQUE
+restored PNG to a JPEG in `getRestoredFile()` (Enhance hand-off only; transparent or huge
+images, or any failure, keep the original file). Live; patch in `docs/enhance-flatten-patch.diff`
+(apply to a fresh live pull; the repo's local engine copy is stale).

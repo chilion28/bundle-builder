@@ -1,0 +1,37 @@
+--- /private/tmp/claude-501/s/340431176630/scratchpad/engine-BACKUP-before-flatten.js	2026-12-09 14:37:33
++++ /private/tmp/claude-501/s/340431176630/scratchpad/eng2/assets/cl-ai-hat-ai.js	2026-12-09 14:37:45
+@@ -532,8 +532,33 @@
+       })
+       .catch(function () { return restoredFileFromUrls(urls, index + 1); });
+   }
++  // Saved prints (reorder / edit-in-cart) are opaque RGBA PNGs that are ~8x larger than
++  // a JPEG of the same picture, and the AI image service was timing out (60s gateway
++  // limit) on them while the same picture as a plain JPEG returned in ~20s. For the
++  // Enhance hand-off only, flatten an OPAQUE png to a JPEG. Anything with real
++  // transparency, anything huge, or any failure keeps the original file untouched.
++  function flattenOpaquePngForAi(file) {
++    if (!file || file.type !== 'image/png' || typeof createImageBitmap !== 'function') return Promise.resolve(file);
++    return createImageBitmap(file).then(function (bmp) {
++      if (!bmp.width || !bmp.height || bmp.width * bmp.height > 16000000) return file;
++      var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
++      var x = c.getContext('2d');
++      x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
++      x.drawImage(bmp, 0, 0);
++      // Flattening onto white only changes transparent pixels, so keep the PNG if any exist.
++      var probe = document.createElement('canvas'); probe.width = c.width; probe.height = c.height;
++      var pc = probe.getContext('2d'); pc.drawImage(bmp, 0, 0);
++      var a = pc.getImageData(0, 0, c.width, c.height).data;
++      for (var i = 3; i < a.length; i += 4) { if (a[i] < 250) return file; }
++      return new Promise(function (resolve) {
++        c.toBlob(function (blob) {
++          resolve(blob ? new File([blob], (file.name || 'artwork').replace(/\.png$/i, '') + '.jpg', { type: 'image/jpeg' }) : file);
++        }, 'image/jpeg', 0.92);
++      });
++    }).catch(function () { return file; });
++  }
+   function getRestoredFile() {
+-    if (!restoredFilePromise) restoredFilePromise = restoredFileFromUrls(restoredEnhanceUrls);
++    if (!restoredFilePromise) restoredFilePromise = restoredFileFromUrls(restoredEnhanceUrls).then(flattenOpaquePngForAi);
+     return restoredFilePromise;
+   }
+   function openRestoredEditor() {
