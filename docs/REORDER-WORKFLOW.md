@@ -24,7 +24,7 @@ Rollback: unpublish the page; revert engine = re-push live copy saved before (en
 - Live: reorder page (guest lookup + logged-in "Your past designs" via customer.orders, Newer/Older pager),
   hat-page prefill (engine patch), My Account button + per-order Reorder links (sections/account.liquid,
   backup of the pre-change file: scratchpad account.liquid.BACKUP-before-reorder), `?order=#123` filter.
-- Reorderable products: image-hat* (prefix), custom-image-metal-license-plate, custom-image-mini-license-plate.
+- Reorderable products: image-hat* (prefix), custom-image-metal-license-plate, custom-image-mini-license-plate, image-swap-patch (ec0a8da; tested on dev theme incl. add-to-cart). Pendant + enamel pin run a DIFFERENT engine (assets/cl-pin-designer-engine.js + cl-pin-set.js, set builder): need their own cl_reorder branch. Ornament uses the hat engine (untested).
   The list lives in THREE places that must stay in sync: lib/reorder.js DEFAULT_HANDLE_PATTERN (server),
   sections/cl-reorder.liquid (cl_reorder_handles), sections/account.liquid (cl_rh).
 - Dashboard endpoint plate support = commit ca4f476 (needs Diane's Push origin to take effect for guest lookups).
