@@ -1,0 +1,20 @@
+# Custom-image hat reorder (built 2026-12-09, NOT live yet)
+
+Customer enters order # + checkout email -> sees that order's designs -> "Reorder" opens the hat page with the
+artwork pre-loaded (qty empty, normal Add to Cart, new line) -> checkout. No staff work.
+
+Pieces (all additive / inert until enabled):
+1. Dashboard repo `api/reorder.js`, `lib/reorder.js`, middleware exemption (commit 89d3e8e). Read-only; Origin-gated;
+   generic not-found; fail-closed rate limits (per IP 20/h, per order# 6/h); returns no email/price.
+2. Theme NEW files: sections/cl-reorder.liquid, assets/cl-reorder.js|css, templates/page.cl-reorder.json.
+3. Engine edit (the only change to an existing live file): `assets/cl-ai-hat-ai.js`, gated on `?cl_reorder=` + a fresh
+   localStorage 'clReorder' payload. Patch = docs/reorder-engine-patch.diff (against LIVE as of 2026-12-09).
+   Full file = docs/cl-ai-hat-ai.REORDER-based-on-live-2026-12-09.js. The repo's local engine file is STALE vs live
+   (~1000 lines): never push it. Re-pull live and re-apply the patch if live changed since.
+
+Tested on unpublished theme "reorder-dev" 189610491992 (safe to delete): lookup page (stubbed API), Reorder click,
+artwork restore, banner, add-to-cart line properties. Live theme verified unchanged.
+
+To go live (in order): push dashboard (Diane) -> push the 4 new theme files + the engine file -> create a Page with
+template "cl-reorder" (e.g. /pages/reorder), unlinked at first -> test with a real order -> add menu/email links.
+Rollback: unpublish the page; revert engine = re-push live copy saved before (engine-live-original).

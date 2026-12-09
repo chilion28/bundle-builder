@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "cl-reorder", "settings": {} }
+  },
+  "order": ["main"]
+}

@@ -1,0 +1,39 @@
+{%- comment -%}
+  Reorder a past custom-image design. Customer enters order # + checkout email,
+  we show the designs from that order, "Reorder" opens the product page with the
+  artwork pre-loaded (handled in assets/cl-ai-hat-ai.js via ?cl_reorder=).
+  Inert unless a page uses it. Server: citylocs-dashboard /api/reorder (read-only).
+{%- endcomment -%}
+{{ 'cl-reorder.css' | asset_url | stylesheet_tag }}
+<div class="cl-reorder" data-cl-reorder data-api="{{ section.settings.api_url | escape }}" data-product-base="{{ routes.root_url | append: 'products/' | replace: '//', '/' }}">
+  <div class="cl-reorder__inner">
+    <h1 class="cl-reorder__title">{{ section.settings.heading | escape }}</h1>
+    <p class="cl-reorder__intro">{{ section.settings.intro | escape }}</p>
+    <form class="cl-reorder__form" data-cl-reorder-form novalidate>
+      <label class="cl-reorder__field">
+        <span>Order number</span>
+        <input type="text" name="order" inputmode="numeric" autocomplete="off" placeholder="e.g. 415631" required>
+      </label>
+      <label class="cl-reorder__field">
+        <span>Email used at checkout</span>
+        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" value="{{ customer.email | escape }}" required>
+      </label>
+      <button type="submit" class="cl-reorder__btn" data-cl-reorder-submit>Find my designs</button>
+    </form>
+    <p class="cl-reorder__msg" data-cl-reorder-msg role="status" aria-live="polite" hidden></p>
+    <div class="cl-reorder__results" data-cl-reorder-results></div>
+  </div>
+</div>
+<script src="{{ 'cl-reorder.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Reorder a design",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Reorder your custom design" },
+    { "type": "textarea", "id": "intro", "label": "Intro text", "default": "Enter the order number and the email you used at checkout. We will show the designs from that order so you can put them on new hats." },
+    { "type": "text", "id": "api_url", "label": "Lookup address (leave as is)", "default": "https://citylocs-dashboard.vercel.app/api/reorder" }
+  ],
+  "presets": [{ "name": "Reorder a design" }]
+}
+{% endschema %}

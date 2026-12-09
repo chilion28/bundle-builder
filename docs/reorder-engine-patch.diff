@@ -1,0 +1,104 @@
+@@ -3138,29 +3138,57 @@
+   // line keys so Phase 3 can REPLACE them on save. See CART-EDIT-RECOVERY-SCOPE.md.
+   var editBatch = (function () { try { return new URLSearchParams(window.location.search).get('cl_edit') || ''; } catch (e) { return ''; } })();
+   var editLineKeys = [];   // used by the replace-on-save step (Phase 3)
+-  function showEditBanner(n) {
++  // ?cl_reorder=<id> = the customer clicked "Reorder" on the CityLocs reorder page.
++  // That page saved the chosen past design in localStorage ('clReorder', 2h TTL).
++  // We reuse the edit-in-cart restore below to pre-load it, but as a NEW add: no
++  // cart lines are looked up or replaced, quantities stay for the customer to pick.
++  // Inert unless the param AND a fresh, valid payload are present.
++  var reorderData = (function () {
++    try {
++      var id = new URLSearchParams(window.location.search).get('cl_reorder');
++      if (!id || editBatch) return null;
++      var j = JSON.parse(window.localStorage.getItem('clReorder') || 'null');
++      if (!j || j.id !== id || !j.design || !/^https:\/\//.test(j.design.print || '')) return null;
++      if (!(Date.now() - j.at < 2 * 3600 * 1000)) return null;
++      return j;
++    } catch (e) { return null; }
++  })();
++  function reorderLine(d) {
++    var ai = d.ai || {};
++    return { key: '', variant_id: 0, quantity: 0, properties: {
++      'Patch Shape': d.shape || '', '_Artwork Print': d.print || '', '_Artwork Original': d.original || '',
++      '_Artwork PDF': d.pdf || '', '_Artwork Preview': d.preview || '', '_Artwork Editor': d.editor || '',
++      'Custom Text': d.text || '', 'Text Color': d.textColor || '',
++      '_AI Generation ID': ai.generationId || '', '_AI Prompt': ai.prompt || '',
++      '_AI Style': ai.style || '', '_AI Aspect Ratio': ai.aspect || ''
++    } };
++  }
++  function showEditBanner(n, text) {
+     if ($('[data-cl-ai-edit-banner]')) return;
+     // Anchor to the first VISIBLE customizer block (root [data-cl-ai-builder] is the
+     // hidden config holder in the split layout).
+     var dz = $('[data-cl-ai-drop]');
+     var anchor = $('[data-cl-ai-step2]') || (dz && dz.closest('.cl-ai__step, .cl-ai--block, .cl-ai')) || $('[data-cl-ai-preview]');
++    // Reorder only: on the split layout those anchors can sit in a hidden GemPages
++    // cell (0x0), so the banner would be invisible. Fall back to the colour grid / CTA.
++    if (text && (!anchor || !anchor.getBoundingClientRect().width)) anchor = $('[data-cl-ai-grid]') || $('[data-cl-ai-cta]') || anchor;
+     if (!anchor || !anchor.parentNode) return;
+     var b = document.createElement('div');
+     b.setAttribute('data-cl-ai-edit-banner', '');
+     b.setAttribute('role', 'status');
+     b.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:10px;background:#eef4fb;border:1px solid #bcdcff;color:#15528f;font-size:14px;font-weight:600';
+-    b.textContent = 'Editing your cart item (' + n + ' hat' + (n === 1 ? '' : 's') + '). Make your changes, then "Update cart".';
++    b.textContent = text || ('Editing your cart item (' + n + ' hat' + (n === 1 ? '' : 's') + '). Make your changes, then "Update cart".');
+     anchor.parentNode.insertBefore(b, anchor);
+   }
+   function restoreFromCart() {
+-    fetch('/cart.js', { credentials: 'same-origin' })
+-      .then(function (r) { return r.json(); })
++    (reorderData ? Promise.resolve({ items: [reorderLine(reorderData.design)] })
++      : fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); }))
+       .then(function (cart) {
+         var lines = (cart.items || []).filter(function (it) {
+-          return it.properties && it.properties._cl_batch === editBatch;
++          return reorderData || (it.properties && it.properties._cl_batch === editBatch);
+         });
+         if (!lines.length) return;
+-        editLineKeys = lines.map(function (l) { return l.key; });
++        if (!reorderData) editLineKeys = lines.map(function (l) { return l.key; });
+         var p0 = lines[0].properties || {};
+         restoredEditorState = parseEditorState(p0['_Artwork Editor']);
+         restoredOriginalUrl = p0['_Artwork Original'] || '';
+@@ -3181,19 +3209,23 @@
+             syncArtworkHatChoices();
+           }
+         }
+-        if (mixAndMatch) {
++        if (mixAndMatch && !reorderData) {
+           var restoreHats = function () { window.CLBundleHatChoices.restore(p0); };
+           if (window.CLBundleHatChoices) restoreHats();
+           else document.addEventListener('cl:bundle-hats-ready', restoreHats, { once: true });
+         }
+-        // Quantities.
+-        if (!SIMPLE) {
+-          qtySel = {};
+-          lines.forEach(function (l) { qtySel[String(l.variant_id)] = l.quantity; });
+-          renderGrid(); updateTotals();
+-        } else { setSimpleQty(lines[0].quantity); }
+-        showEditBanner(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
+-        setCta(false, 'Update cart');
++        // Quantities (not for a reorder: the customer picks their hats fresh).
++        if (reorderData) {
++          showEditBanner(0, 'Reordering your design' + (reorderData.orderName ? ' from order ' + reorderData.orderName : '') + '. Choose your hats, then add to cart.');
++        } else {
++          if (!SIMPLE) {
++            qtySel = {};
++            lines.forEach(function (l) { qtySel[String(l.variant_id)] = l.quantity; });
++            renderGrid(); updateTotals();
++          } else { setSimpleQty(lines[0].quantity); }
++          showEditBanner(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
++          setCta(false, 'Update cart');
++        }
+         // Preserve AI provenance when a generated design is reopened and moved.
+         // Otherwise re-ingesting the saved image would treat it as a new manual
+         // upload and clear these order-production properties.
+@@ -3239,5 +3271,5 @@
+     document.addEventListener('cl:bundle-hats-change', function () { syncBundleCTA(); });
+     syncBundleCTA();
+   }
+-  if (editBatch) restoreFromCart();
++  if (editBatch || reorderData) restoreFromCart();
+ })();
