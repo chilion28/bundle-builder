@@ -82,7 +82,7 @@
 -        setCta(false, 'Update cart');
 +        // Quantities (not for a reorder: the customer picks their hats fresh).
 +        if (reorderData) {
-+          showEditBanner(0, 'Reordering your design' + (reorderData.orderName ? ' from order ' + reorderData.orderName : '') + '. Choose your hats, then add to cart.');
++          showEditBanner(0, 'Reordering your design' + (reorderData.orderName ? ' from order ' + reorderData.orderName : '') + '. Choose your ' + (/^image-hat/.test((reorderData.design && reorderData.design.handle) || '') ? 'hats' : 'options') + ', then add to cart.');
 +        } else {
 +          if (!SIMPLE) {
 +            qtySel = {};

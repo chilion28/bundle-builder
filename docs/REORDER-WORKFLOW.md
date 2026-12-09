@@ -1,4 +1,4 @@
-# Custom-image hat reorder (built 2026-12-09, NOT live yet)
+# Custom-image reorder (built 2026-12-09, LIVE)
 
 Customer enters order # + checkout email -> sees that order's designs -> "Reorder" opens the hat page with the
 artwork pre-loaded (qty empty, normal Add to Cart, new line) -> checkout. No staff work.
@@ -18,3 +18,16 @@ artwork restore, banner, add-to-cart line properties. Live theme verified unchan
 To go live (in order): push dashboard (Diane) -> push the 4 new theme files + the engine file -> create a Page with
 template "cl-reorder" (e.g. /pages/reorder), unlinked at first -> test with a real order -> add menu/email links.
 Rollback: unpublish the page; revert engine = re-push live copy saved before (engine-live-original).
+
+
+## Status 2026-12-09 (live)
+- Live: reorder page (guest lookup + logged-in "Your past designs" via customer.orders, Newer/Older pager),
+  hat-page prefill (engine patch), My Account button + per-order Reorder links (sections/account.liquid,
+  backup of the pre-change file: scratchpad account.liquid.BACKUP-before-reorder), `?order=#123` filter.
+- Reorderable products: image-hat* (prefix), custom-image-metal-license-plate, custom-image-mini-license-plate.
+  The list lives in THREE places that must stay in sync: lib/reorder.js DEFAULT_HANDLE_PATTERN (server),
+  sections/cl-reorder.liquid (cl_reorder_handles), sections/account.liquid (cl_rh).
+- Dashboard endpoint plate support = commit ca4f476 (needs Diane's Push origin to take effect for guest lookups).
+- Tested: hat + metal plate (AI design) on dev theme incl. add-to-cart. Mini plate NOT yet tested.
+- Next: swap patch, pendant/ornament, enamel pins (_cl_pin_set), bundle-hat (different page).
+- Banner says "hats" only for image-hat* handles, otherwise "options".

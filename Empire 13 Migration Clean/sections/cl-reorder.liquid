@@ -11,6 +11,7 @@
     <p class="cl-reorder__intro">{% if customer %}{{ section.settings.intro_logged_in | escape }}{% else %}{{ section.settings.intro | escape }}{% endif %}</p>
     {%- if customer -%}
       {%- paginate customer.orders by 50 -%}
+        {%- assign cl_reorder_handles = 'custom-image-metal-license-plate,custom-image-mini-license-plate' | split: ',' -%}
         {%- assign mine_first = true -%}
         <script type="application/json" data-cl-reorder-mine>[
         {%- for order in customer.orders -%}
@@ -19,7 +20,9 @@
             {%- assign h = li.product.handle | default: '' -%}
             {%- assign art_head = art | slice: 0, 8 -%}
             {%- assign h_head = h | slice: 0, 9 -%}
-            {%- if art_head == 'https://' and h_head == 'image-hat' -%}
+            {%- assign h_ok = false -%}
+            {%- if h_head == 'image-hat' -%}{%- assign h_ok = true -%}{%- elsif cl_reorder_handles contains h -%}{%- assign h_ok = true -%}{%- endif -%}
+            {%- if art_head == 'https://' and h_ok -%}
               {%- unless mine_first -%},{%- endunless -%}{%- assign mine_first = false -%}
               {"handle":{{ h | json }},"shape":{{ li.properties['Patch Shape'] | json }},"print":{{ art | json }},"original":{{ li.properties['_Artwork Original'] | json }},"pdf":{{ li.properties['_Artwork PDF'] | json }},"preview":{{ li.properties['_Artwork Preview'] | json }},"editor":{{ li.properties['_Artwork Editor'] | json }},"text":{{ li.properties['Custom Text'] | json }},"textColor":{{ li.properties['Text Color'] | json }},"ai":{"generationId":{{ li.properties['_AI Generation ID'] | json }},"prompt":{{ li.properties['_AI Prompt'] | json }},"style":{{ li.properties['_AI Style'] | json }},"aspect":{{ li.properties['_AI Aspect Ratio'] | json }}},"variant":{{ li.variant.title | json }},"qty":{{ li.quantity | default: 1 }},"orderName":{{ order.name | json }},"orderDate":{{ order.created_at | date: '%b %-d, %Y' | json }}}
             {%- endif -%}

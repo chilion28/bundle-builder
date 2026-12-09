@@ -66,6 +66,17 @@
       d.totalQty += Number(r.qty) || 0;
       d.hats.push({ variant: r.variant || '', qty: Number(r.qty) || 1 });
     });
+    // ?order=#415843 (from the My Account "Reorder" link): show only that order's designs.
+    var only = '';
+    try { only = (new URLSearchParams(window.location.search).get('order') || '').replace(/[^0-9]/g, ''); } catch (e) { only = ''; }
+    if (only) {
+      var filtered = list.filter(function (d) { return String(d.orderName || '').replace(/[^0-9]/g, '') === only; });
+      if (filtered.length) {
+        list = filtered;
+        var all = el('p', 'cl-reorder__pager'); var a2 = el('a', 'cl-reorder__older', 'Show all my designs'); a2.href = window.location.pathname; all.appendChild(a2);
+        box.appendChild(all);
+      }
+    }
     if (!list.length) { if (guest) guest.open = true; return; }
     box.hidden = false;
     list.forEach(function (d) {
