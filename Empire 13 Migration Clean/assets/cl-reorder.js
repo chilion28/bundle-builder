@@ -30,7 +30,9 @@
     meta.appendChild(document.createTextNode('Last ordered: ' + (hats || d.totalQty + ' hat(s)') + (d.text ? ' · Text: ' + d.text : '')));
     c.appendChild(meta);
     var a = el('a', 'cl-reorder__go', 'Reorder this design');
-    a.href = base + encodeURIComponent(d.handle) + '?cl_reorder=' + encodeURIComponent(d.id);
+    // The 6-hat bundle is bought on its own parent product; its order lines are 'bundle-hat' components.
+    var target = d.handle === 'bundle-hat' ? '6-pack-custom-ai-image-hat-bundle' : d.handle;
+    a.href = base + encodeURIComponent(target) + '?cl_reorder=' + encodeURIComponent(d.id);
     a.addEventListener('click', function () {
       try {
         window.localStorage.setItem('clReorder', JSON.stringify({ id: d.id, at: Date.now(), orderName: data.orderName || '', design: d }));

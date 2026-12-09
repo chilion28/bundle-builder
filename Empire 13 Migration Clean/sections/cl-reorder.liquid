@@ -11,7 +11,7 @@
     <p class="cl-reorder__intro">{% if customer %}{{ section.settings.intro_logged_in | escape }}{% else %}{{ section.settings.intro | escape }}{% endif %}</p>
     {%- if customer -%}
       {%- paginate customer.orders by 50 -%}
-        {%- assign cl_reorder_handles = 'custom-image-metal-license-plate,custom-image-mini-license-plate,image-swap-patch,image-pendant,custom-image-enamel-pin,custom-image-ornament' | split: ',' -%}
+        {%- assign cl_reorder_handles = 'custom-image-metal-license-plate,custom-image-mini-license-plate,image-swap-patch,image-pendant,custom-image-enamel-pin,custom-image-ornament,bundle-hat' | split: ',' -%}
         {%- assign mine_first = true -%}
         <script type="application/json" data-cl-reorder-mine>[
         {%- for order in customer.orders -%}
