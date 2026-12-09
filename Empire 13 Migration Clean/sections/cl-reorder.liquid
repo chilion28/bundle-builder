@@ -8,7 +8,7 @@
 <div class="cl-reorder" data-cl-reorder data-api="{{ section.settings.api_url | escape }}" data-product-base="{{ routes.root_url | append: 'products/' | replace: '//', '/' }}">
   <div class="cl-reorder__inner">
     <h1 class="cl-reorder__title">{{ section.settings.heading | escape }}</h1>
-    <p class="cl-reorder__intro">{{ section.settings.intro | escape }}</p>
+    <p class="cl-reorder__intro">{% if customer %}{{ section.settings.intro_logged_in | escape }}{% else %}{{ section.settings.intro | escape }}{% endif %}</p>
     {%- if customer -%}
       {%- paginate customer.orders by 30 -%}
         {%- assign mine_first = true -%}
@@ -61,6 +61,7 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "Reorder your custom design" },
     { "type": "textarea", "id": "intro", "label": "Intro text", "default": "Enter the order number and the email you used at checkout. We will show the designs from that order so you can put them on new hats." },
+    { "type": "textarea", "id": "intro_logged_in", "label": "Intro text (logged-in customers)", "default": "Pick a design from your past orders to put it on new hats. No typing needed." },
     { "type": "text", "id": "api_url", "label": "Lookup address (leave as is)", "default": "https://citylocs-dashboard.vercel.app/api/reorder" }
   ],
   "presets": [{ "name": "Reorder a design" }]
