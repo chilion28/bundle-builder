@@ -25,11 +25,11 @@
     var src = safeUrl(d.preview) || safeUrl(d.print);
     if (src) { var img = el('img'); img.alt = 'Your design'; img.loading = 'lazy'; img.src = src; c.appendChild(img); }
     var meta = el('div', 'cl-reorder__meta');
-    meta.appendChild(el('b', '', (d.shape ? d.shape + ' patch' : 'Custom design')));
+    meta.appendChild(el('b', '', (d.shape ? d.shape + ' custom image' : 'Custom image')));
     var hats = (d.hats || []).map(function (h) { return h.qty + ' × ' + (h.variant || 'hat'); }).join(', ');
     meta.appendChild(document.createTextNode('Last ordered: ' + (hats || d.totalQty + ' hat(s)') + (d.text ? ' · Text: ' + d.text : '')));
     c.appendChild(meta);
-    var a = el('a', 'cl-reorder__go', 'Reorder this design');
+    var a = el('a', 'cl-reorder__go', 'Reorder');
     // The 6-hat bundle is bought on its own parent product; its order lines are 'bundle-hat' components.
     var target = d.handle === 'bundle-hat' ? '6-pack-custom-ai-image-hat-bundle' : d.handle;
     a.href = base + encodeURIComponent(target) + '?cl_reorder=' + encodeURIComponent(d.id);
