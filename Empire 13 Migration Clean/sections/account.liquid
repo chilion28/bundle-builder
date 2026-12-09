@@ -74,7 +74,7 @@
         {% if customer.orders.size > 0 %}
           {% paginate customer.orders by 20 %}
             {%- comment -%} Reorder: which orders on this page hold a reorderable custom design (image hats, license plates). {%- endcomment -%}
-            {%- assign cl_rh = 'custom-image-metal-license-plate,custom-image-mini-license-plate,image-swap-patch' | split: ',' -%}
+            {%- assign cl_rh = 'custom-image-metal-license-plate,custom-image-mini-license-plate,image-swap-patch,image-pendant' | split: ',' -%}
             {%- assign cl_any = false -%}
             {%- for order in customer.orders -%}
               {%- for li in order.line_items -%}
