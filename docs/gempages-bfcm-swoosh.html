@@ -1,0 +1,21 @@
+<!-- GemPages Custom Code element: "20% OFF ALL ORDERS" (simple red banner, no brush).
+     Paste the whole file into the same Custom Code element that holds the current offer. -->
+<div class="cl-bfcm-offer">
+  <div class="cl-bfcm-offer__row">
+    <span class="cl-bfcm-offer__swoosh"><span class="cl-bfcm-offer__pct">20% OFF</span></span>
+  </div>
+  <div class="cl-bfcm-offer__all">ALL ORDERS</div>
+</div>
+
+<style>
+.cl-bfcm-offer{--bf-red:#D42A1F;--bf-size:clamp(44px,6.4vw,112px);display:inline-flex;flex-direction:column;align-items:center;max-width:100%;margin:0 0 clamp(6px,1vw,14px);font-family:"Montserrat","Inter","Arial Black","Helvetica Neue",Arial,sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;color:#fff;line-height:1}
+.cl-bfcm-offer__row{display:flex;align-items:center;font-size:var(--bf-size);white-space:nowrap}
+.cl-bfcm-offer__swoosh{display:inline-block;background:var(--bf-red);border-radius:.09em;padding:.1em .38em .14em .3em;transform:rotate(-2.5deg);box-shadow:0 .08em .3em rgba(0,0,0,.35)}
+.cl-bfcm-offer__pct{display:block;font-weight:900;font-style:italic;letter-spacing:-.01em;line-height:1}
+.cl-bfcm-offer__all{margin-top:.35em;padding-left:.4em;font-weight:800;font-size:clamp(14px,2.2vw,38px);letter-spacing:.4em;white-space:nowrap}
+@media (max-width:812px){
+  .cl-bfcm-offer{--bf-size:clamp(40px,12vw,68px)}
+  .cl-bfcm-offer__all{padding-left:.32em;font-size:clamp(12px,4vw,22px);letter-spacing:.32em}
+}
+@media (max-width:360px){.cl-bfcm-offer__all{letter-spacing:.2em}}
+</style>

@@ -1,0 +1,167 @@
+/* =====================================================================
+   BUNDLE HERO: "Bundle & Save"
+   GemPages Custom CSS. Works on any copy of this hero: it uses no
+   GemPages element IDs, only these classes (set in GemPages):
+   .cl-eyebrow .cl-bfcm-row .cl-bf-heading .cl-amp .cl-cm-heading
+   .cl-hats .cl-price-wrap .cl-price
+
+   Found by position, so keep the layout order:
+   - hero section   = the outermost row that holds .cl-bfcm-row
+   - description    = the row right after the headline block
+
+   1. All screens   2. Desktop + tablet   3. Phones
+   ===================================================================== */
+
+
+/* ---------- 1. ALL SCREENS ---------- */
+
+/* Headline sizes (phones are set in section 3) */
+:is(.cl-bf-heading, .cl-cm-heading, .cl-amp) .gp-text-instant {
+  --size: clamp(1.75rem, 7vw, 164px) !important;
+  --size-tablet: clamp(1.75rem, 7vw, 164px) !important;
+}
+.cl-hats .gp-text-instant {
+  --size: clamp(1rem, 5.6vw, 110px) !important;
+  --size-tablet: clamp(1rem, 5.6vw, 110px) !important;
+}
+.cl-price .gp-text-instant {
+  --size: clamp(2rem, 13vw, 240px) !important;
+  --size-tablet: clamp(2rem, 13vw, 240px) !important;
+}
+
+/* Text wrapping: stops words being clipped or split */
+:is(.cl-bf-heading, .cl-cm-heading, .cl-amp, .cl-hats, .cl-price) .gp-text-instant {
+  line-height: 1 !important;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+
+/* Tilt */
+.cl-bfcm-row, .cl-price-wrap, .cl-hats .gp-text-instant {
+  transform: rotate(-2deg) !important;
+  transform-origin: center center !important;
+}
+.cl-price-wrap { justify-content: center !important; align-items: center !important; }
+
+/* "&" stays level with "Bundle" and "Save" at every width */
+.cl-bfcm-row { justify-content: center !important; align-items: start !important; }
+.cl-bfcm-row > * { align-self: start !important; }
+.cl-bfcm-row .cl-amp { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* Eyebrow */
+.cl-eyebrow .gp-text-instant {
+  --size: clamp(11px, 1.35vw, 32px) !important;
+  --size-tablet: clamp(11px, 1.35vw, 32px) !important;
+  --size-mobile: clamp(12px, 3.6vw, 18px) !important;
+  --ls: .12em !important;
+  --ls-tablet: .12em !important;
+  --ls-mobile: .12em !important;
+  --lh: 130% !important;
+  --lh-tablet: 130% !important;
+  --lh-mobile: 125% !important;
+}
+.cl-eyebrow li > div:first-child,
+.cl-eyebrow li > div:first-child img {
+  width: clamp(24px, 2.2vw, 52px) !important;
+  height: auto !important;
+}
+
+/* Description under the price */
+gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant {
+  --size: clamp(13px, 1.15vw, 28px) !important;
+  --size-tablet: clamp(13px, 1.15vw, 28px) !important;
+  --size-mobile: clamp(13px, 3.6vw, 17px) !important;
+  --lh: 135% !important;
+  --lh-tablet: 135% !important;
+  --lh-mobile: 135% !important;
+  --w: 40vw !important;
+  --w-tablet: 42vw !important;
+  --w-mobile: 100% !important;
+  max-width: 100%;
+}
+gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant p { text-wrap: balance; }
+
+
+/* ---------- 2. DESKTOP + TABLET ---------- */
+
+@media (min-width: 768px) {
+  .cl-eyebrow .gp-text-instant p { white-space: nowrap !important; }
+}
+
+
+/* ---------- 3. PHONES: text, button, then hats ---------- */
+
+@media (max-width: 767px) {
+  /* Eyebrow: centered with its icon */
+  .cl-eyebrow,
+  .cl-eyebrow li { width: 100% !important; }
+  .cl-eyebrow li { display: flex !important; justify-content: center !important; gap: 8px; }
+  .cl-eyebrow li > div:first-child { margin: 0 !important; }
+  .cl-eyebrow li > div:last-child { width: auto !important; flex: 0 1 auto !important; }
+  .cl-eyebrow .gp-text-instant { max-width: 15.2em !important; }
+  .cl-eyebrow .gp-text-instant p { text-wrap: balance; text-align: center; }
+
+  /* Headline */
+  :is(.cl-bf-heading, .cl-cm-heading, .cl-amp) .gp-text-instant {
+    --size-mobile: clamp(1.75rem, 9vw, 44px) !important;
+  }
+  .cl-bfcm-row { column-gap: .4em !important; }
+
+  /* The hats are cropped out of the mobile background image
+     (hero-monogram-mobile.png) and drawn below the button. If a page uses a
+     different image, re-check the width, height, size and position numbers. */
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row) {
+    --cl-u: min(1vw, 4.8px);
+    background-color: #05060a !important;
+    background-size: 0 0 !important;   /* hidden here, redrawn by ::after */
+    padding-bottom: 12px !important;
+  }
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row)::after {
+    content: "";
+    display: block;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(100 * var(--cl-u));
+    height: calc(112 * var(--cl-u));
+    background-image: inherit;
+    background-repeat: no-repeat;
+    background-size: calc(160 * var(--cl-u)) auto;
+    background-position: calc(-67.2 * var(--cl-u)) calc(-82 * var(--cl-u));
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0, #000 6%, #000 88%, transparent 92.5%),
+      linear-gradient(180deg, transparent 0, #000 10%, #000 86%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0, #000 6%, #000 88%, transparent 92.5%),
+      linear-gradient(180deg, transparent 0, #000 10%, #000 86%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+  /* Description: full width and centered, button follows it */
+  gp-row:has(.cl-bfcm-row) + gp-row {
+    width: 100% !important;
+    margin: 14px 0 0 !important;
+    padding: 0 22px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  gp-row:has(.cl-bfcm-row) + gp-row > *,
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div { width: 100% !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div { margin-top: 0 !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div .gp-flex { justify-content: center !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant {
+    max-width: 27em !important;
+    text-align: center !important;
+  }
+  gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant p {
+    text-shadow: 0 1px 3px #000, 0 0 10px #000;
+  }
+}
+
+
+/* ---------- Small phones: no sideways scroll (applies to the whole page) ---------- */
+
+@media (max-width: 425px) {
+  html, body { overflow-x: hidden; }
+}

@@ -1,0 +1,322 @@
+/* =====================================================================
+   METAL PLATES HERO: "Buy More & Save More"
+   GemPages Custom CSS. Replace everything in the box with this.
+   Uses no GemPages element IDs, only these classes (set in GemPages):
+   .cl-eyebrow .cl-bfcm-row .cl-bf-heading .cl-amp .cl-cm-heading
+   .cl-hats .cl-price-wrap .cl-price .cl-pricing-callout
+
+   Found by position, so keep the layout order:
+   - hero section      = the outermost row that holds .cl-bfcm-row
+   - description row   = the row right after the headline block
+
+   1. All screens   2. Desktop + tablet   3. Phones
+   ===================================================================== */
+
+
+/* ---------- 1. ALL SCREENS ---------- */
+
+/* Text wrapping: stops words being clipped or split */
+:is(.cl-bf-heading, .cl-cm-heading, .cl-amp, .cl-hats, .cl-price) .gp-text-instant {
+  line-height: 1 !important;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+
+/* Tilt */
+.cl-bfcm-row, .cl-price-wrap, .cl-hats .gp-text-instant {
+  transform: rotate(-2deg) !important;
+}
+
+/* Headline row, with "&" centered between the two blocks */
+.cl-bfcm-row { justify-content: center !important; align-items: start !important; }
+.cl-bfcm-row > * { align-self: start !important; }
+.cl-bfcm-row > :has(> .cl-amp) {
+  align-self: stretch !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+.cl-bfcm-row .cl-amp { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* Price: always on one line */
+.cl-price-wrap { justify-content: center !important; align-items: center !important; }
+.cl-price .gp-text-instant {
+  white-space: nowrap !important;
+  max-width: none !important;
+  width: max-content !important;
+}
+
+/* Eyebrow */
+.cl-eyebrow .gp-text-instant {
+  --lh: 100% !important;
+  --lh-tablet: 100% !important;
+  --lh-mobile: 100% !important;
+}
+.cl-eyebrow .gp-text-instant p { line-height: 1 !important; text-wrap: balance; }
+.cl-eyebrow li { gap: .6em !important; }
+.cl-eyebrow li > div:first-child { margin: 0 !important; flex: 0 0 auto !important; }
+.cl-eyebrow li > div:last-child { min-width: 0 !important; width: auto !important; }
+
+/* Callout: darker than the hats page so it reads over the busy plates */
+.cl-pricing-callout {
+  z-index: 1 !important;              /* keeps it under the menu drawer */
+  background-color: rgba(150, 10, 25, .78) !important;
+}
+.cl-pricing-callout p {
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  word-spacing: -.25em;
+}
+.cl-pricing-callout h2.gp-text-instant {
+  max-width: 7.2em !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  line-height: 1.05 !important;
+}
+
+
+/* ---------- 2. DESKTOP + TABLET ---------- */
+
+@media (min-width: 767.02px) {
+  /* --cl-k is the one size unit. It follows screen width AND height,
+     so the state picker stays on the first screen. */
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row) {
+    --cl-k: clamp(6.5px, min(1vw, calc((100vh - 440px) / 42)), 24px);
+    padding-top: clamp(14px, 3vh, 64px) !important;
+    /* darkens the left side so the text reads over the plates */
+    box-shadow: inset 62vw 0 22vw -16vw rgba(0, 0, 0, .72);
+  }
+
+  /* Text sizes */
+  :is(.cl-bf-heading, .cl-cm-heading, .cl-amp) .gp-text-instant {
+    --size: calc(7 * var(--cl-k, 1vw)) !important;
+    --size-tablet: calc(7 * var(--cl-k, 1vw)) !important;
+  }
+  .cl-hats .gp-text-instant {
+    --size: calc(3 * var(--cl-k, 1vw)) !important;
+    --size-tablet: calc(3 * var(--cl-k, 1vw)) !important;
+  }
+  .cl-hats .gp-text-instant p { max-width: 13.6em; }
+  .cl-price .gp-text-instant {
+    --size: calc(7.5 * var(--cl-k, 1vw)) !important;
+    --size-tablet: calc(7.5 * var(--cl-k, 1vw)) !important;
+  }
+
+  /* Headline columns: BUY MORE | & | SAVE MORE */
+  .cl-bfcm-row {
+    grid-template-columns: max-content calc(4.6 * var(--cl-k, 1vw)) max-content !important;
+    justify-content: start !important;
+    column-gap: calc(1.8 * var(--cl-k, 1vw)) !important;
+  }
+  .cl-bfcm-row > * { width: auto !important; }
+  :is(.cl-bf-heading, .cl-cm-heading) .gp-text-instant { width: min-content !important; }
+  .cl-bfcm-row > :has(> .cl-amp),
+  .cl-bfcm-row .cl-amp,
+  .cl-bfcm-row .cl-amp > *,
+  .cl-bfcm-row .cl-amp .gp-text-instant { width: 100% !important; overflow: visible !important; }
+  /* evens out the space on both sides of the "&" */
+  .cl-bfcm-row .cl-amp { transform: translateX(calc(1.35 * var(--cl-k, 1vw))) !important; }
+
+  /* Eyebrow */
+  .cl-eyebrow {
+    width: max(300px, calc(42 * var(--cl-k, 1vw))) !important;
+    margin-bottom: max(16px, calc(1.5 * var(--cl-k, 1vw))) !important;
+  }
+  .cl-eyebrow li > div:first-child,
+  .cl-eyebrow li img {
+    width: max(24px, calc(2.6 * var(--cl-k, 1vw))) !important;
+    height: auto !important;
+  }
+  .cl-eyebrow li > div:last-child { flex: 1 1 0 !important; }
+  .cl-eyebrow .gp-text-instant {
+    --size: max(13px, calc(1.25 * var(--cl-k, 1vw))) !important;
+    --size-tablet: max(13px, calc(1.25 * var(--cl-k, 1vw))) !important;
+    --ls: .18em !important;
+    --ls-tablet: .18em !important;
+  }
+
+  /* Gap above the description */
+  gp-row:has(.cl-bfcm-row) + gp-row {
+    padding-top: max(24px, calc(2 * var(--cl-k, 1vw))) !important;
+    padding-bottom: 8px !important;
+  }
+
+  /* Callout: beside the headline on tablet */
+  div:has(> .cl-pricing-callout) {
+    position: static !important;
+    overflow: visible !important;
+  }
+  .cl-pricing-callout {
+    position: absolute !important;
+    top: calc(-17 * var(--cl-k, 1vw)) !important;
+    left: calc(40 * var(--cl-k, 1vw)) !important;
+    right: auto !important;
+    width: max(130px, calc(15 * var(--cl-k, 1vw))) !important;
+    height: max(130px, calc(15 * var(--cl-k, 1vw))) !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  .cl-pricing-callout h2.gp-text-instant {
+    --size: max(15px, calc(1.8 * var(--cl-k, 1vw))) !important;
+    --size-tablet: max(15px, calc(1.8 * var(--cl-k, 1vw))) !important;
+  }
+  .cl-pricing-callout p { font-size: max(10px, calc(.95 * var(--cl-k, 1vw))) !important; }
+}
+
+@media (min-width: 1025px) {
+  /* one-line eyebrow */
+  .cl-eyebrow { width: max(460px, calc(46 * var(--cl-k, 1vw))) !important; }
+  /* callout next to the price: "$24.99 each" then "when you buy..." */
+  .cl-pricing-callout {
+    left: calc(39 * var(--cl-k, 1vw)) !important;
+    top: calc(7.5 * var(--cl-k, 1vw) + max(24px, 2 * var(--cl-k, 1vw)) - max(130px, 15 * var(--cl-k, 1vw)) - 8px) !important;
+  }
+}
+
+/* Tablet: darker, wider shading behind the text */
+@media (min-width: 767.02px) and (max-width: 1024px) {
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row) {
+    box-shadow: inset 90vw 0 24vw -24vw rgba(0, 0, 0, .76);
+  }
+}
+
+/* Short laptops: scale the text so everything still fits */
+@media (min-width: 1025px) and (max-height: 820px) {
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row) {
+    --cl-k: clamp(6.5px, min(1vw, calc((100vh - 440px) / 32)), 24px);
+  }
+}
+
+
+/* ---------- 3. PHONES: plates on top, behind the text ---------- */
+
+@media (max-width: 767px) {
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row) {
+    position: relative !important;
+    isolation: isolate;
+    padding-top: 16px !important;
+    padding-bottom: 20px !important;
+    background-color: #000 !important;
+    background-size: 100% auto !important;
+    background-position: 50% 0 !important;
+  }
+  /* dark gradient between the plates and the text; raise the numbers
+     to darken, lower them to show more of the plates */
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,.5) 0, rgba(0,0,0,.62) 45%, rgba(0,0,0,.84) 75%, #000 100%);
+  }
+  gp-row:has(.cl-bfcm-row):not(gp-row gp-row) .gp-text-instant { text-shadow: 0 2px 10px rgba(0,0,0,.85); }
+
+  /* Eyebrow: centered with its icon */
+  .cl-eyebrow,
+  .cl-eyebrow li { width: 100% !important; }
+  .cl-eyebrow { margin-bottom: 12px !important; }
+  .cl-eyebrow li {
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 0 16px !important;
+  }
+  .cl-eyebrow li > div:first-child,
+  .cl-eyebrow li img {
+    width: clamp(22px, 7vw, 34px) !important;
+    height: auto !important;
+  }
+  .cl-eyebrow li > div:last-child { flex: 0 1 auto !important; }
+  .cl-eyebrow .gp-text-instant {
+    --size-mobile: clamp(11px, 3.3vw, 16px) !important;
+    --ls-mobile: .14em !important;
+    width: min(17.5em, calc(100vw - 80px)) !important;
+    max-width: none !important;
+  }
+  .cl-eyebrow .gp-text-instant p { text-align: center !important; }
+
+  /* Headline and price */
+  :is(.cl-bf-heading, .cl-cm-heading, .cl-amp) .gp-text-instant {
+    --size-mobile: clamp(1.75rem, 9vw, 44px) !important;
+  }
+  .cl-bfcm-row { column-gap: .4em !important; }
+  .cl-hats .gp-text-instant { --size-mobile: clamp(20px, 6.6vw, 32px) !important; }
+  .cl-price .gp-text-instant {
+    --size-mobile: clamp(44px, 14vw, 64px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* "When you buy 12 or more": the desktop callout, shown as a pill under
+     the price */
+  .cl-price-wrap { grid-template-columns: minmax(0, 1fr) !important; }
+  .cl-price-wrap > * { width: 100% !important; }
+  .cl-price-wrap .cl-pricing-callout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    justify-self: center !important;
+    box-sizing: border-box !important;
+    width: max-content !important;
+    height: auto !important;
+    max-width: 100% !important;
+    aspect-ratio: auto !important;
+    margin: 12px auto 10px !important;
+    padding: 8px 14px !important;
+    border-radius: 999px !important;
+    text-align: center !important;
+  }
+  .cl-price-wrap .cl-pricing-callout > * {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+  }
+  .cl-price-wrap .cl-pricing-callout p {
+    font-size: clamp(10px, 2.8vw, 12px) !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+  .cl-price-wrap .cl-pricing-callout h2.gp-text-instant {
+    --size-mobile: clamp(13px, 3.9vw, 20px) !important;
+    --w-mobile: auto !important;
+    text-wrap: balance;
+    max-width: none !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+
+  /* Description: full width and centered */
+  gp-row:has(.cl-bfcm-row) + gp-row {
+    width: 100% !important;
+    margin: 10px 0 0 !important;
+    padding: 0 22px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  gp-row:has(.cl-bfcm-row) + gp-row > *,
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div { width: 100% !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div { margin: 0 !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div .gp-flex { justify-content: center !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div .gp-text-instant {
+    max-width: 22em !important;
+    margin: 0 auto;
+    text-align: center !important;
+  }
+}
+@media (max-width: 359px) {   /* smallest phones: keep the eyebrow to two lines */
+  .cl-eyebrow li { padding: 0 !important; }
+  .cl-eyebrow .gp-text-instant { --ls-mobile: .06em !important; }
+}
+
+
+/* ---------- Small phones: no sideways scroll (applies to the whole page) ---------- */
+
+@media (max-width: 425px) {
+  html, body { overflow-x: hidden; }
+}

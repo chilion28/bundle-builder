@@ -1,0 +1,38 @@
+<!-- GemPages Custom Code element: BIG "BLACK FRIDAY & CYBER MONDAY" headline.
+     Paste the whole file into the same Custom Code element that holds the current eyebrow. -->
+<div class="cl-bfcm-eyebrow" role="note">
+  <span class="cl-bfcm-eyebrow__bf"><span>BLACK</span><span>FRIDAY</span></span>
+  <span class="cl-bfcm-eyebrow__amp">&amp;</span>
+  <span class="cl-bfcm-eyebrow__cm"><span>CYBER</span><span>MONDAY</span></span>
+</div>
+
+<style>
+.cl-bfcm-eyebrow{
+  --bf-red:#E5352B;
+  --eb-size:clamp(40px,5.6vw,96px);
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:.28em;
+  margin:0 0 clamp(8px,1.2vw,18px);
+  font-family:"din-condensed","Impact","Haettenschweiler","Arial Narrow",sans-serif;
+  font-weight:700;
+  font-style:normal;
+  text-transform:uppercase;
+  font-size:var(--eb-size);
+  line-height:.86;
+  letter-spacing:0;
+  color:#fff;
+  -webkit-text-stroke:.025em currentColor;   /* adds weight if the font has no bold */
+}
+.cl-bfcm-eyebrow__bf,.cl-bfcm-eyebrow__cm{display:flex;flex-direction:column}
+.cl-bfcm-eyebrow__bf{color:#fff}
+.cl-bfcm-eyebrow__cm{color:var(--bf-red)}
+.cl-bfcm-eyebrow__amp{color:#fff;font-size:.8em;line-height:1}
+@media (max-width:812px){
+  .cl-bfcm-eyebrow{--eb-size:clamp(34px,10.5vw,60px);gap:.22em}
+}
+@media (max-width:340px){
+  .cl-bfcm-eyebrow{--eb-size:32px}
+}
+</style>
