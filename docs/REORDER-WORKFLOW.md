@@ -42,3 +42,18 @@ picture as a flat JPEG finished in ~18s. `assets/cl-ai-hat-ai.js` now flattens a
 restored PNG to a JPEG in `getRestoredFile()` (Enhance hand-off only; transparent or huge
 images, or any failure, keep the original file). Live; patch in `docs/enhance-flatten-patch.diff`
 (apply to a fresh live pull; the repo's local engine copy is stale).
+
+## Embedding the form beside an upload form (2026-12-10)
+
+`snippets/cl-reorder-embed.liquid` (theme-owned, GemPages-safe). In GemPages add a Custom
+Code element with one line:
+
+    {% render 'cl-reorder-embed' %}
+    {% render 'cl-reorder-embed', display: 'modal', trigger_style: 'outline', align: 'center' %}
+
+Options (all optional) are listed at the top of the snippet: display (inline/modal), heading,
+show_heading, intro, show_intro, heading_size, align, style (card/plain), collapsed,
+trigger_text, trigger_style (button/outline/link), submit_text, accent, max_width.
+No `<form>` tag (may sit inside a product form). Embed rules use the doubled class
+`.cl-reorder.cl-reorder--embed` because GemPages' `.gps button` reset otherwise wins.
+Place the element in a block shown on BOTH desktop and mobile.

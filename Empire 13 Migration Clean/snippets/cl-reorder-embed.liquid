@@ -1,0 +1,73 @@
+{%- comment -%}
+  Reorder form that can sit beside any upload form. In GemPages, add a Custom Code
+  element and paste one line, for example:
+    {% render 'cl-reorder-embed' %}
+    {% render 'cl-reorder-embed', display: 'modal', trigger_style: 'link', align: 'center' %}
+
+  All options are optional:
+    display        'inline' (default) or 'modal' (a button that opens a pop-up)
+    heading        heading text            show_heading: false hides it
+    intro          text under the heading  show_intro: false hides it
+    heading_size   number, in px (default 17 inline, 20 in the pop-up)
+    align          'left' (default) or 'center'
+    style          inline only: 'card' (default, bordered box) or 'plain'
+    collapsed      inline only: true shows just the heading until tapped
+    trigger_text   modal only: button wording
+    trigger_style  modal only: 'button' (default), 'outline' or 'link'
+    submit_text    wording of the lookup button
+    accent         button colour, e.g. '#0779c1' (default black)
+    max_width      number, in px
+
+  Same lookup and "Reorder" behaviour as /pages/reorder (assets/cl-reorder.js).
+  Deliberately no <form> tag: GemPages may place this inside a product form, and
+  browsers drop nested forms.
+{%- endcomment -%}
+{%- assign cl_modal = false -%}{%- if display == 'modal' -%}{%- assign cl_modal = true -%}{%- endif -%}
+{%- assign cl_heading = heading | default: 'Ordered before? Reorder your design' -%}
+{%- assign cl_intro = intro | default: 'Enter your order number and checkout email to load a design you bought before.' -%}
+{%- assign cl_vars = '' -%}
+{%- if accent != blank -%}{%- assign cl_vars = cl_vars | append: '--cl-reorder-accent:' | append: accent | append: ';' -%}{%- endif -%}
+{%- if heading_size != blank -%}{%- assign cl_vars = cl_vars | append: '--cl-reorder-heading:' | append: heading_size | append: 'px;' -%}{%- endif -%}
+{%- if max_width != blank -%}{%- assign cl_vars = cl_vars | append: 'max-width:' | append: max_width | append: 'px;' -%}{%- if align == 'center' -%}{%- assign cl_vars = cl_vars | append: 'margin-left:auto;margin-right:auto;' -%}{%- endif -%}{%- endif -%}
+{{ 'cl-reorder.css' | asset_url | stylesheet_tag }}
+<div class="cl-reorder cl-reorder--embed{% if align == 'center' %} is-center{% endif %}{% if style == 'plain' %} is-plain{% endif %}"{% if cl_vars != '' %} style="{{ cl_vars | escape }}"{% endif %} data-cl-reorder data-api="https://citylocs-dashboard.vercel.app/api/reorder" data-product-base="{{ routes.root_url | append: 'products/' | replace: '//', '/' }}" data-current-handle="{{ product.handle | escape }}">
+  {%- if cl_modal -%}
+    <button type="button" class="cl-reorder__trigger is-{{ trigger_style | default: 'button' | escape }}" data-cl-reorder-open aria-haspopup="dialog">{{ trigger_text | default: 'Ordered before? Reorder your design' | escape }}</button>
+    <dialog class="cl-reorder__dialog" data-cl-reorder-dialog aria-label="{{ cl_heading | escape }}">
+      <div class="cl-reorder__panel">
+        <button type="button" class="cl-reorder__close" data-cl-reorder-close aria-label="Close">&times;</button>
+        {%- unless show_heading == false -%}<p class="cl-reorder__heading">{{ cl_heading | escape }}</p>{%- endunless -%}
+  {%- elsif collapsed and show_heading != false -%}
+      <details class="cl-reorder__panel">
+        <summary class="cl-reorder__heading">{{ cl_heading | escape }}</summary>
+  {%- else -%}
+      <div class="cl-reorder__panel">
+        {%- unless show_heading == false -%}<p class="cl-reorder__heading is-static">{{ cl_heading | escape }}</p>{%- endunless -%}
+  {%- endif -%}
+    {%- unless show_intro == false -%}<p class="cl-reorder__intro">{{ cl_intro | escape }}</p>{%- endunless -%}
+    {%- if customer -%}
+      <p class="cl-reorder__login"><a href="/pages/reorder">See all your past designs</a></p>
+    {%- endif -%}
+    <div class="cl-reorder__form" data-cl-reorder-form>
+      <label class="cl-reorder__field">
+        <span>Order number</span>
+        <input type="text" data-cl-reorder-order inputmode="numeric" autocomplete="off" placeholder="e.g. 415631">
+      </label>
+      <label class="cl-reorder__field">
+        <span>Email used at checkout</span>
+        <input type="email" data-cl-reorder-email autocomplete="email" placeholder="you@example.com" value="{{ customer.email | escape }}">
+      </label>
+      <button type="button" class="cl-reorder__btn" data-cl-reorder-submit>{{ submit_text | default: 'Find my designs' | escape }}</button>
+    </div>
+    <p class="cl-reorder__msg" data-cl-reorder-msg role="status" aria-live="polite" hidden></p>
+    <div class="cl-reorder__results" data-cl-reorder-results></div>
+  {%- if cl_modal -%}
+      </div>
+    </dialog>
+  {%- elsif collapsed and show_heading != false -%}
+      </details>
+  {%- else -%}
+      </div>
+  {%- endif -%}
+</div>
+<script src="{{ 'cl-reorder.js' | asset_url }}" defer></script>
