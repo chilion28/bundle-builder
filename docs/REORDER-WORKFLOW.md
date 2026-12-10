@@ -52,7 +52,7 @@ Code element with one line:
     {% render 'cl-reorder-embed', display: 'modal', trigger_style: 'outline', align: 'center' %}
 
 Options (all optional) are listed at the top of the snippet: display (inline/modal), heading,
-show_heading, intro, show_intro, heading_size, align, style (card/plain), collapsed,
+show_heading, intro, show_intro, heading_size, align, style (card/plain), collapsed (default true: accordion),
 trigger_text, trigger_style (button/outline/link), submit_text, accent, max_width.
 No `<form>` tag (may sit inside a product form). Embed rules use the doubled class
 `.cl-reorder.cl-reorder--embed` because GemPages' `.gps button` reset otherwise wins.

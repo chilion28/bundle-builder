@@ -11,11 +11,11 @@
     heading_size   number, in px (default 17 inline, 20 in the pop-up)
     align          'left' (default) or 'center'
     style          inline only: 'card' (default, bordered box) or 'plain'
-    collapsed      inline only: true shows just the heading until tapped
+    collapsed      inline only: an accordion that opens on tap (default); false keeps it open
     trigger_text   modal only: button wording
     trigger_style  modal only: 'button' (default), 'outline' or 'link'
     submit_text    wording of the lookup button
-    accent         button colour, e.g. '#0779c1' (default black)
+    accent         button colour, e.g. '#111111' (default blue)
     max_width      number, in px
 
   Same lookup and "Reorder" behaviour as /pages/reorder (assets/cl-reorder.js).
@@ -37,7 +37,7 @@
       <div class="cl-reorder__panel">
         <button type="button" class="cl-reorder__close" data-cl-reorder-close aria-label="Close">&times;</button>
         {%- unless show_heading == false -%}<p class="cl-reorder__heading">{{ cl_heading | escape }}</p>{%- endunless -%}
-  {%- elsif collapsed and show_heading != false -%}
+  {%- elsif collapsed != false and show_heading != false -%}
       <details class="cl-reorder__panel">
         <summary class="cl-reorder__heading">{{ cl_heading | escape }}</summary>
   {%- else -%}
@@ -64,7 +64,7 @@
   {%- if cl_modal -%}
       </div>
     </dialog>
-  {%- elsif collapsed and show_heading != false -%}
+  {%- elsif collapsed != false and show_heading != false -%}
       </details>
   {%- else -%}
       </div>
