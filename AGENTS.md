@@ -154,6 +154,23 @@ plus the grass-footer / golf-ball CSS, so republishing loses nothing of ours.
 
 ---
 
+## Rollbacks (shared by Codex and Claude)
+
+The shared rollback index is `../Dev Site/rollbacks/README.md` (full path
+`/Volumes/CL Media Server/WEB/Shopify/Dev Site/rollbacks/README.md`). It covers live theme
+changes too. It is not in git.
+
+- **Before deploying** a change someone may want to reverse: pull the current file (or copy the
+  GemPages Custom Code block), save the originals under `rollbacks/<short-change-name>/` with
+  their Shopify paths, verify the copies match, and add an index entry (date, store, theme ID,
+  pages, files or blocks, smallest way back). Do not keep the only copy in a temp folder.
+- **After any GemPages publish** of a page with our custom code: compare its
+  `sections/gp-section-*.liquid` with the latest baseline in that index.
+- **Rolling back:** pull fresh, compare with the saved original, keep later edits, and apply the
+  smallest reversal. Restore GemPages blocks in the editor so a publish keeps them.
+
+---
+
 ## 6. Guardrails
 
 - Match surrounding code style; don't reformat files you're not changing.
