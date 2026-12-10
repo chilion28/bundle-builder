@@ -57,3 +57,10 @@ trigger_text, trigger_style (button/outline/link), submit_text, accent, max_widt
 No `<form>` tag (may sit inside a product form). Embed rules use the doubled class
 `.cl-reorder.cl-reorder--embed` because GemPages' `.gps button` reset otherwise wins.
 Place the element in a block shown on BOTH desktop and mobile.
+
+## Pendant uses the pin designer engine (fix 2026-12-10)
+
+The pendant page runs cl-pin-designer-engine.js WITHOUT a pin set, so the loader that
+cl-pin-set.js calls never ran and Reorder showed an empty upload form. The engine now handles
+`?cl_reorder` itself on pages with no `[data-cl-pin-set]` (waits for `.cl-wf-grid-target`,
+shows the banner, scrolls to it). If a product moves to another engine, re-test its reorder.

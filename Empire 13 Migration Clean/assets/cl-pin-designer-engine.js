@@ -2998,6 +2998,52 @@
       .catch(function () {});
   }
 
+  // Reorder: load a past design (from the reorder page) into the current design slot.
+  // Same restore as edit-in-cart, but nothing is looked up or replaced in the cart.
+  function applyReorderDesign(d) {
+    var ai = d.ai || {};
+    var p0 = {
+      'Patch Shape': d.shape || '', '_Artwork Print': d.print || '', '_Artwork Original': d.original || '',
+      '_Artwork PDF': d.pdf || '', '_Artwork Preview': d.preview || '', '_Artwork Editor': d.editor || '',
+      'Custom Text': d.text || '', 'Text Color': d.textColor || '',
+      '_AI Generation ID': ai.generationId || '', '_AI Prompt': ai.prompt || '',
+      '_AI Style': ai.style || '', '_AI Aspect Ratio': ai.aspect || ''
+    };
+    restoredEditorState = parseEditorState(p0['_Artwork Editor']);
+    restoredOriginalUrl = p0['_Artwork Original'];
+    restoredPrintUrl = p0['_Artwork Print'];
+    state.text = p0['Custom Text'] || (restoredEditorState && restoredEditorState.text) || '';
+    restoredHasText = !!state.text.trim();
+    state.textFill = p0['Text Color'] || (restoredEditorState && restoredEditorState.textFill) || '#000000';
+    state.textOutline = (restoredEditorState && restoredEditorState.textOutline) || 'none';
+    if (propText) propText.value = state.text;
+    if (propTextColor) propTextColor.value = state.text ? state.textFill : '';
+    if (p0['Patch Shape']) {
+      var sb = $('[data-cl-ai-shape][data-value="' + p0['Patch Shape'] + '"]');
+      if (sb) sb.click(); else state.shape = p0['Patch Shape'];
+    }
+    if (p0['_AI Generation ID'] || p0['_AI Prompt'] || p0['_AI Style'] || p0['_AI Aspect Ratio']) {
+      state.aiSource = true;
+      lastAiDetail = { generationId: p0['_AI Generation ID'], prompt: p0['_AI Prompt'], styleName: p0['_AI Style'], aspectRatio: p0['_AI Aspect Ratio'] };
+      setAiProps(lastAiDetail);
+    }
+    var printArt = p0['_Artwork Print'];
+    if (!/^https:\/\//.test(printArt)) return false;
+    applyArtwork(printArt);
+    if (propArt) propArt.value = printArt;
+    if (propOrig && p0['_Artwork Original']) propOrig.value = p0['_Artwork Original'];
+    if (propPdf && p0['_Artwork PDF']) propPdf.value = p0['_Artwork PDF'];
+    if (propPreview && p0['_Artwork Preview']) propPreview.value = p0['_Artwork Preview'];
+    state.artUrl = printArt;
+    restoredEnhanceUrls = [p0['_Artwork Original'], printArt].filter(function (url, i, all) { return url && all.indexOf(url) === i; });
+    restoredFilePromise = null;
+    document.documentElement.dataset.clWorkflowState = 'configure';
+    document.dispatchEvent(new CustomEvent('cl:workflow:state', { detail: { state: 'configure' } }));
+    setSimpleQty(1); updateTotals(); setStatus('', '');
+    document.dispatchEvent(new CustomEvent('cl:pin-designer:changed'));
+    return true;
+  }
+
   // Opt-in adapter for the unpublished multi-design pin template only.
   if (document.querySelector('[data-cl-pin-set]')) {
     function copyPinEditor(value) {
@@ -3048,51 +3094,7 @@
       revision: function () { return pinRevision; },
       isPreparing: function () { return pinImageLoading || !!(editor && !editor.hidden); },
       hasArtwork: function () { return !!state.artUrl; },
-      // Reorder: load a past design (from the reorder page) into the CURRENT slot.
-      // Same restore as edit-in-cart, but nothing is looked up or replaced in the cart.
-      loadReorder: function (d) {
-        var ai = d.ai || {};
-        var p0 = {
-          'Patch Shape': d.shape || '', '_Artwork Print': d.print || '', '_Artwork Original': d.original || '',
-          '_Artwork PDF': d.pdf || '', '_Artwork Preview': d.preview || '', '_Artwork Editor': d.editor || '',
-          'Custom Text': d.text || '', 'Text Color': d.textColor || '',
-          '_AI Generation ID': ai.generationId || '', '_AI Prompt': ai.prompt || '',
-          '_AI Style': ai.style || '', '_AI Aspect Ratio': ai.aspect || ''
-        };
-        restoredEditorState = parseEditorState(p0['_Artwork Editor']);
-        restoredOriginalUrl = p0['_Artwork Original'];
-        restoredPrintUrl = p0['_Artwork Print'];
-        state.text = p0['Custom Text'] || (restoredEditorState && restoredEditorState.text) || '';
-        restoredHasText = !!state.text.trim();
-        state.textFill = p0['Text Color'] || (restoredEditorState && restoredEditorState.textFill) || '#000000';
-        state.textOutline = (restoredEditorState && restoredEditorState.textOutline) || 'none';
-        if (propText) propText.value = state.text;
-        if (propTextColor) propTextColor.value = state.text ? state.textFill : '';
-        if (p0['Patch Shape']) {
-          var sb = $('[data-cl-ai-shape][data-value="' + p0['Patch Shape'] + '"]');
-          if (sb) sb.click(); else state.shape = p0['Patch Shape'];
-        }
-        if (p0['_AI Generation ID'] || p0['_AI Prompt'] || p0['_AI Style'] || p0['_AI Aspect Ratio']) {
-          state.aiSource = true;
-          lastAiDetail = { generationId: p0['_AI Generation ID'], prompt: p0['_AI Prompt'], styleName: p0['_AI Style'], aspectRatio: p0['_AI Aspect Ratio'] };
-          setAiProps(lastAiDetail);
-        }
-        var printArt = p0['_Artwork Print'];
-        if (!/^https:\/\//.test(printArt)) return false;
-        applyArtwork(printArt);
-        if (propArt) propArt.value = printArt;
-        if (propOrig && p0['_Artwork Original']) propOrig.value = p0['_Artwork Original'];
-        if (propPdf && p0['_Artwork PDF']) propPdf.value = p0['_Artwork PDF'];
-        if (propPreview && p0['_Artwork Preview']) propPreview.value = p0['_Artwork Preview'];
-        state.artUrl = printArt;
-        restoredEnhanceUrls = [p0['_Artwork Original'], printArt].filter(function (url, i, all) { return url && all.indexOf(url) === i; });
-        restoredFilePromise = null;
-        document.documentElement.dataset.clWorkflowState = 'configure';
-        document.dispatchEvent(new CustomEvent('cl:workflow:state', { detail: { state: 'configure' } }));
-        setSimpleQty(1); updateTotals(); setStatus('', '');
-        document.dispatchEvent(new CustomEvent('cl:pin-designer:changed'));
-        return true;
-      },
+      loadReorder: applyReorderDesign,
       capture: function () {
         if (pinImageLoading) return Promise.reject(new Error('Wait for your image to finish loading.'));
         if (editor && !editor.hidden) return Promise.reject(new Error('Finish positioning your image first.'));
@@ -3119,4 +3121,36 @@
   }
 
   if (editBatch) restoreFromCart();
+  // ?cl_reorder=<id> on a single-design page (e.g. the pendant). Multi-design pages are
+  // handled by cl-pin-set.js through CL_PIN_DESIGNER.loadReorder instead.
+  if (!editBatch && !document.querySelector('[data-cl-pin-set]')) (function () {
+    try {
+      var id = new URLSearchParams(window.location.search).get('cl_reorder');
+      if (!id) return;
+      var j = JSON.parse(window.localStorage.getItem('clReorder') || 'null');
+      if (!j || j.id !== id || !j.design || !/^https:\/\//.test(j.design.print || '')) return;
+      if (!(Date.now() - j.at < 2 * 3600 * 1000)) return;
+      if (!applyReorderDesign(j.design)) return;
+      var note = document.createElement('div');
+      note.setAttribute('data-cl-ai-edit-banner', ''); note.setAttribute('role', 'status');
+      note.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:10px;background:#eef4fb;border:1px solid #bcdcff;color:#15528f;font-size:14px;font-weight:600;scroll-margin-top:140px';
+      note.textContent = 'Reordering your design' + (j.orderName ? ' from order ' + j.orderName : '') + '. Choose your options, then add to cart.';
+      // The workflow layout builds the preview grid after this script runs, and hides the
+      // upload block. Wait for the grid; fall back to another visible block if there is none.
+      var tries = 0;
+      (function place() {
+        if ($('[data-cl-ai-edit-banner]')) return;
+        var visible = function (sel) {
+          return Array.prototype.filter.call(document.querySelectorAll(sel), function (el) { return el.getBoundingClientRect().width; })[0];
+        };
+        var anchor = visible('.cl-wf-grid-target');
+        if (!anchor && ++tries < 20) return void setTimeout(place, 300);
+        anchor = anchor || visible('[data-cl-ai-step2]') || visible('[data-cl-ai-drop]') || visible('[data-cl-ai-cta]');
+        if (!anchor || !anchor.parentNode) return;
+        anchor.parentNode.insertBefore(note, anchor);
+        // The design sits below the page hero: bring it into view.
+        setTimeout(function () { note.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
+      })();
+    } catch (e) {}
+  })();
 })();
