@@ -1,0 +1,335 @@
+{%- comment -%}
+  CL Seasonal Hero. Reusable hero in the same format as the GemPages
+  /collections/license-plates hero (reviews line, big headline, yellow script,
+  sub text, Step 1 picker, full-bleed photo), plus a seasonal sale banner.
+  Per product type: change the text, the Options list and the background.
+  Options empty = shows a button instead of the picker.
+  Not GemPages-generated, so a GemPages republish will not overwrite it.
+{%- endcomment -%}
+{%- liquid
+  assign sid = section.id
+  assign accent = section.settings.accent
+  assign red = section.settings.sale_color
+  assign ov = section.settings.overlay | divided_by: 100.0
+-%}
+<link rel="stylesheet" href="https://use.typekit.net/qcy3niw.css">
+<section class="clsh clsh-{{ sid }}" id="clsh-{{ sid }}" style="--clsh-accent:{{ accent }};--clsh-red:{{ red }};--clsh-ov:{{ ov }};">
+  <div class="clsh__bg" aria-hidden="true">
+    {%- liquid
+      assign d_src = section.settings.bg_desktop_url
+      assign m_src = section.settings.bg_mobile_url
+      if section.settings.bg_desktop != blank
+        assign d_src = section.settings.bg_desktop | image_url: width: 2400
+      endif
+      if section.settings.bg_mobile != blank
+        assign m_src = section.settings.bg_mobile | image_url: width: 900
+      endif
+    -%}
+    {%- if d_src != blank -%}
+      <picture>
+        {%- if m_src != blank -%}<source media="(max-width: 812px)" srcset="{{ m_src }}">{%- endif -%}
+        <img src="{{ d_src }}" alt="" loading="eager" fetchpriority="high">
+      </picture>
+    {%- endif -%}
+  </div>
+  <div class="clsh__inner">
+    {%- if section.settings.show_sale and section.settings.sale_offer != blank -%}
+      <div class="clsh__sale" role="note">
+        <span class="clsh__sale-kicker">{{ section.settings.sale_kicker }}</span>
+        <span class="clsh__sale-offer">{{ section.settings.sale_offer }}</span>
+        {%- if section.settings.sale_note != blank -%}<span class="clsh__sale-note">{{ section.settings.sale_note }}</span>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if section.settings.reviews != blank -%}
+      <div class="clsh__reviews"><span class="clsh__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {{ section.settings.reviews }}</div>
+    {%- endif -%}
+    <h1 class="clsh__h1">
+      <span>{{ section.settings.headline_1 }}</span>
+      <span>{{ section.settings.headline_2 }}</span>
+      {%- if section.settings.script != blank -%}<em class="clsh__script">{{ section.settings.script }}</em>{%- endif -%}
+    </h1>
+    {%- if section.settings.subtext != blank -%}<p class="clsh__sub">{{ section.settings.subtext }}</p>{%- endif -%}
+
+    {%- if section.settings.options != blank -%}
+      <div class="clsh__step"><span>{{ section.settings.step_label }}</span> {{ section.settings.step_text }}</div>
+      <div class="clsh__picker" data-clsh-picker>
+        <div class="clsh__box">
+          <svg class="clsh__pin" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+          <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="{{ section.settings.step_text | escape }}" placeholder="{{ section.settings.placeholder | escape }}" autocomplete="off" data-clsh-input>
+          <svg class="clsh__arrow" width="16" height="10" viewBox="0 0 20 12" fill="none" aria-hidden="true"><path d="M2 2L10 10L18 2" stroke="#000" stroke-width="2"/></svg>
+        </div>
+        <ul class="clsh__list" role="listbox" data-clsh-list></ul>
+      </div>
+      {%- if section.settings.helper != blank -%}<div class="clsh__helper">{{ section.settings.helper }}</div>{%- endif -%}
+    {%- elsif section.settings.button_url != blank -%}
+      <a class="clsh__btn" href="{{ section.settings.button_url }}">{{ section.settings.button_label }}</a>
+    {%- endif -%}
+  </div>
+  {%- if section.settings.strip_text != blank -%}
+    <div class="clsh__strip" style="background:{{ section.settings.strip_bg }}">{{ section.settings.strip_text }}</div>
+  {%- endif -%}
+</section>
+
+<style>
+.clsh-{{ sid }}{position:relative;background:#000;color:#fff;overflow:hidden;isolation:isolate}
+.clsh-{{ sid }} .clsh__bg{position:absolute;inset:0;z-index:-1}
+.clsh-{{ sid }} .clsh__bg img{width:100%;height:100%;object-fit:cover;object-position:right center;display:block}
+.clsh-{{ sid }} .clsh__bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,calc(var(--clsh-ov) + .45)) 0%,rgba(0,0,0,var(--clsh-ov)) 60%,rgba(0,0,0,0) 100%)}
+.clsh-{{ sid }} .clsh__inner{max-width:1400px;margin:0 auto;padding:72px 48px 96px;min-height:680px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.clsh-{{ sid }} .clsh__sale{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--clsh-red);color:#fff;border-radius:6px;padding:10px 16px;margin:0 0 22px;font-family:"din-condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 0 0 2px #fff inset}
+.clsh-{{ sid }} .clsh__sale-kicker{font-size:18px;font-weight:700}
+.clsh-{{ sid }} .clsh__sale-offer{font-size:26px;font-weight:700;background:#fff;color:var(--clsh-red);padding:0 10px;border-radius:4px;line-height:1.25}
+.clsh-{{ sid }} .clsh__sale-note{font-size:15px;opacity:.95}
+.clsh-{{ sid }} .clsh__reviews{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;letter-spacing:.02em;margin:0 0 6px}
+.clsh-{{ sid }} .clsh__stars{color:var(--clsh-accent);letter-spacing:2px;margin-right:6px}
+.clsh-{{ sid }} .clsh__h1{margin:0;font-family:"din-condensed",sans-serif!important;font-weight:700;font-style:normal;text-transform:uppercase;color:#fff;font-size:clamp(3.4rem,8vw,8.2rem);line-height:.92;letter-spacing:-.01em}
+.clsh-{{ sid }} .clsh__h1 span{display:block}
+.clsh-{{ sid }} .clsh__script{display:block;font-family:"brushtones",sans-serif!important;font-style:normal;font-weight:400;color:var(--clsh-accent);font-size:1.05em;line-height:1.1;margin-top:.08em;transform:rotate(-5deg);transform-origin:left center;text-transform:uppercase}
+.clsh-{{ sid }} .clsh__sub{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:clamp(1.05rem,1.5vw,1.6rem);max-width:640px;margin:18px 0 30px;line-height:1.35}
+.clsh-{{ sid }} .clsh__step{font-family:"din-condensed",sans-serif;font-size:30px;text-transform:uppercase;margin:0 0 10px}
+.clsh-{{ sid }} .clsh__step span{color:var(--clsh-accent)}
+.clsh-{{ sid }} .clsh__picker{position:relative;width:min(760px,100%)}
+.clsh-{{ sid }} .clsh__box{display:flex;align-items:center;gap:16px;background:#fff;border:2px solid var(--clsh-accent);border-radius:8px;padding:20px 24px;cursor:pointer}
+.clsh-{{ sid }} .clsh__box input{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:20px;width:100%;border:0;outline:0;background:transparent;color:#222;cursor:text}
+.clsh-{{ sid }} .clsh__arrow{flex-shrink:0;transition:transform .25s}
+.clsh-{{ sid }} .clsh__picker.is-open .clsh__arrow{transform:rotate(-90deg)}
+.clsh-{{ sid }} .clsh__picker.is-open .clsh__pin{display:none}
+.clsh-{{ sid }} .clsh__list{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:20;max-height:300px;overflow-y:auto;background:#fff;color:#222;border:1px solid var(--clsh-accent);border-radius:8px;padding:8px;margin:0;list-style:none;opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s}
+.clsh-{{ sid }} .clsh__picker.is-open .clsh__list{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.clsh-{{ sid }} .clsh__list li{padding:14px 18px;font-size:18px;cursor:pointer;border-radius:8px}
+.clsh-{{ sid }} .clsh__list li:hover,.clsh-{{ sid }} .clsh__list li.is-hi{background:#f4f4f4}
+.clsh-{{ sid }} .clsh__list li.is-empty{color:#777;cursor:default}
+.clsh-{{ sid }} .clsh__list mark{background:var(--clsh-accent);color:#111;padding:0 2px;border-radius:3px}
+.clsh-{{ sid }} .clsh__helper{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;margin-top:12px;opacity:.9}
+.clsh-{{ sid }} .clsh__btn{display:inline-block;background:var(--clsh-accent);color:#000;font-family:"din-condensed",sans-serif;font-weight:700;font-size:26px;text-transform:uppercase;text-decoration:none;padding:16px 40px;border-radius:8px}
+.clsh-{{ sid }} .clsh__strip{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#fff;font-family:"din-condensed",sans-serif;font-size:24px;text-transform:uppercase;padding:10px 12px}
+@media (max-width:812px){
+  .clsh-{{ sid }} .clsh__inner{padding:40px 20px 80px;min-height:560px}
+  .clsh-{{ sid }} .clsh__bg:after{background:linear-gradient(180deg,rgba(0,0,0,calc(var(--clsh-ov) + .35)),rgba(0,0,0,calc(var(--clsh-ov) + .1)))}
+  .clsh-{{ sid }} .clsh__sale-kicker{font-size:15px}
+  .clsh-{{ sid }} .clsh__sale-offer{font-size:22px}
+  .clsh-{{ sid }} .clsh__step{font-size:24px}
+  .clsh-{{ sid }} .clsh__box{padding:16px}
+  .clsh-{{ sid }} .clsh__box input{font-size:16px}
+  .clsh-{{ sid }} .clsh__strip{font-size:18px}
+}
+</style>
+
+{%- if section.settings.options != blank -%}
+<script>
+(function(){
+  var root=document.getElementById('clsh-{{ sid }}'); if(!root) return;
+  var raw={{ section.settings.options | json }};
+  var items=raw.split(/\r?\n|\\n/).map(function(l){var p=l.split('|');return p.length>1?{name:p[0].trim(),url:p.slice(1).join('|').trim()}:null}).filter(Boolean);
+  var picker=root.querySelector('[data-clsh-picker]'),input=root.querySelector('[data-clsh-input]'),list=root.querySelector('[data-clsh-list]'),hi=0;
+  function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+  function render(q){
+    var f=items.filter(function(i){return i.name.toLowerCase().indexOf(q.toLowerCase())>-1});
+    list.innerHTML=f.length?f.map(function(i,n){
+      var nm=q?i.name.replace(new RegExp('('+esc(q)+')','ig'),'<mark>$1</mark>'):i.name;
+      return '<li role="option" class="'+(n===0?'is-hi':'')+'" data-url="'+i.url.replace(/"/g,'&quot;')+'">'+nm+'</li>';
+    }).join(''):'<li class="is-empty">No matches found</li>';
+    hi=0;
+  }
+  function open(){picker.classList.add('is-open');input.setAttribute('aria-expanded','true');render(input.value)}
+  function close(){picker.classList.remove('is-open');input.setAttribute('aria-expanded','false')}
+  function go(li){if(li&&li.dataset.url) window.location.href=li.dataset.url}
+  function move(d){var lis=list.querySelectorAll('li:not(.is-empty)');if(!lis.length)return;lis[hi]&&lis[hi].classList.remove('is-hi');hi=(hi+d+lis.length)%lis.length;lis[hi].classList.add('is-hi');lis[hi].scrollIntoView({block:'nearest'})}
+  picker.querySelector('.clsh__box').addEventListener('click',function(){input.focus();if(!picker.classList.contains('is-open'))open()});
+  input.addEventListener('focus',open);
+  input.addEventListener('input',function(){render(input.value)});
+  input.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'){e.preventDefault();move(1)}
+    else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}
+    else if(e.key==='Enter'){e.preventDefault();go(list.querySelector('li.is-hi'))}
+    else if(e.key==='Escape'){close();input.blur()}
+  });
+  list.addEventListener('mousedown',function(e){var li=e.target.closest('li');if(li)go(li)});
+  document.addEventListener('click',function(e){if(!picker.contains(e.target))close()});
+})();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "CL Seasonal Hero",
+  "tag": "section",
+  "class": "cl-seasonal-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Sale banner (seasonal theme)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sale",
+      "label": "Show sale banner",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "sale_kicker",
+      "label": "Sale label",
+      "default": "BLACK FRIDAY + CYBER MONDAY"
+    },
+    {
+      "type": "text",
+      "id": "sale_offer",
+      "label": "Offer",
+      "default": "20% OFF EVERYTHING"
+    },
+    {
+      "type": "text",
+      "id": "sale_note",
+      "label": "Fine print",
+      "default": "No code needed. Ends Cyber Monday."
+    },
+    {
+      "type": "header",
+      "content": "Headline"
+    },
+    {
+      "type": "text",
+      "id": "reviews",
+      "label": "Reviews line",
+      "default": "OVER 15,000+ REVIEWS"
+    },
+    {
+      "type": "text",
+      "id": "headline_1",
+      "label": "Headline line 1",
+      "default": "CREATE YOUR CUSTOM"
+    },
+    {
+      "type": "text",
+      "id": "headline_2",
+      "label": "Headline line 2",
+      "default": "LICENSE PLATE HAT"
+    },
+    {
+      "type": "text",
+      "id": "script",
+      "label": "Yellow script line",
+      "default": "IN SECONDS"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Sub text",
+      "default": "Pick your state, add your text, and we'll make it just for you."
+    },
+    {
+      "type": "header",
+      "content": "Picker"
+    },
+    {
+      "type": "text",
+      "id": "step_label",
+      "label": "Step label (yellow part)",
+      "default": "STEP 1:"
+    },
+    {
+      "type": "text",
+      "id": "step_text",
+      "label": "Step text (white part)",
+      "default": "CHOOSE YOUR STATE"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Placeholder",
+      "default": "Select your state..."
+    },
+    {
+      "type": "text",
+      "id": "helper",
+      "label": "Helper line under picker",
+      "default": "All 50 U. S. states available"
+    },
+    {
+      "type": "textarea",
+      "id": "options",
+      "label": "Options (one per line: Name|/products/handle)",
+      "info": "Leave empty to show a button instead.",
+      "default": "Alabama|/products/alabama-engraved-license-plate\nAlaska|/products/alaska-engraved-license-plate\nArizona|/products/arizona-engraved-license-plate\nArkansas|/products/arkansas-engraved-license-plate\nCalifornia|/products/california-engraved-license-plate\nColorado|/products/colorado-engraved-license-plate\nConnecticut|/products/connecticut-engraved-license-plate\nDelaware|/products/delaware-engraved-license-plate\nFlorida|/products/florida-engraved-license-plate\nGeorgia|/products/georgia-engraved-license-plate\nHawaii|/products/hawaii-engraved-license-plate\nIdaho|/products/idaho-engraved-license-plate\nIllinois|/products/illinois-engraved-license-plate\nIndiana|/products/indiana-engraved-license-plate\nIowa|/products/iowa-engraved-license-plate\nKansas|/products/kansas-engraved-license-plate\nKentucky|/products/kentucky-engraved-license-plate\nLouisiana|/products/louisiana-engraved-license-plate\nMaine|/products/maine-engraved-license-plate\nMaryland|/products/maryland-engraved-license-plate\nMassachusetts|/products/massachusetts-engraved-license-plate\nMichigan|/products/michigan-engraved-license-plate\nMinnesota|/products/minnesota-engraved-license-plate\nMississippi|/products/mississippi-engraved-license-plate\nMissouri|/products/missouri-engraved-license-plate\nMontana|/products/montana-engraved-license-plate\nNebraska|/products/nebraska-engraved-license-plate\nNevada|/products/nevada-engraved-license-plate\nNew Hampshire|/products/new-hampshire-engraved-license-plate\nNew Jersey|/products/new-jersey-engraved-license-plate\nNew Mexico|/products/new-mexico-engraved-license-plate\nNew York|/products/new-york-engraved-license-plate\nNorth Carolina|/products/north-carolina-engraved-license-plate\nNorth Dakota|/products/north-dakota-engraved-license-plate\nOhio|/products/ohio-engraved-license-plate\nOklahoma|/products/oklahoma-engraved-license-plate\nOregon|/products/oregon-engraved-license-plate\nPennsylvania|/products/pennsylvania-engraved-license-plate\nRhode Island|/products/rhode-island-engraved-license-plate\nSouth Carolina|/products/south-carolina-engraved-license-plate\nSouth Dakota|/products/south-dakota-engraved-license-plate\nTennessee|/products/tennessee-engraved-license-plate\nTexas|/products/texas-engraved-license-plate\nUtah|/products/utah-engraved-license-plate\nVermont|/products/vermont-engraved-license-plate\nVirginia|/products/virginia-engraved-license-plate\nWashington|/products/washington-engraved-license-plate\nWashington DC|/products/washington-dc-engraved-license-plate\nWest Virginia|/products/west-virginia-engraved-license-plate\nWisconsin|/products/wisconsin-engraved-license-plate\nWyoming|/products/wyoming-engraved-license-plate"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label (used when Options is empty)",
+      "default": "SHOP THE SALE"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_desktop",
+      "label": "Desktop background"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_mobile",
+      "label": "Mobile background"
+    },
+    {
+      "type": "text",
+      "id": "bg_desktop_url",
+      "label": "Desktop background URL (optional, used if no image picked)"
+    },
+    {
+      "type": "text",
+      "id": "bg_mobile_url",
+      "label": "Mobile background URL (optional)"
+    },
+    {
+      "type": "range",
+      "id": "overlay",
+      "label": "Dark overlay %",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "default": 35
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent (yellow)",
+      "default": "#F9C60D"
+    },
+    {
+      "type": "color",
+      "id": "sale_color",
+      "label": "Sale highlight (red)",
+      "default": "#E5202E"
+    },
+    {
+      "type": "header",
+      "content": "Bottom strip (optional)"
+    },
+    {
+      "type": "text",
+      "id": "strip_text",
+      "label": "Strip text",
+      "info": "e.g. FOR DECOR USE ONLY. NOT STREET LEGAL."
+    },
+    {
+      "type": "color",
+      "id": "strip_bg",
+      "label": "Strip color",
+      "default": "#2F6BE8"
+    }
+  ],
+  "presets": [
+    {
+      "name": "CL Seasonal Hero"
+    }
+  ]
+}
+{% endschema %}

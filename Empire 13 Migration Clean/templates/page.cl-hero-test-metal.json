@@ -1,0 +1,21 @@
+{
+  "sections": {
+    "hero": {
+      "type": "cl-seasonal-hero",
+      "settings": {
+        "reviews": "OVER 1,000+ REVIEWS",
+        "headline_1": "BUILD YOUR CUSTOM",
+        "headline_2": "METAL LICENSE PLATE",
+        "script": "YOUR WAY",
+        "subtext": "Choose your state, personalize your text, and we'll make it for you.",
+        "options": "Alabama|/collections/alabama-metal-plate\nAlaska|/collections/alaska-metal-plate\nArizona|/collections/arizona-metal-plate\nArkansas|/collections/arkansas-metal-plate\nCalifornia|/collections/california-metal-plate\nColorado|/collections/colorado-metal-plate\nConnecticut|/collections/connecticut-metal-plate\nDelaware|/collections/delaware-metal-plate\nFlorida|/collections/florida-metal-plate\nGeorgia|/collections/georgia-metal-plate\nHawaii|/collections/hawaii-metal-plate\nIdaho|/collections/idaho-metal-plate\nIllinois|/collections/illinois-metal-plate\nIndiana|/collections/indiana-metal-plate\nIowa|/collections/iowa-metal-plate\nKansas|/collections/kansas-metal-plate\nKentucky|/collections/kentucky-metal-plate\nLouisiana|/collections/louisiana-metal-plate\nMaine|/collections/maine-metal-plate\nMaryland|/collections/maryland-metal-plate\nMassachusetts|/collections/massachusetts-metal-plate\nMichigan|/collections/michigan-metal-plate\nMinnesota|/collections/minnesota-metal-plate\nMississippi|/collections/mississippi-metal-plate\nMissouri|/collections/missouri-metal-plate\nMontana|/collections/montana-metal-plate\nNebraska|/collections/nebraska-metal-plate\nNevada|/collections/nevada-metal-plate\nNew Hampshire|/collections/new-hampshire-metal-plate\nNew Jersey|/collections/new-jersey-metal-plate\nNew Mexico|/collections/new-mexico-metal-plate\nNew York|/collections/new-york-metal-plate\nNorth Carolina|/collections/north-carolina-metal-plate\nNorth Dakota|/collections/north-dakota-metal-plate\nOhio|/collections/ohio-metal-plate\nOklahoma|/collections/oklahoma-metal-plate\nOregon|/collections/oregon-metal-plate\nPennsylvania|/collections/pennsylvania-metal-plate\nRhode Island|/collections/rhode-island-metal-plate\nSouth Carolina|/collections/south-carolina-metal-plate\nSouth Dakota|/collections/south-dakota-metal-plate\nTennessee|/collections/tennessee-metal-plate\nTexas|/collections/texas-metal-plate\nUtah|/collections/utah-metal-plate\nVermont|/collections/vermont-metal-plate\nVirginia|/collections/virginia-metal-plate\nWashington|/collections/washington-metal-plate\nWashington DC|/collections/washington-dc-metal-plate\nWest Virginia|/collections/west-virginia-metal-plate\nWisconsin|/collections/wisconsin-metal-plate\nWyoming|/collections/wyoming-metal-plate",
+        "strip_text": "FOR DECOR USE ONLY. NOT STREET LEGAL.",
+        "bg_desktop_url": "https://cdn.shopify.com/s/files/1/0519/6401/files/hero-image-3Artboard-1.png",
+        "bg_mobile_url": "https://cdn.shopify.com/s/files/1/0519/6401/files/hero-image-3-mobileArtboard-2.png"
+      }
+    }
+  },
+  "order": [
+    "hero"
+  ]
+}

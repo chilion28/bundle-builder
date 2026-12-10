@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "hero": {
+      "type": "cl-seasonal-hero",
+      "settings": {
+        "bg_desktop_url": "https://cdn.shopify.com/s/files/1/0519/6401/files/engraved-hats-hero-mobile.png"
+      }
+    }
+  },
+  "order": [
+    "hero"
+  ]
+}
