@@ -4,6 +4,8 @@ Owner: Codex (citylocs-functions app, `extensions/bundle-cart-transform`).
 Priority: low-medium (a theme-side workaround already shipped, see "Current state").
 Written: 2026-12-09.
 
+**Status 2026-12-10:** `_Artwork Original` released by Codex (`bundle-original-artwork-20261210`), verified at function output only (no order placed). `_Artwork Editor` not copied.
+
 ## Problem
 
 The 6-Pack Custom Image Hat Bundle (`6-pack-custom-ai-image-hat-bundle`, parent variant

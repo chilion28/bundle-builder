@@ -66,3 +66,7 @@ cl-pin-set.js calls never ran and Reorder showed an empty upload form. The engin
 shows the banner, scrolls to it). If a product moves to another engine, re-test its reorder.
 
 **Pendant set sidebar (2026-12-10):** a GemPages publish dropped the `cl-pin-set-builder` lines from the pendant page element. They now live at the top of `snippets/cl-customizer-pricing.liquid` (pendant only, with a 270px preview cap). Do not add them back in GemPages or the set shows twice.
+
+## Bundle lines keep the original photo (2026-12-10, Codex)
+
+Orders placed after `bundle-original-artwork-20261210` should carry `_Artwork Original` on bundle hat lines. On reorder, preview and "Edit image" still use the print (no `_Artwork Editor`); Enhance with AI starts from the original. Older bundle orders have no original. Not yet confirmed on a real order.

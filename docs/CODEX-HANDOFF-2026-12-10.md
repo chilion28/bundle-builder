@@ -47,8 +47,7 @@ Repos (all under `/Volumes/CL Media Server/WEB/Shopify/`):
 
 ## Open
 
-- **Ticket for you:** `docs/CODEX-TICKET-bundle-keep-original-artwork.md`. The bundle cart transform
-  does not copy `_Artwork Original` or `_Artwork Editor` to the component lines. Low-medium priority.
+- **Bundle original photo:** done by you on Dec 10 (`bundle-original-artwork-20261210`), seen in the function log only. `_Artwork Editor` is still not copied, and the function query is at 30 of 30 cost points.
 - Not tested: a checkout from a reorder, the 6-pack checkout expansion on a reordered line, and a
   real past order on every product type.
 
