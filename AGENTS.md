@@ -164,6 +164,7 @@ changes too. It is not in git.
   GemPages Custom Code block), save the originals under `rollbacks/<short-change-name>/` with
   their Shopify paths, verify the copies match, and add an index entry (date, store, theme ID,
   pages, files or blocks, smallest way back). Do not keep the only copy in a temp folder.
+- **Verify** the affected customer flow at phone width first, then tablet and desktop.
 - **After any GemPages publish** of a page with our custom code: compare its
   `sections/gp-section-*.liquid` with the latest baseline in that index.
 - **Rolling back:** pull fresh, compare with the saved original, keep later edits, and apply the
