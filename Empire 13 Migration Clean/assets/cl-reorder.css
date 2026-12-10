@@ -58,3 +58,10 @@
 .cl-reorder.cl-reorder--embed summary.cl-reorder__heading::after{content:"";flex:0 0 auto;width:9px;height:9px;margin:-4px 4px 0 0;border-right:2.5px solid var(--cl-reorder-accent,#0779c1);border-bottom:2.5px solid var(--cl-reorder-accent,#0779c1);transform:rotate(45deg);transition:transform .2s}
 .cl-reorder.cl-reorder--embed details[open]>summary.cl-reorder__heading::after{margin-top:4px;transform:rotate(225deg)}
 .cl-reorder.cl-reorder--embed .cl-reorder__card{border-color:#d3e9f7}
+
+/* Phones: heading on one line, tighter corners, space before whatever follows */
+@media (max-width:600px){
+.cl-reorder.cl-reorder--embed{margin-bottom:18px}
+.cl-reorder.cl-reorder--embed .cl-reorder__panel{border-radius:10px;padding:13px 14px}
+.cl-reorder.cl-reorder--embed summary.cl-reorder__heading{white-space:nowrap;gap:8px;font-size:min(var(--cl-reorder-heading,16px),3.6vw)}
+}
