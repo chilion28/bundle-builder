@@ -66,3 +66,4 @@
 .cl-reorder.cl-reorder--embed summary.cl-reorder__heading{white-space:nowrap;gap:8px;font-size:min(var(--cl-reorder-heading,16px),3.6vw)}
 }
 .cl-reorder.cl-reorder--embed .cl-reorder__login a{color:#0779c1;font-weight:700;text-decoration:underline}
+.cl-reorder.cl-reorder--embed .cl-reorder__login{text-align:center;margin:12px 0 0}

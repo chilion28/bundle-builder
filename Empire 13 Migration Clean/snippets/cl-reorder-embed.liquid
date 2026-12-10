@@ -46,13 +46,6 @@
         {%- unless show_heading == false -%}<p class="cl-reorder__heading is-static">{{ cl_heading | escape }}</p>{%- endunless -%}
   {%- endif -%}
     {%- unless show_intro == false -%}<p class="cl-reorder__intro">{{ cl_intro | escape }}</p>{%- endunless -%}
-    {%- if show_login != false -%}
-      {%- if customer -%}
-        <p class="cl-reorder__login"><a href="/pages/reorder">See all your past designs</a></p>
-      {%- else -%}
-        <p class="cl-reorder__login">Have an account? <a href="{{ routes.account_login_url }}?return_url=%2Fpages%2Freorder">Log in</a> to see your past designs without typing anything.</p>
-      {%- endif -%}
-    {%- endif -%}
     <div class="cl-reorder__form" data-cl-reorder-form>
       <label class="cl-reorder__field">
         <span>Order number</span>
@@ -65,6 +58,13 @@
       <button type="button" class="cl-reorder__btn" data-cl-reorder-submit>{{ submit_text | default: 'Find my designs' | escape }}</button>
     </div>
     <p class="cl-reorder__msg" data-cl-reorder-msg role="status" aria-live="polite" hidden></p>
+    {%- if show_login != false -%}
+      {%- if customer -%}
+        <p class="cl-reorder__login"><a href="/pages/reorder">See all your past designs</a></p>
+      {%- else -%}
+        <p class="cl-reorder__login">Have an account? <a href="{{ routes.account_login_url }}?return_url=%2Fpages%2Freorder">Log in</a> to see your past designs without typing anything.</p>
+      {%- endif -%}
+    {%- endif -%}
     <div class="cl-reorder__results" data-cl-reorder-results></div>
   {%- if cl_modal -%}
       </div>
