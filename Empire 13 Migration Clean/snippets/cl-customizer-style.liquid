@@ -4,6 +4,8 @@
       {% render 'cl-customizer-style' %}
   REQUIRES {% render 'cl-customizer-bootstrap' %} once on the same page.
   Reads the product's Style option + custom.customizer_config shape(s).
+  Presentation params: show_heading, heading, heading_tag, show_description,
+  description, show_labels, shape_label, style_label, custom_class.
 {%- endcomment -%}
 {%- assign cfg = product.metafields.custom.customizer_config.value -%}
 {%- assign shape_key = cfg.shape_name | default: 'Rectangle' -%}
@@ -14,10 +16,17 @@
   {%- if dn contains 'style' -%}{%- assign style_opt = opt -%}{%- endif -%}
 {%- endfor -%}
 
+{%- assign cl_style_tag = heading_tag | default: 'h3' -%}
+{%- assign cl_style_heading = heading | default: cfg.customize_title | default: 'Customize your product' -%}
+{%- unless cl_style_tag == 'h2' or cl_style_tag == 'h3' or cl_style_tag == 'h4' -%}{%- assign cl_style_tag = 'h3' -%}{%- endunless -%}
+<div class="cl-ai cl-ai--block{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}" data-cl-customizer-block="style">
+{%- if show_heading == true -%}<{{ cl_style_tag }} class="cl-ai__step-title">{{ cl_style_heading }}</{{ cl_style_tag }}>{%- endif -%}
+{%- if show_description != false and description != blank -%}<p class="cl-ai-b__description">{{ description }}</p>{%- endif -%}
+
 {%- comment -%} Patch shape — only when the product offers more than one. {%- endcomment -%}
 {%- if shape_list.size > 1 -%}
 <div class="cl-ai-b__field">
-  <label class="cl-ai-b__label">Patch Shape</label>
+  {%- unless show_labels == false -%}<label class="cl-ai-b__label">{{ shape_label | default: 'Patch Shape' }}</label>{%- endunless -%}
   <div class="cl-ai-b__shapes" data-cl-ai-shapes role="radiogroup" aria-label="Patch shape">
     {%- for sh in shape_list -%}
       <button type="button" class="cl-ai-b__shape cl-ai-b__shape--{{ sh | downcase }}{% if forloop.first %} is-active{% endif %}"
@@ -37,7 +46,7 @@
   of fake Snapback/Trucker/Flex Fit pills. {%- endcomment -%}
 {%- if style_opt -%}
 <div class="cl-ai-b__field">
-  <label class="cl-ai-b__label">Style: <span data-cl-ai-style-label>{{ style_opt.selected_value }}</span></label>
+  {%- unless show_labels == false -%}<label class="cl-ai-b__label">{{ style_label | default: 'Style' }}: <span data-cl-ai-style-label>{{ style_opt.selected_value }}</span></label>{%- endunless -%}
   <div class="cl-ai-b__pills" data-cl-ai-styles role="radiogroup" aria-label="Style">
     {%- for val in style_opt.values -%}
       <button type="button" class="cl-ai-b__pill{% if val == style_opt.selected_value %} is-active{% endif %}"
@@ -47,3 +56,4 @@
   </div>
 </div>
 {%- endif -%}
+</div>

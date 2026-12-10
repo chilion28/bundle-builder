@@ -1,0 +1,67 @@
+{%- comment -%}
+  cl-ai-idea-guide — standalone prompt-writing help for GemPages or theme Liquid.
+
+      {% render 'cl-ai-idea-guide' %}
+
+  Optional heading override:
+      {% render 'cl-ai-idea-guide', heading: 'Need inspiration?' %}
+{%- endcomment -%}
+
+<section class="cl-ai-ig" aria-label="AI prompt writing guide">
+  <style>
+    .cl-ai-ig{max-width:720px;margin:0 auto;padding:18px;background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;box-sizing:border-box;font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1f26;text-align:left}
+    .cl-ai-ig *{box-sizing:border-box}
+    .cl-ai-ig .cl-ai-ig__title{margin:0 0 4px;font-size:18px;line-height:1.25;color:#17202a}
+    .cl-ai-ig .cl-ai-ig__intro{margin:0 0 14px;color:#5b6673;font-size:13.5px}
+    .cl-ai-ig .cl-ai-ig__formula{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+    .cl-ai-ig .cl-ai-ig__formula-item{position:relative;padding:12px 10px 11px 38px;background:#f7f9fb;border-radius:9px;color:#3f5163;font-size:12.5px;line-height:1.35}
+    .cl-ai-ig .cl-ai-ig__number{position:absolute;left:10px;top:10px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#00a0ea;color:#fff;font-size:11px;font-weight:800}
+    .cl-ai-ig .cl-ai-ig__subhead{display:block;margin:0 0 8px;color:#263442;font-size:13px;font-weight:800}
+    .cl-ai-ig .cl-ai-ig__styles{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+    .cl-ai-ig .cl-ai-ig__style{display:inline-flex;align-items:center;min-height:32px;padding:6px 10px;background:#eef8fd;border:1px solid #b9e4f8;border-radius:999px;color:#0878ad;font-size:12px;font-weight:700}
+    .cl-ai-ig .cl-ai-ig__examples{display:grid;gap:8px}
+    .cl-ai-ig .cl-ai-ig__example{margin:0;padding:11px 12px;background:#f7f9fb;border-left:3px solid #00a0ea;border-radius:0 8px 8px 0;color:#3f5163;font-size:12.5px;line-height:1.45}
+    .cl-ai-ig .cl-ai-ig__example strong{color:#1f2b37}
+    .cl-ai-ig .cl-ai-ig__tip{display:flex;gap:8px;margin:13px 0 0;padding:10px 12px;background:#fff8e8;border-radius:8px;color:#755415;font-size:12px;line-height:1.4}
+    @media(max-width:600px){
+      .cl-ai-ig{padding:15px}
+      .cl-ai-ig .cl-ai-ig__formula{grid-template-columns:1fr}
+    }
+  </style>
+
+  <h3 class="cl-ai-ig__title">{{ heading | default: 'Tell us how to enhance your image' }}</h3>
+  <p class="cl-ai-ig__intro"><strong>Your uploaded images provide the subject and source material.</strong> You can upload up to three, then describe how you want us to transform and combine them:</p>
+
+  <div class="cl-ai-ig__formula">
+    <div class="cl-ai-ig__formula-item"><span class="cl-ai-ig__number">1</span><strong>What to preserve</strong><br>Identity, logo, wording, colors, or details</div>
+    <div class="cl-ai-ig__formula-item"><span class="cl-ai-ig__number">2</span><strong>How to combine</strong><br>Which image is primary and where each belongs</div>
+    <div class="cl-ai-ig__formula-item"><span class="cl-ai-ig__number">3</span><strong>Visual style</strong><br>How should the images be restyled?</div>
+    <div class="cl-ai-ig__formula-item"><span class="cl-ai-ig__number">4</span><strong>Scene &amp; mood</strong><br>Background, colors, and feeling</div>
+  </div>
+
+  <span class="cl-ai-ig__subhead">Combining two or three images</span>
+  <p class="cl-ai-ig__example">Refer to the uploads as <strong>Image 1, Image 2, and Image 3</strong>. Tell us which one is the main subject, what to take from the others, and how they should be arranged or blended together.</p>
+
+  <span class="cl-ai-ig__subhead">Visual-style ideas</span>
+  <div class="cl-ai-ig__styles" aria-label="Suggested visual styles">
+    <span class="cl-ai-ig__style">Vintage illustration</span>
+    <span class="cl-ai-ig__style">Bold graphic</span>
+    <span class="cl-ai-ig__style">Cartoon</span>
+    <span class="cl-ai-ig__style">Photorealistic</span>
+    <span class="cl-ai-ig__style">Tattoo flash</span>
+    <span class="cl-ai-ig__style">Minimalist</span>
+    <span class="cl-ai-ig__style">Retro western</span>
+    <span class="cl-ai-ig__style">Watercolor</span>
+  </div>
+
+  <span class="cl-ai-ig__subhead">Example enhancement prompts</span>
+  <div class="cl-ai-ig__examples">
+    <p class="cl-ai-ig__example"><strong>Pet photo:</strong> Keep my pet recognizable and preserve its markings. Restyle the photo as a vintage national-park illustration with a mountain lake at sunrise and warm orange and forest-green colors.</p>
+    <p class="cl-ai-ig__example"><strong>Vehicle photo:</strong> Preserve the vehicle’s model, shape, and main colors. Transform the photo into a bold retro-western illustration with a desert sunset and dramatic red and gold tones.</p>
+    <p class="cl-ai-ig__example"><strong>Outdoor photo:</strong> Keep the main subject and pose recognizable. Restyle the image as detailed tattoo-flash artwork with pine trees, deep blue waves, and strong black outlines.</p>
+    <p class="cl-ai-ig__example"><strong>Business logo:</strong> Preserve my logo and brand colors. Add the exact business name <strong>“YOUR BUSINESS NAME”</strong> in bold, easy-to-read lettering beneath the logo, with a clean background and strong contrast.</p>
+    <p class="cl-ai-ig__example"><strong>Multiple images:</strong> Use the person from Image 1 as the main subject. Place the business logo from Image 2 above the subject and use the storefront from Image 3 as the background. Blend everything into one cohesive bold-graphic design while preserving the person’s likeness, the exact logo, and the brand colors.</p>
+  </div>
+
+  <p class="cl-ai-ig__tip"><span aria-hidden="true">💡</span><span><strong>Adding text:</strong> Keep wording short and place the exact text inside quotation marks. Ask for bold, readable lettering and say where it should appear. Always check spelling and logo accuracy in the generated design before ordering; you can also correct or add wording in our artwork editor.</span></p>
+</section>

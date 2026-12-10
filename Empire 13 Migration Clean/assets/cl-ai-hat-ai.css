@@ -67,6 +67,7 @@
 .cl-ai__step-num{background:var(--green);color:#fff;font-weight:800;font-size:11px;letter-spacing:.05em;
   padding:5px 11px;border-radius:6px;white-space:nowrap}
 .cl-ai__step-title{margin:0;font-size:19px;font-weight:800;letter-spacing:.01em}
+.cl-ai-b__description{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
 
 /* Step 1 — prompt */
 .cl-ai__prompt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
@@ -482,6 +483,57 @@
 
 /* Keep floating support launchers from covering the artwork modal actions on phones. */
 @media (max-width:768px){
+  /* Use the visual viewport on phones and let the panel itself scroll. This
+     keeps the lower positioning controls reachable while body scroll is
+     intentionally locked behind the editor. */
+  .cl-ai-ed{
+    width:100%;
+    height:100dvh;
+    min-height:0;
+    align-items:flex-start;
+    padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    box-sizing:border-box;
+  }
+  .cl-ai-ed__panel{
+    align-self:flex-start;
+    width:90%;
+    max-width:90%;
+    height:auto;
+    min-height:min-content;
+    max-height:none;
+    overflow:visible;
+    margin:auto 0;
+    box-sizing:border-box;
+    padding:16px;
+    border-radius:14px;
+  }
+  .cl-ai-ed__backdrop{position:fixed}
+  /* Canvas gestures are exclusively for editing. Splitting a single gesture
+     between native scrolling and artwork movement makes drag/resize unstable. */
+  .cl-ai-ed__stage{touch-action:none;-webkit-touch-callout:none}
+  .cl-ai-ed__controls{
+    display:grid;
+    grid-template-columns:40px 40px minmax(72px,1fr) 40px 40px;
+    align-items:center;
+    width:100%;
+  }
+  .cl-ai-ed__zoom{
+    width:100%;
+    min-width:0;
+  }
+  .cl-ai-ed__controls [data-cl-ai-ed-center]{
+    grid-column:1 / 4;
+    width:100%;
+  }
+  .cl-ai-ed__controls [data-cl-ai-ed-reset]{
+    grid-column:4 / 6;
+    width:100%;
+  }
+
   body.cl-ai-editor-open #gorgias-chat-container,
   body.cl-ai-editor-open #gorgias-chat-messenger-button,
   body.cl-ai-editor-open iframe#chat-button,
@@ -496,6 +548,12 @@
   body.cl-ai-editor-open .zsiq_floatmain,
   body.cl-ai-editor-open #chat-widget-container{
     display:none !important;
+  }
+}
+
+@supports not (height:100dvh){
+  @media (max-width:768px){
+    .cl-ai-ed{height:100vh}
   }
 }
 

@@ -41,6 +41,9 @@
     // The Vercel /api/upload route (citylocs-dashboard project). Set, but only
     // used when storage === 'cloudflare' above.
     cloudflareUploadUrl: 'https://citylocs-dashboard.vercel.app/api/upload',
+    // CORS-safe reader used only when cart editing needs to turn a saved R2 URL
+    // back into a File (the public R2 dev host itself sends no CORS headers).
+    cloudflareReadUrl: 'https://citylocs-dashboard.vercel.app/api/storefront-image',
 
     // Physical patch size is per-shape — see PATCH_IN below (production spec).
     targetDpi: 300,
@@ -320,6 +323,12 @@
   // so the legacy flow and other products are unaffected.
   var STEP2 = !!$('[data-cl-ai-step2]');
   var restoring = false;   // true while a cart-edit restore re-ingests the artwork
+  // Cart-edit restore initially paints the saved URL directly (so the preview can
+  // recover even when a remote host is slow). Keep the saved source URLs here so
+  // Enhance can lazily rebuild the File object Omar's studio expects.
+  var restoredEnhanceUrls = [];
+  var restoredFilePromise = null;
+  var editorOpenedFromDecision = false;
   function studioWrap() { return $('.ai-image-studio'); }
   function hideStudio() { var w = studioWrap(); if (w) w.classList.add('cl-ai-studio-hidden'); }
   // Reveal = MOVE the studio out of its (collapsed) GemPages grid cell into our own
@@ -328,16 +337,29 @@
   // out of that grid entirely; in a normal flow container it renders full width.
   function revealStudio() {
     var s = studioWrap(); if (!s) return;
+    var step2 = $('[data-cl-ai-step2]');
+    var modalMount = $('[data-cl-ai-modal-mount]');
+    // Cart restore and the preview's re-enhance action intentionally keep the
+    // original two-choice Step 2 card hidden. The Studio mount lives inside that
+    // card, so reveal it in a compact AI-only state before moving the app there.
+    // A fresh upload uses showStep2(), which removes this compact state again.
+    if (!modalMount && step2 && step2.hidden) {
+      step2.classList.add('cl-ai-step2--studio-only');
+      step2.hidden = false;
+    }
     // Move the studio into the full-width mount inside the Step 2 card. The studio
     // is display:block / max-width:100%, so it just needs a full-width parent; its
     // original GemPages grid cell collapsed to ~0 width and never recovered.
-    var mount = $('[data-cl-ai-studio-mount]');
+    // The workflow may provide a modal mount. Prefer it when present; otherwise
+    // retain the original inline Step-2 mount for backwards compatibility.
+    var mount = modalMount || $('[data-cl-ai-studio-mount]');
     if (mount && s.parentNode !== mount) mount.appendChild(s);
     s.classList.remove('cl-ai-studio-hidden');
     try { (mount || s).scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
   }
   function showStep2(file) {
     var el = $('[data-cl-ai-step2]'); if (!el) return;
+    el.classList.remove('cl-ai-step2--studio-only');
     var n = (state.files && state.files.length) || 1;
     var fn = $('[data-cl-ai-step2-fname]', el);
     if (fn) fn.textContent = n > 1 ? (n + ' images') : (file && file.name || 'your photo');
@@ -356,26 +378,99 @@
   // Edit / Replace / Enhance on the placed preview + the Step 2 choice buttons.
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-cl-ai-replace]')) { openPicker(); }
-    else if (e.target.closest('[data-cl-ai-step2-asis]')) { hideStep2(); openEditor(true); }
+    else if (e.target.closest('[data-cl-ai-step2-asis]')) {
+      editorOpenedFromDecision = true;
+      hideStep2();
+      openEditor(true);
+    }
     else if (e.target.closest('[data-cl-ai-step2-enhance]')) { requestEnhance(); }
-    else if (e.target.closest('[data-cl-ai-edit]')) { if (edState.img) openEditor(false); }
+    else if (e.target.closest('[data-cl-ai-edit]')) { openRestoredEditor(); }
     else if (e.target.closest('[data-cl-ai-enhance]')) { requestEnhance(); }
   });
 
   // "Enhance with AI": reveal Omar's AI studio (it reads the current upload itself
   // when "Create my designs" runs). We also dispatch cl:image:enhance for any
   // future listener that wants the File directly (the studio currently self-reads).
-  function requestEnhance() {
-    // Omar's studio listens for cl:image:enhance and reads detail.files (array,
-    // up to 3) — detail.file kept as the first for back-compat.
-    var files = (state.files && state.files.length) ? state.files : (edState.file ? [edState.file] : []);
-    if (!files.length) { setStatus('err', 'Add a photo first, then enhance it.'); return; }
+  function dispatchEnhance(files) {
     if (STEP2) revealStudio();
     var ev = new CustomEvent('cl:image:enhance', {
       bubbles: true,
       detail: { files: files, file: files[0], source: 'customer-photo' }
     });
     document.dispatchEvent(ev);   // bubbles to window listeners too
+  }
+  function restoredFileFromUrls(urls, index) {
+    index = index || 0;
+    if (!urls || index >= urls.length) return Promise.reject(new Error('no restorable artwork'));
+    var originalUrl = urls[index];
+    function read(url) {
+      return fetch(url, { mode: 'cors', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); });
+    }
+    // Try the stored URL directly first (Shopify CDN/Cloudinary are CORS-safe).
+    // If that fails, the restricted dashboard proxy can read CityLocs R2 URLs.
+    return read(originalUrl).catch(function () {
+      var proxy = CL_AI_HAT.cloudflareReadUrl + '?url=' + encodeURIComponent(originalUrl);
+      return read(proxy);
+    })
+      .then(function (blob) {
+        var type = /^image\/(png|jpe?g|webp)$/i.test(blob.type) ? blob.type : 'image/png';
+        var ext = type.indexOf('png') > -1 ? 'png' : type.indexOf('webp') > -1 ? 'webp' : 'jpg';
+        return new File([blob], (filePrefix || 'restored-artwork') + '.' + ext, { type: type });
+      })
+      .catch(function () { return restoredFileFromUrls(urls, index + 1); });
+  }
+  function getRestoredFile() {
+    if (!restoredFilePromise) restoredFilePromise = restoredFileFromUrls(restoredEnhanceUrls);
+    return restoredFilePromise;
+  }
+  function openRestoredEditor() {
+    if (edState.img) { openEditor(false); return; }
+    if (!restoredEnhanceUrls.length) {
+      setStatus('err', 'Add a photo first, then edit it.');
+      return;
+    }
+
+    // A cart-return restores the saved artwork URL into the preview, but browser
+    // navigation cannot preserve the Image/File objects used by the positioning
+    // canvas. Rehydrate those objects on demand before opening the modal.
+    setStatus('', 'Loading your saved photo…');
+    getRestoredFile().then(function (file) {
+      state.files = [file];
+      state.multi = false;
+      restoring = true;
+      setStatus('', 'Saved photo loaded.');
+      handleFile(file, state.aiSource);
+    }).catch(function () {
+      restoredFilePromise = null;
+      restoring = false;
+      setStatus('err', 'We couldn’t reload the saved photo for editing. Please use Replace to upload it again.');
+    });
+  }
+  function requestEnhance() {
+    // Omar's studio listens for cl:image:enhance and reads detail.files (array,
+    // up to 3) — detail.file kept as the first for back-compat.
+    var files = (state.files && state.files.length) ? state.files : (edState.file ? [edState.file] : []);
+    if (files.length) { dispatchEnhance(files); return; }
+
+    // A returned cart item has a visible saved artwork URL but, by design, no
+    // in-memory File after navigation. Rehydrate it only when Enhance is used;
+    // unchanged cart edits can continue reusing the saved URL without a download.
+    if (restoredEnhanceUrls.length) {
+      setStatus('', 'Loading your saved photo…');
+      getRestoredFile().then(function (file) {
+        state.files = [file];
+        state.multi = false;
+        edState.file = file;
+        setStatus('', 'Saved photo loaded.');
+        dispatchEnhance([file]);
+      }).catch(function () {
+        restoredFilePromise = null;
+        setStatus('err', 'We couldn’t reload the saved photo for AI enhancement. Please use Replace to upload it again.');
+      });
+      return;
+    }
+    setStatus('err', 'Add a photo first, then enhance it.');
   }
 
   function handleFile(file, isAi) {
@@ -435,6 +530,8 @@
   var edZoom = $('[data-cl-ai-ed-zoom]');
   var edWarn = $('[data-cl-ai-ed-warn]');
   var edBoxToggle = $('[data-cl-ai-ed-box]');
+  var editorBodyOverflow = '';
+  var editorHtmlOverflow = '';
   if (edBoxToggle) edBoxToggle.addEventListener('change', function () { edState.showBox = edBoxToggle.checked; edDraw(); });
   var edBgWrap = $('[data-cl-ai-ed-bgwrap]');
   var edBg = $('[data-cl-ai-ed-bg]');
@@ -1033,6 +1130,8 @@
     });
     syncModeButtons();
     editor.hidden = false;
+    editorBodyOverflow = document.body.style.overflow;
+    editorHtmlOverflow = document.documentElement.style.overflow;
     document.body.classList.add('cl-ai-editor-open');
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(function () { computeMask(); if (isNew) autoFrameSubject(); edDraw(); });
@@ -1040,12 +1139,34 @@
   function closeEditor() {
     if (editor) editor.hidden = true;
     document.body.classList.remove('cl-ai-editor-open');
-    document.body.style.overflow = '';
+    document.body.style.overflow = editorBodyOverflow;
+    document.documentElement.style.overflow = editorHtmlOverflow;
+    // The AI Studio modal owns this dataset while it is visibly open. If its
+    // class is gone but the attribute survived an overlapping editor close,
+    // its !important body rule would leave the product page permanently locked.
+    if (!document.querySelector('.cl-wf-ai-modal.is-open')) {
+      delete document.documentElement.dataset.clAiModalOpen;
+    }
+  }
+  function cancelEditor() {
+    closeEditor();
+    // "Use My Photo" temporarily hides the decision card while positioning.
+    // Cancelling must restore that card; otherwise GemPages remains in the
+    // decision layout with an empty left column until the page is reloaded.
+    if (editorOpenedFromDecision) {
+      editorOpenedFromDecision = false;
+      showStep2(state.files && state.files[0]);
+      document.dispatchEvent(new CustomEvent('cl:artwork-editor:cancelled', {
+        bubbles: true,
+        detail: { returnState: 'decision' }
+      }));
+    }
   }
 
   if (editor) {
     // Drag to pan; drag a transform-box handle to resize (scale around centre).
     var dragging = false, resizing = false, lastX = 0, lastY = 0, rzDist0 = 1, rzScale0 = 1;
+    var activeEditorPointerId = null;
     var txtDragging = false, txtResizing = false, txtDist0 = 1, txtScale0 = 1;
     var stretching = false, stretchAxis = 'x';   // edge-handle non-uniform resize
     // Snap-to-centre state. We track the RAW (unsnapped) position and only "arm"
@@ -1074,6 +1195,11 @@
       return Math.abs(px - edTextBox.cx) <= edTextBox.hw && Math.abs(py - edTextBox.cy) <= edTextBox.hh;
     }
     edStage.addEventListener('pointerdown', function (e) {
+      // Ignore right/middle mouse clicks. In responsive device emulation a long
+      // press can also synthesize a context click, which must never start a drag.
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.cancelable) e.preventDefault();
+      activeEditorPointerId = e.pointerId;
       var p = stageXY(e);
       // Priority: text resize → text drag → image resize → image pan.
       if (textHandleHit(p[0], p[1]) >= 0) {
@@ -1103,11 +1229,13 @@
       lastX = e.clientX; lastY = e.clientY; edStage.setPointerCapture(e.pointerId);
     });
     edStage.addEventListener('pointermove', function (e) {
+      if (activeEditorPointerId !== null && e.pointerId !== activeEditorPointerId) return;
       // Safety net: if a gesture is active but no mouse button is held, the release
       // happened where we couldn't hear it (pointer left the window and was let go
       // outside). Without this, the drag/resize stays "stuck" and every subsequent
       // move keeps zooming/panning. End it the instant an un-pressed move arrives.
-      if (e.buttons === 0 && (dragging || resizing || stretching || txtDragging || txtResizing)) { endDrag(); }
+      if (e.pointerType === 'mouse' && e.buttons === 0 && (dragging || resizing || stretching || txtDragging || txtResizing)) { endDrag(); }
+      if ((dragging || resizing || stretching || txtDragging || txtResizing) && e.cancelable) e.preventDefault();
       if (txtResizing) {
         var pt = stageXY(e);
         var dt = Math.hypot(pt[0] - edTextBox.cx, pt[1] - edTextBox.cy);
@@ -1177,10 +1305,18 @@
     });
     function endDrag() {
       dragging = resizing = txtDragging = txtResizing = stretching = false;
+      var pointerId = activeEditorPointerId;
+      activeEditorPointerId = null;
+      if (pointerId !== null && edStage.hasPointerCapture && edStage.hasPointerCapture(pointerId)) {
+        try { edStage.releasePointerCapture(pointerId); } catch (ignore) {}
+      }
       if (edGuide.v || edGuide.h) { edGuide.v = edGuide.h = false; edDraw(); }   // clear guides
     }
     edStage.addEventListener('pointerup', endDrag);
     edStage.addEventListener('pointercancel', endDrag);
+    edStage.addEventListener('lostpointercapture', endDrag);
+    edStage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    edStage.addEventListener('dragstart', function (e) { e.preventDefault(); });
     // Backup for a release that lands outside the stage/window (pointer capture can be
     // lost if the pointer leaves the browser) — window-level up/cancel still ends it.
     window.addEventListener('pointerup', endDrag);
@@ -1205,14 +1341,14 @@
     on('[data-cl-ai-ed-rotate-r]', function () { rotateBy(90); });
     on('[data-cl-ai-ed-center]', function () { edState.offsetX = 0; edState.offsetY = 0; edDraw(); });
     on('[data-cl-ai-ed-reset]', function () { edState.scale = 1; edState.rotation = 0; edState.offsetX = 0; edState.offsetY = 0; edState.stretchX = 1; edState.stretchY = 1; if (edZoom) edZoom.value = 1; computeMask(); edDraw(); });
-    $$('[data-cl-ai-ed-cancel]').forEach(function (b) { b.addEventListener('click', closeEditor); });
+    $$('[data-cl-ai-ed-cancel]').forEach(function (b) { b.addEventListener('click', cancelEditor); });
     // Click-outside-to-close, but ONLY a genuine click that both starts AND ends
     // on the backdrop — so releasing a handle drag out here never discards work.
     var edBackdrop = $('[data-cl-ai-ed-backdrop]');
     if (edBackdrop) {
       var downOnBackdrop = false;
       edBackdrop.addEventListener('pointerdown', function (e) { downOnBackdrop = (e.target === edBackdrop); });
-      edBackdrop.addEventListener('pointerup', function (e) { if (downOnBackdrop && e.target === edBackdrop) closeEditor(); downOnBackdrop = false; });
+      edBackdrop.addEventListener('pointerup', function (e) { if (downOnBackdrop && e.target === edBackdrop) cancelEditor(); downOnBackdrop = false; });
     }
     on('[data-cl-ai-ed-confirm]', edConfirm);
     window.addEventListener('resize', function () { if (!editor.hidden) { computeMask(); edDraw(); } });
@@ -1285,6 +1421,7 @@
     }
     baseCanvas = buildPrintCanvas();   // text-free crop; text is layered on later
     if (!baseCanvas) return;
+    editorOpenedFromDecision = false;
     refreshArtwork(true);
     closeEditor();
   }
@@ -2265,6 +2402,19 @@
         } else { setSimpleQty(lines[0].quantity); }
         showEditBanner(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
         setCta(false, 'Update cart');
+        // Preserve AI provenance when a generated design is reopened and moved.
+        // Otherwise re-ingesting the saved image would treat it as a new manual
+        // upload and clear these order-production properties.
+        if (p0['_AI Generation ID'] || p0['_AI Prompt'] || p0['_AI Style'] || p0['_AI Aspect Ratio']) {
+          state.aiSource = true;
+          lastAiDetail = {
+            generationId: p0['_AI Generation ID'] || '',
+            prompt: p0['_AI Prompt'] || '',
+            styleName: p0['_AI Style'] || '',
+            aspectRatio: p0['_AI Aspect Ratio'] || ''
+          };
+          setAiProps(lastAiDetail);
+        }
         // Artwork — DISPLAY the saved design without fetching it. applyArtwork sets
         // it as a background-image (cross-origin images display without CORS), so this
         // works even before R2 has CORS. We carry the saved URLs on the hidden inputs
@@ -2278,6 +2428,12 @@
           if (propPdf && p0['_Artwork PDF']) propPdf.value = p0['_Artwork PDF'];
           if (propPreview && p0['_Artwork Preview']) propPreview.value = p0['_Artwork Preview'];
           state.artUrl = printArt;
+          // Prefer the uncropped original for a new AI enhancement, then fall
+          // back to the saved print image. De-duplicate in case both URLs match.
+          restoredEnhanceUrls = [p0['_Artwork Original'] || '', printArt].filter(function (url, i, all) {
+            return url && !/^\s*\[(upload-failed|local-preview)\]/i.test(url) && all.indexOf(url) === i;
+          });
+          restoredFilePromise = null;
         }
       })
       .catch(function () {});

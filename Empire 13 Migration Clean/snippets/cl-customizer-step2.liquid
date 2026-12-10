@@ -10,13 +10,17 @@
   hides the AI studio until "Enhance with AI" is clicked). "Use my photo as-is" opens
   the positioning editor; "Enhance with AI" reveals the studio below.
 
-  Optional params: asis_label, enhance_label.
+  Presentation params: show_heading, heading, show_step_badge, step_badge,
+  show_description, description, custom_class, asis_label, enhance_label.
 {%- endcomment -%}
-<div class="cl-ai cl-ai--block cl-ai-step2" data-cl-ai-step2 hidden>
+<div class="cl-ai cl-ai--block cl-ai-step2{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}" data-cl-ai-step2 data-cl-customizer-block="step2" hidden>
+  {%- unless show_heading == false and show_step_badge == false -%}
   <div class="cl-ai-step2__head">
-    <span class="cl-ai-step2__num" aria-hidden="true">2</span>
-    <span class="cl-ai-step2__title">Great &mdash; now what would you like to do?</span>
+    {%- unless show_step_badge == false -%}<span class="cl-ai-step2__num" aria-hidden="true">{{ step_badge | default: 2 }}</span>{%- endunless -%}
+    {%- unless show_heading == false -%}<span class="cl-ai-step2__title">{{ heading | default: 'Great — now what would you like to do?' }}</span>{%- endunless -%}
   </div>
+  {%- endunless -%}
+  {%- if show_description != false and description != blank -%}<p class="cl-ai-step2__intro">{{ description }}</p>{%- endif -%}
 
   <div class="cl-ai-step2__file">
     <span class="cl-ai-step2__thumb"><img data-cl-ai-step2-thumb src="" alt=""></span>
@@ -29,18 +33,18 @@
 
   <div class="cl-ai-step2__choice cl-ai-step2__choice--asis">
     <span class="cl-ai-step2__choice-body">
-      <span class="cl-ai-step2__choice-h">Use my photo as-is</span>
-      <span class="cl-ai-step2__choice-p">Go straight to positioning &amp; checkout. Your photo stays exactly as uploaded &mdash; you can still add text.</span>
+      <span class="cl-ai-step2__choice-h">{{ asis_heading | default: 'Use my original photo' }}</span>
+      {%- unless show_labels == false -%}<span class="cl-ai-step2__choice-p">{{ asis_description | default: 'Continue to positioning without AI enhancement. You can still crop, reposition, and add text.' }}</span>{%- endunless -%}
       <span class="cl-ai-step2__multi-note" data-cl-ai-step2-multi-note hidden>Using a photo as-is works with a single image. To combine multiple photos, choose <b>Enhance with AI</b> below.</span>
     </span>
-    <button type="button" class="cl-ai-step2__btn cl-ai-step2__btn--dark" data-cl-ai-step2-asis>{{ asis_label | default: 'Use as-is' }} &rarr;</button>
+    <button type="button" class="cl-ai-step2__btn cl-ai-step2__btn--dark" data-cl-ai-step2-asis>{{ asis_label | default: 'Use My Photo' }} &rarr;</button>
   </div>
 
   <div class="cl-ai-step2__or"><span>OR</span></div>
 
   <div class="cl-ai-step2__choice cl-ai-step2__choice--ai">
-    <span class="cl-ai-step2__choice-h cl-ai-step2__choice-h--ai">&#10022; Enhance with AI</span>
-    <span class="cl-ai-step2__choice-p">Restyle your photo with one of our looks. Pick a style and we&rsquo;ll create a new version.</span>
+    <span class="cl-ai-step2__choice-h cl-ai-step2__choice-h--ai">&#10022; {{ enhance_heading | default: 'Enhance with AI' }}</span>
+    {%- unless show_labels == false -%}<span class="cl-ai-step2__choice-p">{{ enhance_description | default: 'Restyle your photo with one of our looks. Pick a style and we’ll create a new version.' }}</span>{%- endunless -%}
     <button type="button" class="cl-ai-step2__btn cl-ai-step2__btn--blue" data-cl-ai-step2-enhance>{{ enhance_label | default: 'Enhance with AI' }}</button>
     {%- comment -%} The engine moves Omar's AI studio here on "Enhance with AI" (its
       own GemPages grid cell collapses to ~0 width, so we re-home it in this
@@ -88,5 +92,12 @@
   .cl-ai-step2 .cl-ai-step2__studio-mount{width:100% !important;margin-top:14px !important}
   .cl-ai-step2 .cl-ai-step2__studio-mount:empty{margin-top:0 !important}
   .cl-ai-step2 .cl-ai-step2__studio-mount .ai-image-studio{width:100% !important;max-width:100% !important}
+  /* When Enhance is opened from a placed preview or a restored cart item, the
+     original two-choice step is no longer relevant. Keep only its AI panel and
+     Studio mount visible so the app never sits inside a hidden parent. */
+  .cl-ai-step2.cl-ai-step2--studio-only .cl-ai-step2__head,
+  .cl-ai-step2.cl-ai-step2--studio-only .cl-ai-step2__file,
+  .cl-ai-step2.cl-ai-step2--studio-only .cl-ai-step2__choice--asis,
+  .cl-ai-step2.cl-ai-step2--studio-only .cl-ai-step2__or{display:none !important}
   @media (max-width:520px){.cl-ai-step2 .cl-ai-step2__choice--asis{flex-direction:column !important;align-items:stretch !important}.cl-ai-step2 .cl-ai-step2__btn--dark{width:100% !important}}
 </style>

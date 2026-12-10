@@ -7,12 +7,21 @@
   Wrapped in a product form with id="cl-ai-hat-form": the engine listens for that
   form's submit and runs its own add-to-cart (reads the hidden property inputs +
   variant globally, POSTs /cart/add.js). The form's native submit never fires
-  (the engine preventDefaults). Optional params: cta_label, price_display.
+  (the engine preventDefaults). Presentation params: show_heading (default false),
+  heading, heading_tag, show_description, description, show_price,
+  cta_label, price_display, custom_class.
 {%- endcomment -%}
+{%- assign cfg = product.metafields.custom.customizer_config.value -%}
+{%- assign cl_cta_tag = heading_tag | default: 'h3' -%}
+{%- unless cl_cta_tag == 'h2' or cl_cta_tag == 'h3' or cl_cta_tag == 'h4' -%}{%- assign cl_cta_tag = 'h3' -%}{%- endunless -%}
 {% form 'product', product, id: 'cl-ai-hat-form', class: 'cl-ai cl-ai--block cl-ai-b__form cl-ai-b__form--cta' %}
+  <div data-cl-customizer-block="cta"{% if custom_class != blank %} class="{{ custom_class | escape }}"{% endif %}>
+  {%- if show_heading == true -%}<{{ cl_cta_tag }} class="cl-ai__step-title">{{ heading | default: 'Complete your order' }}</{{ cl_cta_tag }}>{%- endif -%}
+  {%- if show_description != false and description != blank -%}<p class="cl-ai-b__description">{{ description }}</p>{%- endif -%}
   <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" data-cl-ai-variant-id>
   <button type="submit" class="cl-ai-b__cta" data-cl-ai-cta>
-    <span data-cl-ai-cta-label>{{ cta_label | default: 'ADD TO CART' }}</span>
-    <span class="cl-ai-b__cta-price"> · <span data-cl-ai-cta-price>{{ price_display | default: product.price | money }}</span></span>
+    <span data-cl-ai-cta-label>{{ cta_label | default: cfg.cta_label | default: 'ADD TO CART' }}</span>
+    {%- unless show_price == false -%}<span class="cl-ai-b__cta-price"> · <span data-cl-ai-cta-price>{{ price_display | default: product.price | money }}</span></span>{%- endunless -%}
   </button>
+  </div>
 {% endform %}

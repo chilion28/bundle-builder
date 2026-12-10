@@ -3,14 +3,25 @@
   check. One of the split customizer blocks. Place anywhere in GemPages:
       {% render 'cl-customizer-upload' %}
   REQUIRES {% render 'cl-customizer-bootstrap' %} once on the same page.
-  Optional params: upload_step, upload_title, upload_note, show_prompt_tip,
-                   qc_step, qc_title.
+  Presentation params: show_heading, heading/upload_title, heading_tag,
+  show_step_badge, step_badge/upload_step, show_description, description,
+  custom_class, include_quality_check. The quality check remains included by
+  default for backwards compatibility. Set include_quality_check: false and
+  render cl-customizer-quality-check separately for modular GemPages layouts.
 {%- endcomment -%}
-<div class="cl-ai cl-ai--block cl-ai__step">
+{%- assign cfg = product.metafields.custom.customizer_config.value -%}
+{%- assign cl_upload_heading = heading | default: upload_title | default: cfg.upload_title | default: 'UPLOAD YOUR AI ARTWORK' -%}
+{%- assign cl_upload_tag = heading_tag | default: 'h2' -%}
+{%- assign cl_upload_step = upload_step | default: 2 -%}
+{%- unless cl_upload_tag == 'h2' or cl_upload_tag == 'h3' or cl_upload_tag == 'h4' -%}{%- assign cl_upload_tag = 'h2' -%}{%- endunless -%}
+<div class="cl-ai cl-ai--block cl-ai__step{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}" data-cl-customizer-block="upload">
+  {%- unless show_heading == false and show_step_badge == false -%}
   <div class="cl-ai__step-head">
-    <span class="cl-ai__step-num">STEP {{ upload_step | default: 2 }}</span>
-    <h2 class="cl-ai__step-title">{{ upload_title | default: 'UPLOAD YOUR AI ARTWORK' }}</h2>
+    {%- unless show_step_badge == false -%}<span class="cl-ai__step-num">{% if step_badge != blank %}{{ step_badge }}{% else %}STEP {{ cl_upload_step }}{% endif %}</span>{%- endunless -%}
+    {%- unless show_heading == false -%}<{{ cl_upload_tag }} class="cl-ai__step-title">{{ cl_upload_heading }}</{{ cl_upload_tag }}>{%- endunless -%}
   </div>
+  {%- endunless -%}
+  {%- if show_description != false and description != blank -%}<p class="cl-ai-b__description">{{ description }}</p>{%- endif -%}
 
   <input type="file" class="cl-ai-b__file" data-cl-ai-file
          accept="image/png,image/jpeg,image/webp" multiple hidden>
@@ -38,26 +49,13 @@
   </div>
 </div>
 
-{%- comment -%} PRINT QUALITY CHECK — appears automatically after an upload passes. {%- endcomment -%}
-<div class="cl-ai__step cl-ai-b__qc" data-cl-ai-qc hidden>
-  <div class="cl-ai__step-head">
-    <span class="cl-ai__step-num">STEP {{ qc_step | default: 3 }}</span>
-    <h2 class="cl-ai__step-title">{{ qc_title | default: 'PRINT QUALITY CHECK' }}</h2>
-  </div>
-
-  <div class="cl-ai-b__qc-body">
-    <img class="cl-ai-b__qc-thumb" data-cl-ai-qc-thumb alt="Artwork being checked">
-    <ul class="cl-ai-b__qc-list" role="list">
-      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="resolution"></span> Resolution <b data-cl-ai-qc-resolution>—</b></li>
-      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="margins"></span> Safe Margins <b data-cl-ai-qc-margins>—</b></li>
-      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="quality"></span> Print Quality <b data-cl-ai-qc-quality>—</b></li>
-      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="filetype"></span> File Type <b data-cl-ai-qc-filetype>—</b></li>
-    </ul>
-  </div>
-
-  <div class="cl-ai-b__qc-verdict" data-cl-ai-qc-verdict hidden>
-    <span class="cl-ai-b__qc-check" aria-hidden="true">✓</span>
-    <strong data-cl-ai-qc-verdict-title>READY TO PRINT!</strong>
-    <span data-cl-ai-qc-verdict-text>Your artwork looks great. Add to cart when you're ready.</span>
-  </div>
-</div>
+{%- unless include_quality_check == false -%}
+  {% render 'cl-customizer-quality-check',
+    show_heading: show_qc_heading,
+    heading: qc_title,
+    heading_tag: qc_heading_tag,
+    show_step_badge: show_qc_step_badge,
+    step_badge: qc_step_badge,
+    step: qc_step
+  %}
+{%- endunless -%}

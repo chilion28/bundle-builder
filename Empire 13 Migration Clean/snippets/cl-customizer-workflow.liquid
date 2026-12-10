@@ -1,0 +1,280 @@
+{%- comment -%}
+  cl-customizer-workflow — state-aware GemPages layout controller.
+
+  GemPages classes:
+    cl-wf-upload, cl-wf-workspace, cl-wf-ai, cl-wf-preview, cl-wf-config
+
+  Render once after the modular customizer blocks.
+{%- endcomment -%}
+{%- assign cl_ai_main = ai_main_width | default: 65 | plus: 0 -%}
+{%- assign cl_ai_preview = ai_preview_width | default: 35 | plus: 0 -%}
+{%- assign cl_cfg_preview = configure_preview_width | default: 42 | plus: 0 -%}
+{%- assign cl_cfg_options = configure_options_width | default: 58 | plus: 0 -%}
+{%- assign cl_gap = desktop_gap | default: 32 | plus: 0 -%}
+{%- assign cl_max_width = workspace_max_width | default: 1320 | plus: 0 -%}
+{%- assign cl_sticky_offset = sticky_offset | default: 110 | plus: 0 -%}
+{%- assign cl_mobile = mobile_breakpoint | default: 767 | plus: 0 -%}
+{%- assign cl_ai_display = ai_display | default: 'inline' -%}
+{%- assign cl_ai_modal_width = ai_modal_max_width | default: 1180 | plus: 0 -%}
+
+<div data-cl-workflow-settings
+     data-ai-main="{{ cl_ai_main }}"
+     data-ai-preview="{{ cl_ai_preview }}"
+     data-config-preview="{{ cl_cfg_preview }}"
+     data-config-options="{{ cl_cfg_options }}"
+     data-gap="{{ cl_gap }}"
+     data-max-width="{{ cl_max_width }}"
+     data-sticky-offset="{{ cl_sticky_offset }}"
+     data-collapse-upload="{% if collapse_upload == false %}false{% else %}true{% endif %}"
+     data-sticky-preview="{% if sticky_preview == false %}false{% else %}true{% endif %}"
+     data-sticky-purchase="{% if sticky_purchase_bar == false %}false{% else %}true{% endif %}"
+     data-ai-display="{{ cl_ai_display | escape }}"
+     data-ai-modal-heading="{{ ai_modal_heading | default: 'Enhance Your Image with AI' | escape }}"
+     data-ai-modal-width="{{ cl_ai_modal_width }}"
+     data-ai-modal-close-selection="{% if ai_modal_close_after_selection == false %}false{% else %}true{% endif %}"
+     data-mobile="{{ cl_mobile }}"
+     hidden></div>
+
+<style>
+  html[data-cl-workflow-state="upload"] .cl-wf-workspace{display:none!important}
+  html[data-cl-workflow-state="decision"] .cl-wf-grid-config,
+  html[data-cl-workflow-state="ai"] .cl-wf-grid-config{display:none!important}
+  html[data-cl-workflow-state="configure"] .cl-wf-grid-ai{display:none!important}
+  html[data-cl-workflow-collapse="true"][data-cl-workflow-state="decision"] .cl-wf-upload,
+  html[data-cl-workflow-collapse="true"][data-cl-workflow-state="ai"] .cl-wf-upload,
+  html[data-cl-workflow-collapse="true"][data-cl-workflow-state="configure"] .cl-wf-upload{display:none!important}
+
+  .cl-wf-grid-target{display:grid!important;align-items:start!important;gap:var(--cl-wf-gap,32px)!important;width:min(100%,var(--cl-wf-max-width,1320px))!important;max-width:var(--cl-wf-max-width,1320px)!important;margin-inline:auto!important}
+  html[data-cl-workflow-state="decision"] .cl-wf-grid-target,
+  html[data-cl-workflow-state="ai"] .cl-wf-grid-target{grid-template-columns:minmax(0,var(--cl-wf-ai-main,65fr)) minmax(280px,var(--cl-wf-ai-preview,35fr))!important}
+  html[data-cl-workflow-state="configure"] .cl-wf-grid-target{grid-template-columns:minmax(300px,var(--cl-wf-config-preview,42fr)) minmax(0,var(--cl-wf-config-options,58fr))!important}
+  .cl-wf-grid-target>.cl-wf-grid-ai{grid-column:1!important}
+  .cl-wf-grid-target>.cl-wf-grid-preview{grid-column:2!important}
+  html[data-cl-workflow-state="configure"] .cl-wf-grid-target>.cl-wf-grid-preview{grid-column:1!important}
+  .cl-wf-grid-target>.cl-wf-grid-config{grid-column:2!important}
+
+  html[data-cl-workflow-sticky-preview="true"] .cl-wf-preview{position:sticky!important;top:var(--cl-wf-sticky-offset,110px)!important;align-self:start!important}
+
+  .cl-wf-purchase-bar{position:fixed;z-index:9998;left:50%;bottom:16px;transform:translateX(-50%);display:none;align-items:center;gap:18px;width:min(920px,calc(100% - 32px));padding:12px 14px 12px 20px;border:1px solid #dce5ee;border-radius:16px;background:rgba(255,255,255,.97);box-shadow:0 12px 35px rgba(18,35,52,.18);backdrop-filter:blur(10px);font-family:inherit;color:#17221b}
+  html[data-cl-workflow-state="configure"][data-cl-workflow-sticky-purchase="true"] .cl-wf-purchase-bar[data-cl-wf-fallback-visible="true"]{display:flex}
+  .cl-wf-purchase-bar__summary{display:flex;align-items:center;gap:22px;flex:1 1 auto;min-width:0}
+  .cl-wf-purchase-bar__item{display:flex;flex-direction:column;line-height:1.2}
+  .cl-wf-purchase-bar__label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#738091}
+  .cl-wf-purchase-bar__value{font-size:18px;font-weight:800;white-space:nowrap}
+  .cl-wf-purchase-bar__button{appearance:none;border:0;border-radius:11px;background:#08a4e6;color:#fff;font:inherit;font-size:16px;font-weight:800;padding:14px 30px;cursor:pointer;white-space:nowrap}
+  .cl-wf-purchase-bar__button:disabled{opacity:.5;cursor:not-allowed}
+  html[data-cl-workflow-state="configure"][data-cl-workflow-sticky-purchase="true"][data-cl-workflow-fallback-visible="true"] body{padding-bottom:92px!important}
+
+  .cl-wf-ai-modal{position:fixed;z-index:10020;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(12,20,29,.68);backdrop-filter:blur(4px)}
+  .cl-wf-ai-modal.is-open{display:flex}
+  .cl-wf-ai-modal__dialog{display:flex;flex-direction:column;width:min(100%,var(--cl-wf-ai-modal-width,1180px));max-height:92vh;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+  .cl-wf-ai-modal__header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:0 0 auto;padding:18px 22px;border-bottom:1px solid #e5e9ef;background:#fff}
+  .cl-wf-ai-modal__title{margin:0;font-size:21px;line-height:1.25;font-weight:800;color:#17221b}
+  .cl-wf-ai-modal__close{appearance:none;border:0;border-radius:999px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:#eef1f4;color:#17221b;font:inherit;font-size:25px;line-height:1;cursor:pointer}
+  .cl-wf-ai-modal__body{flex:1 1 auto;min-height:0;overflow:auto;padding:22px}
+  .cl-wf-ai-modal__mount,.cl-wf-ai-modal__mount .ai-image-studio{width:100%!important;max-width:100%!important}
+  html[data-cl-ai-modal-open="true"] body{overflow:hidden!important}
+
+  @media(max-width:{{ cl_mobile }}px){
+    .cl-wf-grid-target{display:block!important;grid-template-columns:none!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding-left:0!important;padding-right:0!important}
+    .cl-wf-grid-target>.cl-wf-grid-ai,
+    .cl-wf-grid-target>.cl-wf-grid-preview,
+    .cl-wf-grid-target>.cl-wf-grid-config{display:block!important;grid-column:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+    html[data-cl-workflow-state="decision"] .cl-wf-grid-config,
+    html[data-cl-workflow-state="ai"] .cl-wf-grid-config,
+    html[data-cl-workflow-state="configure"] .cl-wf-grid-ai{display:none!important}
+    .cl-wf-ai,.cl-wf-preview,.cl-wf-config{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+    .cl-wf-ai .cl-ai-step2{width:100%!important;max-width:100%!important;min-width:0!important;padding:16px!important;box-sizing:border-box!important}
+    .cl-wf-ai .cl-ai-step2__file{flex-wrap:wrap!important}
+    .cl-wf-ai .cl-ai-step2__replace{margin-left:auto!important}
+    .cl-wf-ai .cl-ai-step2__choice--asis{flex-direction:column!important;align-items:stretch!important}
+    .cl-wf-ai .cl-ai-step2__btn--dark{width:100%!important}
+    html[data-cl-workflow-sticky-preview="true"] .cl-wf-preview{position:static!important;top:auto!important}
+    .cl-wf-preview .cl-ai-b__qc-body{display:block!important;padding:12px!important}
+    .cl-wf-preview .cl-ai-b__qc-thumb{display:block!important;width:100%!important;height:auto!important;max-height:180px!important;margin:0 0 12px!important;object-fit:cover!important}
+    .cl-wf-preview .cl-ai-b__qc-list{width:100%!important;gap:8px!important}
+    .cl-wf-preview .cl-ai-b__qc-list li{display:grid!important;grid-template-columns:18px minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important}
+    .cl-wf-preview .cl-ai-b__qc-list b{margin-left:0!important;text-align:right!important;overflow-wrap:anywhere!important}
+    .cl-wf-preview .cl-ai-b__qc-verdict{padding:18px 14px!important;text-align:center!important}
+    .cl-wf-config .cl-ai-b__row{min-width:0!important}
+    .cl-wf-config .cl-ai-b__row-info{min-width:0!important}
+    .cl-wf-config .cl-ai-b__row-name{overflow-wrap:anywhere!important}
+    .cl-wf-config .cl-ai-b__row-qty{flex:0 0 auto!important}
+    .cl-wf-purchase-bar{bottom:8px;width:calc(100% - 12px);padding:8px;gap:7px;border-radius:13px;min-width:0}
+    .cl-wf-purchase-bar__summary{flex:0 1 auto;gap:10px;padding-left:4px;min-width:0}
+    .cl-wf-purchase-bar__item--unit{display:none}
+    .cl-wf-purchase-bar__label{font-size:9px}
+    .cl-wf-purchase-bar__value{font-size:14px}
+    .cl-wf-purchase-bar__button{flex:1 1 auto;min-width:0;max-width:55%;font-size:12px;padding:12px 8px;overflow:hidden;text-overflow:ellipsis}
+    html[data-cl-workflow-fallback-visible="true"] #gorgias-chat-container,
+    html[data-cl-ai-modal-open="true"] #gorgias-chat-container{display:none!important}
+    .cl-wf-ai-modal{width:100%;height:100dvh;min-height:0;padding:0;overflow:hidden;box-sizing:border-box}
+    .cl-wf-ai-modal__dialog{width:90%;max-width:90%;height:94dvh;min-height:0;max-height:94dvh;border-radius:14px;box-sizing:border-box}
+    .cl-wf-ai-modal__header{padding:14px 16px}
+    .cl-wf-ai-modal__body{height:100%;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:14px;box-sizing:border-box}
+  }
+  @supports not (height:100dvh){
+    @media(max-width:{{ cl_mobile }}px){.cl-wf-ai-modal{height:100vh}}
+  }
+</style>
+
+<script>
+(function(){
+  if(window.__clWorkflowBooted)return;window.__clWorkflowBooted=true;
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn()}
+  ready(function(){
+    var settings=document.querySelector('[data-cl-workflow-settings]');
+    if(!settings)return;
+    var html=document.documentElement;
+    var workspace=document.querySelector('.cl-wf-workspace');
+    var ai=document.querySelector('.cl-wf-ai');
+    var preview=document.querySelector('.cl-wf-preview');
+    var config=document.querySelector('.cl-wf-config');
+    if(!workspace||!ai||!preview||!config)return;
+
+    function lowestCommonAncestor(nodes){
+      var p=nodes[0];
+      while(p&&p!==document.body){if(nodes.every(function(n){return p.contains(n)}))return p;p=p.parentElement}
+      return workspace;
+    }
+    function branch(parent,node){var n=node;while(n&&n.parentElement!==parent)n=n.parentElement;return n||node}
+    var grid=lowestCommonAncestor([ai,preview,config]);
+    var aiItem=branch(grid,ai),previewItem=branch(grid,preview),configItem=branch(grid,config);
+    grid.classList.add('cl-wf-grid-target');
+    aiItem.classList.add('cl-wf-grid-ai');previewItem.classList.add('cl-wf-grid-preview');configItem.classList.add('cl-wf-grid-config');
+
+    grid.style.setProperty('--cl-wf-gap',(settings.dataset.gap||32)+'px');
+    grid.style.setProperty('--cl-wf-max-width',(settings.dataset.maxWidth||1320)+'px');
+    grid.style.setProperty('--cl-wf-ai-main',(settings.dataset.aiMain||65)+'fr');
+    grid.style.setProperty('--cl-wf-ai-preview',(settings.dataset.aiPreview||35)+'fr');
+    grid.style.setProperty('--cl-wf-config-preview',(settings.dataset.configPreview||42)+'fr');
+    grid.style.setProperty('--cl-wf-config-options',(settings.dataset.configOptions||58)+'fr');
+    html.style.setProperty('--cl-wf-sticky-offset',(settings.dataset.stickyOffset||110)+'px');
+    html.dataset.clWorkflowCollapse=settings.dataset.collapseUpload;
+    html.dataset.clWorkflowStickyPreview=settings.dataset.stickyPreview;
+    html.dataset.clWorkflowStickyPurchase=settings.dataset.stickyPurchase;
+
+    var modal=null,modalMount=null,lastModalFocus=null;
+    if(settings.dataset.aiDisplay==='modal'){
+      modal=document.createElement('div');
+      modal.className='cl-wf-ai-modal';
+      modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-hidden','true');
+      modal.style.setProperty('--cl-wf-ai-modal-width',(settings.dataset.aiModalWidth||1180)+'px');
+      modal.innerHTML='<div class="cl-wf-ai-modal__dialog" role="document"><div class="cl-wf-ai-modal__header"><h2 class="cl-wf-ai-modal__title"></h2><button type="button" class="cl-wf-ai-modal__close" data-cl-wf-ai-close aria-label="Close AI Studio">&times;</button></div><div class="cl-wf-ai-modal__body"><div class="cl-wf-ai-modal__mount" data-cl-ai-modal-mount></div></div></div>';
+      modal.querySelector('.cl-wf-ai-modal__title').textContent=settings.dataset.aiModalHeading||'Enhance Your Image with AI';
+      modalMount=modal.querySelector('[data-cl-ai-modal-mount]');
+      document.body.appendChild(modal);
+    }
+    function openAiModal(trigger){
+      if(!modal)return;
+      lastModalFocus=trigger||document.activeElement;
+      modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');html.dataset.clAiModalOpen='true';
+      setTimeout(function(){var close=modal.querySelector('[data-cl-wf-ai-close]');if(close)close.focus()},0);
+    }
+    function closeAiModal(){
+      if(!modal)return;
+      modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');delete html.dataset.clAiModalOpen;
+      releasePageScrollIfClear();
+      if(lastModalFocus&&lastModalFocus.focus)try{lastModalFocus.focus()}catch(e){}
+    }
+    function releasePageScrollIfClear(){
+      var editor=document.querySelector('[data-cl-ai-editor]');
+      var editorOpen=editor&&!editor.hidden;
+      var aiOpen=modal&&modal.classList.contains('is-open');
+      if(editorOpen||aiOpen)return;
+      document.body.classList.remove('cl-ai-editor-open');
+      if(document.body.style.overflow==='hidden')document.body.style.overflow='';
+      if(html.style.overflow==='hidden')html.style.overflow='';
+      delete html.dataset.clAiModalOpen;
+    }
+
+    function setState(state){
+      if(!state||html.dataset.clWorkflowState===state)return;
+      html.dataset.clWorkflowState=state;
+      document.dispatchEvent(new CustomEvent('cl:workflow:state',{detail:{state:state}}));
+    }
+
+    var art=document.querySelector('[data-cl-ai-prop-art]');
+    var step2=document.querySelector('[data-cl-ai-step2]');
+    function infer(){
+      var studio=document.querySelector('.ai-image-studio');
+      if(studio&&!studio.classList.contains('cl-ai-studio-hidden')&&step2&&!step2.hidden)return'ai';
+      if(step2&&!step2.hidden)return'decision';
+      if(art&&art.value)return'configure';
+      return'upload';
+    }
+    setState(infer());
+
+    document.addEventListener('change',function(e){if(e.target&&e.target.matches('[data-cl-ai-file]')&&e.target.files&&e.target.files.length)setState('decision')});
+    document.addEventListener('drop',function(e){if(e.target&&e.target.closest&&e.target.closest('[data-cl-ai-drop]')&&e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)setState('decision')});
+    document.addEventListener('cl:image:enhance',function(e){if(modal)openAiModal();else setState('ai')});
+    document.addEventListener('click',function(e){
+      if(!e.target||!e.target.closest)return;
+      var enhance=e.target.closest('[data-cl-ai-step2-enhance],[data-cl-ai-enhance]');
+      if(enhance){if(modal)openAiModal(enhance);else setState('ai')}
+      if(e.target.closest('[data-cl-wf-ai-close]'))closeAiModal();
+      if(modal&&e.target===modal)closeAiModal();
+      if(e.target.closest('[data-cl-ai-ed-confirm]'))setTimeout(function(){setState('configure')},80);
+    });
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal&&modal.classList.contains('is-open'))closeAiModal()});
+    document.addEventListener('cl:ai-image:selected',function(){if(modal&&settings.dataset.aiModalCloseSelection!=='false')closeAiModal()});
+    document.addEventListener('cl:artwork-editor:cancelled',function(e){
+      setState(e.detail&&e.detail.returnState||'decision');
+    });
+
+    var originalCta=document.querySelector('[data-cl-ai-cta]');
+    var qty=document.querySelector('[data-cl-ai-price-qty]');
+    var unit=document.querySelector('[data-cl-ai-price-unit]');
+    var subtotal=document.querySelector('[data-cl-ai-price-sub]');
+    if(settings.dataset.stickyPurchase==='true'&&originalCta){
+      var bar=document.createElement('div');bar.className='cl-wf-purchase-bar';bar.setAttribute('aria-label','Order summary and add to cart');
+      bar.dataset.clWfFallbackVisible='false';
+      bar.innerHTML='<div class="cl-wf-purchase-bar__summary"><span class="cl-wf-purchase-bar__item"><span class="cl-wf-purchase-bar__label">Selected</span><span class="cl-wf-purchase-bar__value"><b data-cl-wf-qty>0</b> hats</span></span><span class="cl-wf-purchase-bar__item cl-wf-purchase-bar__item--unit"><span class="cl-wf-purchase-bar__label">Price each</span><span class="cl-wf-purchase-bar__value" data-cl-wf-unit>$0.00</span></span><span class="cl-wf-purchase-bar__item"><span class="cl-wf-purchase-bar__label">Subtotal</span><span class="cl-wf-purchase-bar__value" data-cl-wf-sub>$0.00</span></span></div><button type="button" class="cl-wf-purchase-bar__button" data-cl-wf-atc>Add to cart</button>';
+      document.body.appendChild(bar);
+      var bQty=bar.querySelector('[data-cl-wf-qty]'),bUnit=bar.querySelector('[data-cl-wf-unit]'),bSub=bar.querySelector('[data-cl-wf-sub]'),bAtc=bar.querySelector('[data-cl-wf-atc]');
+      function syncBar(){
+        if(bQty&&qty&&bQty.textContent!==qty.textContent)bQty.textContent=qty.textContent;
+        if(bUnit&&unit&&bUnit.textContent!==unit.textContent)bUnit.textContent=unit.textContent;
+        if(bSub&&subtotal&&bSub.textContent!==subtotal.textContent)bSub.textContent=subtotal.textContent;
+        if(bAtc.disabled!==originalCta.disabled)bAtc.disabled=originalCta.disabled;
+        var label=originalCta.querySelector('[data-cl-ai-cta-label]');var price=originalCta.querySelector('[data-cl-ai-cta-price]');
+        var nextLabel=(label?label.textContent:'Add to cart')+(price&&price.textContent?' · '+price.textContent:'');
+        if(bAtc.textContent!==nextLabel)bAtc.textContent=nextLabel;
+      }
+      bAtc.addEventListener('click',function(){originalCta.click()});
+      function syncChatVisibility(){
+        var hide=window.matchMedia('(max-width:'+(settings.dataset.mobile||767)+'px)').matches&&bar.dataset.clWfFallbackVisible==='true';
+        document.querySelectorAll('#gorgias-chat-container,[data-gorgias-chat-container],iframe[src*="gorgias.chat"],iframe[title*="Gorgias"]').forEach(function(node){
+          var target=node.id==='gorgias-chat-container'||node.hasAttribute('data-gorgias-chat-container')?node:(node.parentElement||node);
+          if(hide){if(!target.hasAttribute('data-cl-wf-chat-display'))target.setAttribute('data-cl-wf-chat-display',target.style.display||'');target.style.setProperty('display','none','important')}
+          else if(target.hasAttribute('data-cl-wf-chat-display')){var prior=target.getAttribute('data-cl-wf-chat-display');target.style.removeProperty('display');if(prior)target.style.display=prior;target.removeAttribute('data-cl-wf-chat-display')}
+        });
+      }
+      new MutationObserver(function(){syncBar();syncChatVisibility()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled']});
+      function syncBarVisibility(){
+        var rect=originalCta.getBoundingClientRect();
+        var visible=rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight;
+        bar.dataset.clWfFallbackVisible=visible?'false':'true';
+        html.dataset.clWorkflowFallbackVisible=visible?'false':'true';
+        syncChatVisibility();
+      }
+      if('IntersectionObserver'in window){
+        new IntersectionObserver(function(entries){
+          var entry=entries[0];
+          var fallback=entry&&entry.isIntersecting?'false':'true';
+          bar.dataset.clWfFallbackVisible=fallback;
+          html.dataset.clWorkflowFallbackVisible=fallback;
+          syncChatVisibility();
+        },{threshold:.15}).observe(originalCta);
+      }else{
+        window.addEventListener('scroll',syncBarVisibility,{passive:true});
+        window.addEventListener('resize',syncBarVisibility);
+      }
+      syncBarVisibility();
+      syncBar();
+    }
+
+    var checks=0,timer=setInterval(function(){checks++;var next=infer();if(next!=='upload'||html.dataset.clWorkflowState==='upload')setState(next);if(checks>30)clearInterval(timer)},250);
+  });
+})();
+</script>

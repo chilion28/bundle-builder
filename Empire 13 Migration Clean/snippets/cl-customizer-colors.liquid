@@ -6,6 +6,8 @@
   Multi-variant products show the colour + quantity grid; single-variant products
   (pass show_variants: false) show a simple −/+ quantity stepper instead.
   Reads the product's Color option.
+  Presentation params: show_heading, heading, heading_tag, show_description,
+  description, show_labels, colors_label, quantity_label, custom_class.
 {%- endcomment -%}
 {%- assign color_opt = null -%}
 {%- for opt in product.options_with_values -%}
@@ -13,7 +15,13 @@
   {%- if dn contains 'color' or dn contains 'colour' -%}{%- assign color_opt = opt -%}{%- endif -%}
 {%- endfor -%}
 
-<div class="cl-ai cl-ai--block">
+{%- assign cfg = product.metafields.custom.customizer_config.value -%}
+{%- assign cl_colors_tag = heading_tag | default: 'h3' -%}
+{%- assign cl_colors_heading = heading | default: cfg.customize_title | default: 'Choose your options' -%}
+{%- unless cl_colors_tag == 'h2' or cl_colors_tag == 'h3' or cl_colors_tag == 'h4' -%}{%- assign cl_colors_tag = 'h3' -%}{%- endunless -%}
+<div class="cl-ai cl-ai--block{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}" data-cl-customizer-block="colors">
+{%- if show_heading == true -%}<{{ cl_colors_tag }} class="cl-ai__step-title">{{ cl_colors_heading }}</{{ cl_colors_tag }}>{%- endif -%}
+{%- if show_description != false and description != blank -%}<p class="cl-ai-b__description">{{ description }}</p>{%- endif -%}
 {%- if show_variants != false -%}
 
 {%- comment -%} Colour swatches — hidden data layer for the per-colour images; the
@@ -53,14 +61,14 @@
 
 {%- comment -%} Choose colours & quantities — rows built by JS from the swatches. {%- endcomment -%}
 <div class="cl-ai-b__field">
-  <label class="cl-ai-b__label">Choose colours &amp; quantities</label>
+  {%- unless show_labels == false -%}<label class="cl-ai-b__label">{{ colors_label | default: 'Choose colours & quantities' }}</label>{%- endunless -%}
   <div class="cl-ai-b__grid" data-cl-ai-grid role="group" aria-label="Colours and quantities"></div>
 </div>
 
 {%- else -%}
 {%- comment -%} Single-variant: a −/+ quantity stepper (JS SIMPLE-add path). {%- endcomment -%}
 <div class="cl-ai-b__field">
-  <label class="cl-ai-b__label">Quantity</label>
+  {%- unless show_labels == false -%}<label class="cl-ai-b__label">{{ quantity_label | default: 'Quantity' }}</label>{%- endunless -%}
   <div class="cl-ai-b__qty">
     <button type="button" class="cl-ai-b__qty-btn" data-cl-ai-simple-minus aria-label="Decrease quantity">−</button>
     <input class="cl-ai-b__qty-input" id="cl-ai-simple-qty" type="text" inputmode="numeric"

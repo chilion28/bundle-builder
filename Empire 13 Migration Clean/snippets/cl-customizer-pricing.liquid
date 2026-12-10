@@ -12,20 +12,27 @@
     [data-cl-ai-price-sub]  — discounted subtotal
     [data-cl-ai-price-next] — the upsell bar ("Order N more … $X each" / "You saved …")
   Styling lives in cl-ai-hat-ai.css (.cl-ai-b__pricing / .cl-ai-b__pr-*).
+  Presentation params: show_heading (default false), heading, heading_tag,
+  show_description, description, show_labels, selected_label,
+  price_each_label, subtotal_label, item_plural, custom_class.
 {%- endcomment -%}
-<div class="cl-ai cl-ai--block">
+{%- assign cl_pricing_tag = heading_tag | default: 'h3' -%}
+{%- unless cl_pricing_tag == 'h2' or cl_pricing_tag == 'h3' or cl_pricing_tag == 'h4' -%}{%- assign cl_pricing_tag = 'h3' -%}{%- endunless -%}
+<div class="cl-ai cl-ai--block{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}" data-cl-customizer-block="pricing">
+  {%- if show_heading == true -%}<{{ cl_pricing_tag }} class="cl-ai__step-title">{{ heading | default: 'Order summary' }}</{{ cl_pricing_tag }}>{%- endif -%}
+  {%- if show_description != false and description != blank -%}<p class="cl-ai-b__description">{{ description }}</p>{%- endif -%}
   <div class="cl-ai-b__pricing">
     <div class="cl-ai-b__pr-row cl-ai-b__pr-row--rule">
-      <span class="cl-ai-b__pr-k">Selected</span>
-      <span class="cl-ai-b__pr-sel"><b data-cl-ai-price-qty>0</b> hats</span>
+      {%- unless show_labels == false -%}<span class="cl-ai-b__pr-k">{{ selected_label | default: 'Selected' }}</span>{%- endunless -%}
+      <span class="cl-ai-b__pr-sel"><b data-cl-ai-price-qty>0</b> {{ item_plural | default: 'hats' }}</span>
     </div>
     <div class="cl-ai-b__pr-row cl-ai-b__pr-row--rule">
-      <span class="cl-ai-b__pr-k">Price each</span>
+      {%- unless show_labels == false -%}<span class="cl-ai-b__pr-k">{{ price_each_label | default: 'Price each' }}</span>{%- endunless -%}
       <span class="cl-ai-b__pr-unit" data-cl-ai-price-unit>$0.00</span>
     </div>
     <div class="cl-ai-b__pr-next" data-cl-ai-price-next></div>
     <div class="cl-ai-b__pr-row cl-ai-b__pr-row--top">
-      <span class="cl-ai-b__pr-k cl-ai-b__pr-k--sub">Subtotal</span>
+      {%- unless show_labels == false -%}<span class="cl-ai-b__pr-k cl-ai-b__pr-k--sub">{{ subtotal_label | default: 'Subtotal' }}</span>{%- endunless -%}
       <span class="cl-ai-b__pr-sub" data-cl-ai-price-sub>$0.00</span>
     </div>
   </div>

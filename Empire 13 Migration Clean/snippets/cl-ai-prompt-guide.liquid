@@ -25,6 +25,9 @@
     .cl-ai-pg .cl-ai-pg__copy.is-done{background:#1a7f45}
     .cl-ai-pg .cl-ai-pg__box{margin:0;white-space:pre-wrap;word-break:break-word;background:#f7f9fb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1a1f26}
     .cl-ai-pg .cl-ai-pg__hint{margin:9px 2px 0;font-size:12.5px;color:#6b7280;font-style:italic}
+    @media(max-width:600px){
+      .cl-ai-pg .cl-ai-pg__copy{width:100%;justify-content:center}
+    }
   </style>
 
   <div class="cl-ai-pg__head">
@@ -32,30 +35,22 @@
     <button type="button" class="cl-ai-pg__copy" data-cl-ai-pg-copy><span data-cl-ai-pg-copy-label>COPY PROMPT</span> ⧉</button>
   </div>
 
-  <pre class="cl-ai-pg__box" data-cl-ai-pg-text>{{ prompt_text | default: 'Create artwork for a custom patch.
+  <pre class="cl-ai-pg__box" data-cl-ai-pg-text>{{ prompt_text | default: 'Create print-ready artwork for a custom hat patch.
 
-IMPORTANT — image size:
-Make a WIDE LANDSCAPE image, about 1792 x 1024 pixels (roughly 16:9).
-Fill the ENTIRE rectangle, edge to edge. Do NOT make a square image.
+Keep the complete main subject centered within the middle 60% of the canvas. Leave generous safe space above, below, and on both sides. Keep faces, text, logos, and every important detail away from all outer edges and corners.
 
-Make a normal, full-bleed RECTANGULAR image (like a poster or photo).
-It is NOT a badge, sticker, or shaped patch — do not draw the patch outline.
-The artwork must completely fill the whole rectangle, edge to edge.
-DO NOT include:
-- Any text, words, letters, numbers, titles, or captions
-- A hexagon, circle, oval, or any patch/badge shape or outline
-- Stitching
-- Embroidery texture
-- Leather texture
-- Borders
-- Mockups
-- Shadows
-- White frames or empty margins
+Extend the background or supporting artwork all the way to every edge so the image can be cropped without producing white space or empty margins. Use a balanced composition, bold readable shapes, strong contrast, and details that remain clear when printed at the small size of a hat patch.
 
-Keep the main subject centered.
-Leave a 10% safe margin.
-Use bold shapes and strong contrast.
-Avoid tiny details.
+Create only the flat finished artwork. Do NOT include:
+- A hat or product mockup
+- A patch, badge, sticker, or patch-shaped outline
+- A circle, square, rectangle, or hexagon frame
+- Stitching, mounting holes, embroidery, or leather texture
+- Borders, drop shadows, white frames, or empty margins
+- Tiny details that will disappear when printed
+
+Do not add words, letters, numbers, titles, or captions unless they are specifically requested. If wording is requested, keep it short, bold, centered, and well inside the safe area.
+
 Now create:' }}</pre>
 
   <p class="cl-ai-pg__hint">↳ {{ hint | default: 'Add your idea after “Now create:”, generate, then upload the result above.' }}</p>

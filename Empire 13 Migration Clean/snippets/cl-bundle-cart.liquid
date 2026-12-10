@@ -194,6 +194,19 @@
 .cl-pack-remove-button:disabled { opacity: .55; cursor: wait; }
 .cl-pack-cart-notice .cl-pack-remove-button:hover { color: #8a1a12; }
 .amp-cart__cart-lines .cl-pack-edit-hint { max-width: 92%; margin: 12px auto; }
+.cl-amp-customizer-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin: 8px 0 2px;
+  color: #168bd2 !important;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-decoration: none !important;
+}
+.cl-amp-customizer-edit:hover { color: #0872b5 !important; text-decoration: underline !important; }
 </style>
 {%- assign cl_pack_entries = '' -%}
 {%- for collection in collections -%}
@@ -478,20 +491,61 @@ function decorateAmpBundleCartFromCart(cart) {
   if (!lineEls.length) return;
 
   document.querySelectorAll('.cl-amp-bundle-header').forEach(function (el) { el.remove(); });
+  document.querySelectorAll('.cl-amp-customizer-edit').forEach(function (el) { el.remove(); });
   lineEls.forEach(function (el) {
   el.classList.remove('cl-amp-bundle-line', 'cl-amp-free-gift-line', 'cl-free-gift-cart-line');
   delete el.dataset.clCollection;
   delete el.dataset.clPackName;
   delete el.dataset.clBuilderUrl;
   delete el.dataset.clBundleId;
+  delete el.dataset.clCustomizerEditUrl;
 });
 
   var lastBundleId = null;
+  var seenCustomizerBatches = {};
 
   lineEls.forEach(function (el, i) {
     var item = cart.items[i];
     var props = (item && item.properties) || {};
     var bundleId = props._bundle_id;
+
+    // AMP owns the drawer markup, so add the customizer edit link after it has
+    // rendered and correlate lines with /cart.js by index (the same stable mapping
+    // used by our bundle and milestone decorations). One link per customizer batch:
+    // editing it restores/replaces every line that was added together.
+    var customBatch = props._cl_batch;
+    var handle = item && item.handle || '';
+    if (!handle && item && item.url) {
+      var match = String(item.url).match(/\/products\/([^?/#]+)/);
+      handle = match ? match[1] : '';
+    }
+    if (item && customBatch && handle) {
+      var editUrl = '/products/' + encodeURIComponent(handle) + '?cl_edit=' + encodeURIComponent(customBatch);
+      el.dataset.clCustomizerEditUrl = editUrl;
+
+      // AMP normally links the title/image to the plain product variant. Keep
+      // those familiar navigation targets, but send customized items back into
+      // their saved design session instead.
+      var title = el.querySelector('.amp-cart__cart-line-title');
+      var titleLink = title && (title.matches('a') ? title : title.querySelector('a'));
+      if (titleLink) titleLink.href = editUrl;
+      var image = el.querySelector('.amp-cart__cart-line-image');
+      var imageLink = image && (image.matches('a') ? image : image.querySelector('a'));
+      if (imageLink) imageLink.href = editUrl;
+    }
+
+    if (item && customBatch && handle && !seenCustomizerBatches[customBatch]) {
+      seenCustomizerBatches[customBatch] = true;
+        var edit = document.createElement('a');
+        edit.className = 'cl-amp-customizer-edit';
+        edit.href = editUrl;
+        edit.innerHTML = '&#9998; Edit design';
+        var details = el.querySelector('.amp-cart__cart-line-details');
+        var bottom = el.querySelector('.amp-cart__cart-line-details-bottom');
+        if (details && bottom) details.insertBefore(edit, bottom);
+        else if (details) details.appendChild(edit);
+        else el.appendChild(edit);
+    }
 
     if (!bundleId) { lastBundleId = null; return; }
 
@@ -761,6 +815,25 @@ window.AMP_CART_LOADED = function (cart) {
 // Bundle lines have NO anchor; AMP navigates via its own JS handler on the
 // title/image. Intercept clicks on those elements and redirect to the builder.
 document.addEventListener('click', function (e) {
+  var customizerEdit = e.target.closest('.cl-amp-customizer-edit');
+  if (customizerEdit) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    window.location.href = customizerEdit.href;
+    return;
+  }
+
+  var customLine = e.target.closest('.amp-cart__cart-line[data-cl-customizer-edit-url]');
+  var customNav = e.target.closest('.amp-cart__cart-line-title, .amp-cart__cart-line-image');
+  if (customLine && customNav) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    window.location.href = customLine.dataset.clCustomizerEditUrl;
+    return;
+  }
+
   var line = e.target.closest('.cl-amp-bundle-line');
   if (!line) return;
 

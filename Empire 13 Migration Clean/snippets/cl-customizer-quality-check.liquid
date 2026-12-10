@@ -1,0 +1,45 @@
+{%- comment -%}
+  cl-customizer-quality-check — reusable artwork quality results block.
+  Place anywhere in GemPages after cl-customizer-bootstrap has been rendered.
+
+  Example:
+    {% render 'cl-customizer-quality-check',
+      show_step_badge: true,
+      step_badge: 'STEP 3',
+      show_heading: true,
+      heading: 'PRINT QUALITY CHECK'
+    %}
+
+  Presentation params: show_heading, heading, heading_tag,
+  show_step_badge, step_badge, step, custom_class.
+{%- endcomment -%}
+{%- assign cl_qc_tag = heading_tag | default: 'h2' -%}
+{%- unless cl_qc_tag == 'h2' or cl_qc_tag == 'h3' or cl_qc_tag == 'h4' -%}{%- assign cl_qc_tag = 'h2' -%}{%- endunless -%}
+
+<div class="cl-ai__step cl-ai-b__qc{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}"
+     data-cl-ai-qc
+     data-cl-customizer-block="quality-check"
+     hidden>
+  {%- unless show_heading == false and show_step_badge == false -%}
+  <div class="cl-ai__step-head">
+    {%- unless show_step_badge == false -%}<span class="cl-ai__step-num">{% if step_badge != blank %}{{ step_badge }}{% else %}STEP {{ step | default: 3 }}{% endif %}</span>{%- endunless -%}
+    {%- unless show_heading == false -%}<{{ cl_qc_tag }} class="cl-ai__step-title">{{ heading | default: 'PRINT QUALITY CHECK' }}</{{ cl_qc_tag }}>{%- endunless -%}
+  </div>
+  {%- endunless -%}
+
+  <div class="cl-ai-b__qc-body">
+    <img class="cl-ai-b__qc-thumb" data-cl-ai-qc-thumb alt="Artwork being checked">
+    <ul class="cl-ai-b__qc-list" role="list">
+      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="resolution"></span> Resolution <b data-cl-ai-qc-resolution>—</b></li>
+      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="margins"></span> Safe Margins <b data-cl-ai-qc-margins>—</b></li>
+      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="quality"></span> Print Quality <b data-cl-ai-qc-quality>—</b></li>
+      <li><span class="cl-ai-b__qc-dot" data-cl-ai-qc-dot="filetype"></span> File Type <b data-cl-ai-qc-filetype>—</b></li>
+    </ul>
+  </div>
+
+  <div class="cl-ai-b__qc-verdict" data-cl-ai-qc-verdict hidden>
+    <span class="cl-ai-b__qc-check" aria-hidden="true">✓</span>
+    <strong data-cl-ai-qc-verdict-title>READY TO PRINT!</strong>
+    <span data-cl-ai-qc-verdict-text>Your artwork looks great. Add to cart when you're ready.</span>
+  </div>
+</div>
