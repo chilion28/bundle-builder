@@ -16,24 +16,64 @@
   show_description, description, show_labels, selected_label,
   price_each_label, subtotal_label, item_plural, custom_class.
 {%- endcomment -%}
+{%- comment -%}
+  The pendant page shows the "Customize your pendants" set above the summary. It lives
+  here (not in the GemPages Custom Code element) because a GemPages publish dropped it.
+  Do not also add cl-pin-set-builder to the pendant page, or it appears twice.
+{%- endcomment -%}
+{%- if product.handle == 'image-pendant' -%}
+  {% render 'cl-pin-set-builder', display_mode: 'inline' %}
+  {%- comment -%} The tall pendant frame pushed Edit / Replace / Enhance off screen. {%- endcomment -%}
+  <style>.cl-ai-b__preview .cl-ai-pf{max-width:270px !important;margin-left:auto !important;margin-right:auto !important}</style>
+{%- endif -%}
 {%- assign cl_pricing_tag = heading_tag | default: 'h3' -%}
 {%- unless cl_pricing_tag == 'h2' or cl_pricing_tag == 'h3' or cl_pricing_tag == 'h4' -%}{%- assign cl_pricing_tag = 'h3' -%}{%- endunless -%}
-<div class="cl-ai cl-ai--block{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}" data-cl-customizer-block="pricing">
-  {%- if show_heading == true -%}<{{ cl_pricing_tag }} class="cl-ai__step-title">{{ heading | default: 'Order summary' }}</{{ cl_pricing_tag }}>{%- endif -%}
-  {%- if show_description != false and description != blank -%}<p class="cl-ai-b__description">{{ description }}</p>{%- endif -%}
-  <div class="cl-ai-b__pricing">
-    <div class="cl-ai-b__pr-row cl-ai-b__pr-row--rule">
-      {%- unless show_labels == false -%}<span class="cl-ai-b__pr-k">{{ selected_label | default: 'Selected' }}</span>{%- endunless -%}
-      <span class="cl-ai-b__pr-sel"><b data-cl-ai-price-qty>0</b> {{ item_plural | default: 'hats' }}</span>
-    </div>
-    <div class="cl-ai-b__pr-row cl-ai-b__pr-row--rule">
-      {%- unless show_labels == false -%}<span class="cl-ai-b__pr-k">{{ price_each_label | default: 'Price each' }}</span>{%- endunless -%}
-      <span class="cl-ai-b__pr-unit" data-cl-ai-price-unit>$0.00</span>
-    </div>
-    <div class="cl-ai-b__pr-next" data-cl-ai-price-next></div>
-    <div class="cl-ai-b__pr-row cl-ai-b__pr-row--top">
-      {%- unless show_labels == false -%}<span class="cl-ai-b__pr-k cl-ai-b__pr-k--sub">{{ subtotal_label | default: 'Subtotal' }}</span>{%- endunless -%}
-      <span class="cl-ai-b__pr-sub" data-cl-ai-price-sub>$0.00</span>
-    </div>
+<aside class="cl-ai cl-ai--block cl-order-summary{% if custom_class != blank %} {{ custom_class | escape }}{% endif %}" data-cl-customizer-block="pricing" data-cl-order-summary>
+  <{{ cl_pricing_tag }} class="cl-order-summary__title">{{ heading | default: 'Order Summary' }}</{{ cl_pricing_tag }}>
+  <div class="cl-order-summary__row"><span>Hat Style</span><strong data-cl-order-style>Choose a style</strong></div>
+  <div class="cl-order-summary__row"><span data-cl-order-shape-label>Patch Shape</span><strong data-cl-order-shape>{{ product.metafields.custom.patch_shape.value | default: 'Rectangle' | capitalize }}</strong></div>
+  <div class="cl-order-summary__row"><span>Design</span><div class="cl-order-summary__value"><strong data-cl-order-design>Add your design</strong><img class="cl-order-summary__art" data-cl-order-art alt="Your selected artwork" hidden></div></div>
+  <div class="cl-order-summary__row cl-order-summary__prompt" data-cl-order-ai-prompt-row hidden>
+    <span>AI Prompt</span>
+    <p data-cl-order-ai-prompt></p>
   </div>
-</div>
+  <div class="cl-order-summary__row cl-order-summary__quantities"><span data-cl-order-quantity-label>Colors &amp; Qty</span><div class="cl-order-summary__value"><strong data-cl-order-qty-static><span data-cl-ai-price-qty>0</span><span data-cl-order-quantity-suffix> hats</span></strong>
+    <div class="cl-order-summary__stepper" data-cl-order-qty-stepper role="group" aria-label="Quantity" hidden>
+      <button type="button" data-cl-order-qty-minus aria-label="Decrease quantity" disabled>−</button>
+      <input type="text" inputmode="numeric" value="1" data-cl-order-qty-input aria-label="Quantity">
+      <button type="button" data-cl-order-qty-plus aria-label="Increase quantity">+</button>
+    </div><ul data-cl-order-colors><li>No hats selected</li></ul></div></div>
+  <div class="cl-order-summary__row cl-order-summary__rule"><span>{{ price_each_label | default: 'Price Each' }}</span><strong data-cl-ai-price-unit>$0.00</strong></div>
+  <div class="cl-order-summary__row cl-order-summary__subtotal"><strong>{{ subtotal_label | default: 'Subtotal' }}</strong><strong data-cl-ai-price-sub>$0.00</strong></div>
+  <div class="cl-order-summary__savings"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 12 9-9h8v8l-9 10-8-9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="7" r="1.5" fill="currentColor"/></svg><span data-cl-ai-price-next></span></div>
+  <div data-cl-order-cta></div>
+</aside>
+<style>
+  .cl-order-summary{background:#f4f5f6 !important;border-radius:20px !important;padding:28px !important;color:#171b20 !important;box-sizing:border-box !important;width:100% !important;max-width:none !important}
+  .cl-order-summary .cl-order-summary__title{margin:0 0 26px !important;font:inherit !important;font-size:26px !important;font-weight:800 !important;line-height:1.2 !important;color:#111 !important;text-transform:none !important;letter-spacing:0 !important}
+  .cl-order-summary .cl-order-summary__row{display:flex !important;align-items:flex-start !important;justify-content:space-between !important;gap:20px !important;margin:0 0 20px !important;font-size:17px !important;line-height:1.5 !important}
+  .cl-order-summary .cl-order-summary__row>span{color:#62676b !important;flex-shrink:0 !important}
+  .cl-order-summary .cl-order-summary__row strong{font-weight:600 !important;text-align:right !important;overflow-wrap:anywhere !important}
+  .cl-order-summary .cl-order-summary__value{display:flex !important;flex-direction:column !important;align-items:flex-end !important;gap:10px !important;min-width:0 !important;text-align:right !important}
+  .cl-order-summary .cl-order-summary__art{display:block !important;width:110px !important;height:90px !important;object-fit:contain !important;border-radius:10px !important;background:#fff !important;border:1px solid #dde2e6 !important}
+  .cl-order-summary .cl-order-summary__prompt{flex-direction:column !important;gap:4px !important}
+  .cl-order-summary [data-cl-order-ai-prompt]{margin:0 !important;overflow-wrap:anywhere;white-space:pre-wrap;text-align:left}
+  .cl-order-summary [hidden]{display:none !important}
+  .cl-order-summary [data-cl-order-colors]{list-style:none !important;padding:0 !important;margin:0 !important;color:#62676b !important;font-size:16px !important;line-height:1.7 !important}
+  .cl-order-summary .cl-order-summary__stepper{display:flex !important;gap:3px}
+  .cl-order-summary .cl-order-summary__stepper :is(button,input){min-width:44px;width:44px;height:44px;background:#fff !important;color:#171b20 !important;border:1px solid #c6d1dc !important;border-radius:6px;text-align:center;padding:0 !important;font:inherit}
+  .cl-order-summary .cl-order-summary__stepper button:disabled{opacity:.45}
+  .cl-order-summary .cl-order-summary__stepper :focus-visible{outline:2px solid #0076bd;outline-offset:1px}
+  .cl-order-summary .cl-order-summary__quantities{margin-bottom:28px !important}
+  .cl-order-summary .cl-order-summary__rule{border-top:1px solid #dfe3e6 !important;padding-top:22px !important;margin-bottom:14px !important}
+  .cl-order-summary .cl-order-summary__subtotal{align-items:baseline !important;margin-bottom:24px !important;font-size:20px !important}
+  .cl-order-summary [data-cl-ai-price-sub]{font-size:30px !important;font-weight:800 !important;line-height:1.2 !important}
+  .cl-order-summary .cl-order-summary__savings{display:flex !important;align-items:center !important;justify-content:center;gap:14px !important;padding:18px !important;margin:0 0 18px !important;border-radius:14px !important;background:#e1f2fc !important;color:#1388c6 !important;font-size:16px !important;font-weight:700 !important;line-height:1.5 !important}
+  .cl-order-summary .cl-order-summary__savings[hidden]{display:none !important}
+  .cl-order-summary .cl-order-summary__savings svg{width:30px !important;height:30px !important;flex:0 0 30px !important}
+  .cl-order-summary .cl-ai-b__form{display:block !important;margin:0 !important;padding:0 !important;width:100% !important}
+  .cl-order-summary .cl-ai-b__cta{display:block !important;width:100% !important;border:0 !important;border-radius:12px !important;padding:18px 12px !important;background:linear-gradient(#008fda,#0076bd) !important;color:#fff !important;font:inherit !important;font-size:18px !important;font-weight:800 !important;line-height:1.4 !important;letter-spacing:0 !important;text-transform:none !important;white-space:normal !important;cursor:pointer !important}
+  .cl-order-summary .cl-ai-b__cta:disabled{opacity:.55 !important;cursor:not-allowed !important}
+  .cl-order-summary .cl-ai-b__cta:focus-visible{outline:3px solid #17221b !important;outline-offset:3px !important}
+  @media(max-width:480px){.cl-order-summary{padding:20px !important}.cl-order-summary .cl-order-summary__row{font-size:15px !important;gap:12px !important}.cl-order-summary .cl-order-summary__title{font-size:23px !important}.cl-order-summary .cl-ai-b__cta{font-size:16px !important}}
+</style>

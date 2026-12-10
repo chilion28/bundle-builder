@@ -64,3 +64,5 @@ The pendant page runs cl-pin-designer-engine.js WITHOUT a pin set, so the loader
 cl-pin-set.js calls never ran and Reorder showed an empty upload form. The engine now handles
 `?cl_reorder` itself on pages with no `[data-cl-pin-set]` (waits for `.cl-wf-grid-target`,
 shows the banner, scrolls to it). If a product moves to another engine, re-test its reorder.
+
+**Pendant set sidebar (2026-12-10):** a GemPages publish dropped the `cl-pin-set-builder` lines from the pendant page element. They now live at the top of `snippets/cl-customizer-pricing.liquid` (pendant only, with a 270px preview cap). Do not add them back in GemPages or the set shows twice.
