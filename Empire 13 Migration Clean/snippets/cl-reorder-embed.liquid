@@ -58,6 +58,7 @@
       <button type="button" class="cl-reorder__btn" data-cl-reorder-submit>{{ submit_text | default: 'Find my designs' | escape }}</button>
     </div>
     <p class="cl-reorder__msg" data-cl-reorder-msg role="status" aria-live="polite" hidden></p>
+    <div class="cl-reorder__results" data-cl-reorder-results></div>
     {%- if show_login != false -%}
       {%- if customer -%}
         <p class="cl-reorder__login"><a href="/pages/reorder">See all your past designs</a></p>
@@ -65,7 +66,6 @@
         <p class="cl-reorder__login">Have an account? <a href="{{ routes.account_login_url }}?return_url=%2Fpages%2Freorder">Log in</a> to see your past designs without typing anything.</p>
       {%- endif -%}
     {%- endif -%}
-    <div class="cl-reorder__results" data-cl-reorder-results></div>
   {%- if cl_modal -%}
       </div>
     </dialog>

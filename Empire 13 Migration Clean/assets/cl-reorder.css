@@ -70,3 +70,5 @@
 .cl-reorder.cl-reorder--embed .cl-reorder__msg{margin:14px 0 0;padding:12px 14px;border-radius:8px;background:#fff;color:#c0141c;font-weight:600}
 .cl-reorder.cl-reorder--embed .cl-reorder__msg.is-info{color:#15528f}
 .cl-reorder.cl-reorder--embed .cl-reorder__msg[hidden]{display:none}
+.cl-reorder.cl-reorder--embed .cl-reorder__login{margin:16px 0 0;padding:13px 0 0;border-top:1px solid #c5dff2;text-align:center;font-size:14px;font-weight:600;color:#0b3a66}
+.cl-reorder.cl-reorder--embed .cl-reorder__login a{color:#0779c1;font-weight:800}
