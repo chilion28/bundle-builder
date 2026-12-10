@@ -53,8 +53,9 @@
     if (src) { var img = el('img'); img.alt = 'Your design'; img.loading = 'lazy'; img.src = src; c.appendChild(img); }
     var meta = el('div', 'cl-reorder__meta');
     meta.appendChild(el('b', '', (d.shape ? 'Custom image \u00b7 ' + d.shape : 'Custom image')));
-    var hats = (d.hats || []).map(function (h) { return h.qty + ' × ' + (h.variant || 'hat'); }).join(', ');
-    meta.appendChild(document.createTextNode('Last ordered: ' + (hats || d.totalQty + ' hat(s)') + (d.text ? ' · Text: ' + d.text : '')));
+    // Not every product is a hat: show the variant only when there is a real one.
+    var hats = (d.hats || []).map(function (h) { return h.variant && h.variant !== 'Default Title' ? h.qty + ' × ' + h.variant : 'Qty ' + h.qty; }).join(', ');
+    meta.appendChild(document.createTextNode('Last ordered: ' + (hats || 'Qty ' + d.totalQty) + (d.text ? ' · Text: ' + d.text : '')));
     if (current && !isHere(d) && d.productTitle) meta.appendChild(el('em', 'cl-reorder__product', 'For: ' + d.productTitle));
     c.appendChild(meta);
     var a = el('a', 'cl-reorder__go', 'Reorder');
