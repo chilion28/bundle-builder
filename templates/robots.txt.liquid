@@ -20,7 +20,12 @@
 {%- endfor -%}
 
 # --- CityLocs custom rules: block AI/scraper/aggressive crawlers ---
-{%- assign blocked_bots = "GPTBot,ChatGPT-User,OAI-SearchBot,CCBot,anthropic-ai,ClaudeBot,Claude-Web,Google-Extended,Applebot-Extended,Bytespider,Amazonbot,FacebookBot,Meta-ExternalAgent,Diffbot,PerplexityBot,Omgilibot,Omgili,ImagesiftBot,DataForSeoBot,AhrefsBot,SemrushBot,MJ12bot,DotBot,BLEXBot,Barkrowler,SeekportBot,PetalBot,serpstatbot,ZoominfoBot" | split: "," -%}
+{%- comment -%}
+  AI answer/retrieval bots are intentionally NOT blocked (AEO): OAI-SearchBot, ChatGPT-User,
+  PerplexityBot, Claude-Web, Amazonbot. They let AI assistants read and cite our pages.
+  Training/data-collection bots below stay blocked.
+{%- endcomment -%}
+{%- assign blocked_bots = "GPTBot,CCBot,anthropic-ai,ClaudeBot,Google-Extended,Applebot-Extended,Bytespider,FacebookBot,Meta-ExternalAgent,Diffbot,Omgilibot,Omgili,ImagesiftBot,DataForSeoBot,AhrefsBot,SemrushBot,MJ12bot,DotBot,BLEXBot,Barkrowler,SeekportBot,PetalBot,serpstatbot,ZoominfoBot" | split: "," -%}
 {%- for bot in blocked_bots %}
 User-agent: {{ bot }}
 Disallow: /
