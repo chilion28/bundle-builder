@@ -1,0 +1,4400 @@
+{
+  "monogram-custom-hat": {
+    "image": "Blank-Monogram-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Initial",
+        "max": 1,
+        "font": "Cl-monogram.ttf",
+        "size": 409.333,
+        "cx": 50.45,
+        "baseline": 457.56,
+        "width": 68.65,
+        "color": "#fed7af",
+        "placeholder": "A",
+        "baselineAnchor": null,
+        "startX": 122
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 66.6667,
+        "cx": 49.61,
+        "baseline": 338,
+        "width": 54.58,
+        "color": "#fed7af",
+        "placeholder": "",
+        "baselineAnchor": 313,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 720,
+    "height": 800,
+    "cover": ""
+  },
+  "monogram-2-letter-custom-hat": {
+    "image": "2-Letter-Engraved-Monogram-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Initials",
+        "max": 2,
+        "font": "Cl-amarillo-low.ttf",
+        "size": 276,
+        "cx": 51.07,
+        "baseline": 322.98,
+        "width": 68.65,
+        "color": "#fed7af",
+        "placeholder": "AA"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 49.3333,
+        "cx": 49.89,
+        "baseline": 247.06,
+        "width": 48,
+        "color": "#fed7af",
+        "placeholder": "",
+        "baselineAnchor": 228.56
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "cover": "2-Letter-Engraved-Monogram-Patch-Cover-Bar-Thin.png"
+  },
+  "two-letter-monogram-custom-hat": {
+    "image": "2-Letter-Monogram-GOLD-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Letter",
+        "label": "Custom Initials",
+        "max": 2,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 238.667,
+        "cx": 51.15,
+        "baseline": 313.7,
+        "width": 62.97,
+        "color": "#e3af26",
+        "placeholder": "AA"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 49.3333,
+        "cx": 50.1,
+        "baseline": 388,
+        "width": 54.6,
+        "color": "#020000",
+        "placeholder": "CUSTOM",
+        "baselineAnchor": 369.5,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "cover": ""
+  },
+  "silver-2-letter-monogram-custom-hat": {
+    "image": "2-Letter-Monogram-SILVER-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Letter",
+        "label": "Custom Initials",
+        "max": 2,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 238.667,
+        "cx": 51.15,
+        "baseline": 313.7,
+        "width": 62.97,
+        "color": "#b3b3b3",
+        "placeholder": "AA"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 49.3333,
+        "cx": 50.1,
+        "baseline": 388,
+        "width": 54.6,
+        "color": "#020000",
+        "placeholder": "CUSTOM",
+        "baselineAnchor": 369.5,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "cover": ""
+  },
+  "copper-2-letter-monogram-custom-hat": {
+    "image": "2-Letter-Monogram-COPPER-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Letter",
+        "label": "Custom Initials",
+        "max": 2,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 238.667,
+        "cx": 51.15,
+        "baseline": 313.7,
+        "width": 62.97,
+        "color": "#925024",
+        "placeholder": "AA"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 49.3333,
+        "cx": 50.1,
+        "baseline": 388,
+        "width": 54.6,
+        "color": "#020000",
+        "placeholder": "CUSTOM",
+        "baselineAnchor": 369.5,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "cover": ""
+  },
+  "red-2-letter-monogram-custom-hat": {
+    "image": "2-Letter-Monogram-RED-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Letter",
+        "label": "Custom Initials",
+        "max": 2,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 238.667,
+        "cx": 51.15,
+        "baseline": 313.7,
+        "width": 62.97,
+        "color": "#db1e1e",
+        "placeholder": "AA"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 49.3333,
+        "cx": 50.1,
+        "baseline": 388,
+        "width": 54.6,
+        "color": "#020000",
+        "placeholder": "CUSTOM",
+        "baselineAnchor": 369.5,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "cover": ""
+  },
+  "blue-2-letter-monogram-custom-hat": {
+    "image": "2-Letter-Monogram-BLUE-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Letter",
+        "label": "Custom Initials",
+        "max": 2,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 238.667,
+        "cx": 51.15,
+        "baseline": 313.7,
+        "width": 62.97,
+        "color": "#0394fe",
+        "placeholder": "AA"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 49.3333,
+        "cx": 50.1,
+        "baseline": 388,
+        "width": 54.6,
+        "color": "#020000",
+        "placeholder": "CUSTOM",
+        "baselineAnchor": 369.5,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "cover": ""
+  },
+  "pink-2-letter-monogram-custom-hat": {
+    "image": "2-Letter-Monogram-PINK-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Letter",
+        "label": "Custom Initials",
+        "max": 2,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 238.667,
+        "cx": 51.15,
+        "baseline": 313.7,
+        "width": 62.97,
+        "color": "#e61d5e",
+        "placeholder": "AA"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 49.3333,
+        "cx": 50.1,
+        "baseline": 388,
+        "width": 54.6,
+        "color": "#020000",
+        "placeholder": "CUSTOM",
+        "baselineAnchor": 369.5,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 800,
+    "height": 600,
+    "cover": ""
+  },
+  "token-monogram-custom-hat": {
+    "image": "Token-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Initial",
+        "max": 1,
+        "font": "Cl-monogram.ttf",
+        "size": 372,
+        "cx": 50.09,
+        "baseline": 455.8,
+        "width": 68.73,
+        "color": "#fed7af",
+        "placeholder": "A"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Eurostile-bold-extended.ttf",
+        "size": 66.6667,
+        "cx": 49.91,
+        "baseline": 350.16,
+        "width": 45,
+        "color": "#fed7af",
+        "placeholder": "",
+        "baselineAnchor": 325.16,
+        "startX": null,
+        "hardMaxWidth": true
+      }
+    ],
+    "width": 720,
+    "height": 800,
+    "cover": ""
+  },
+  "work-hat-auto-body-1": {
+    "image": "Body-Shop-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-auto-detailing": {
+    "image": "Car-Wash-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-bakery": {
+    "image": "Bakery-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-barber": {
+    "image": "Barbershop-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-box-trucks": {
+    "image": "Box-Truck-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-boxing-1": {
+    "image": "Boxing-Work-Hat-Preview-b.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-bulldozer": {
+    "image": "Bulldozer-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-car-audio": {
+    "image": "Audio-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-cement-mixer": {
+    "image": "Concrete-Mixer-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-cleaning-service": {
+    "image": "Cleaning-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-construction-1": {
+    "image": "Constructions-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-dump-truck": {
+    "image": "Dump-Truck-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-electric-1": {
+    "image": "Electric-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-farming": {
+    "image": "Farming-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-fire-department": {
+    "image": "Firefighters-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-fishing": {
+    "image": "Fishing-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-grilling": {
+    "image": "Grilling-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-gym": {
+    "image": "Gym-Work-Hat-Previewb.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-heavy-equipment": {
+    "image": "Heavy-Equipment-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-hvac": {
+    "image": "HVAC-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-landscaping-1": {
+    "image": "Lanscaping-Work-Hat-Previewb.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-locksmith": {
+    "image": "Locksmith-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-mechanic-1": {
+    "image": "Mechanic-Work-Hat-Previewb.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-muffler": {
+    "image": "Muffler-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-oil-industry": {
+    "image": "Oil-Rig-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-painting-1": {
+    "image": "Painting-Work-Hat-Previewb.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-pest-control": {
+    "image": "Pest-Control-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-pet-grooming": {
+    "image": "Pet-Grooming-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-plumbing-1": {
+    "image": "Plumbing-Work-Hat-Previewb.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-pool-cleaning": {
+    "image": "Pool-Cleaning-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-restaurant-1": {
+    "image": "Restaurant-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-roofing": {
+    "image": "Roofing-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-security": {
+    "image": "Security-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-taco-truck": {
+    "image": "Taco-Truck-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-tattoo": {
+    "image": "Tattoo-Shop-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-tire-shop-1": {
+    "image": "Tire-Shop-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-towing-1": {
+    "image": "Towing-Work-Hat-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-trucking-2": {
+    "image": "Trucking-Work-Hat-Previewb.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-trucking-slope-nose": {
+    "image": "Sloped-Truck-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-welding-1": {
+    "image": "Welding-Work-Hat-Previewb.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "work-hat-window-cleaning": {
+    "image": "Window-Cleaning-Patch-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Bungee-regular.ttf",
+        "size": 61,
+        "cx": 49.94,
+        "baseline": 322.52,
+        "width": 68.13,
+        "color": "#43210c",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 28,
+        "font": "Bungee-regular.ttf",
+        "size": 23,
+        "cx": 50.26,
+        "baseline": 366.81,
+        "width": 53.81,
+        "color": "#43210c",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "work-hat"
+  },
+  "blank-beverage-label-custom-hat": {
+    "image": "Carta-Blanca-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Alverata-bold.ttf",
+        "size": 109,
+        "cx": 50,
+        "baseline": 341.88599999999997,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 260.13599999999997
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "buddy-beverage-label-custom-hat": {
+    "image": "Bud-Light-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Akzidenz-grotesk-black.ttf",
+        "size": 100,
+        "cx": 49.27,
+        "baseline": 367.824,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 292.824
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "bush-beverage-label-custom-hat": {
+    "image": "Busch-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Cinzel-Bold.ttf",
+        "size": 110,
+        "cx": 50.02,
+        "baseline": 357.972,
+        "width": 72.21,
+        "color": "#133b6b",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 275.472
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "crown-beverage-label-custom-hat": {
+    "image": "Corona-Extra-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Oldlondonalternate.ttf",
+        "size": 120,
+        "cx": 50.02,
+        "baseline": 312.12,
+        "width": 72.21,
+        "color": "#002b7d",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 222.12
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "crown-family-beverage-label-custom-hat": {
+    "image": "Corona-Familiar-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Oldlondonalternate.ttf",
+        "size": 120,
+        "cx": 50.02,
+        "baseline": 307.79999999999995,
+        "width": 72.21,
+        "color": "#5d3100",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 217.79999999999998
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "crown-premier-beverage-label-custom-hat": {
+    "image": "Corona-Premier-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Oldlondonalternate.ttf",
+        "size": 120,
+        "cx": 50.02,
+        "baseline": 312.12,
+        "width": 72.21,
+        "color": "#002b7d",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 222.12
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "green-netherlands-beverage-label-custom-hat": {
+    "image": "Heineken-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Heineken.ttf",
+        "size": 94,
+        "cx": 50.17,
+        "baseline": 345.972,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 275.472
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "light-rooster-beverage-label-custom-hat": {
+    "image": "Gallo-Light-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Serpentine-icg-bold.ttf",
+        "size": 98,
+        "cx": 49.72,
+        "baseline": 393.756,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 320.256
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "mikeys-beverage-label-custom-hat": {
+    "image": "Mickeys-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Superclarendon-rg-bold-587272c8dce6b.ttf",
+        "size": 95,
+        "cx": 49.72,
+        "baseline": 362.634,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 291.384
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "millie-beverage-label-custom-hat": {
+    "image": "Miller-Lite-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Amika-blackletter-free-font.ttf",
+        "size": 120,
+        "cx": 49.87,
+        "baseline": 254.37599999999998,
+        "width": 72.21,
+        "color": "#0c3767",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 164.37599999999998
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "model-beverage-label-custom-hat": {
+    "image": "Modelo-Especial-Label-Patch-PREVIEWS.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Superclarendon-rg-bold-587272c8dce6b.ttf",
+        "size": 90,
+        "cx": 49.87,
+        "baseline": 302.58000000000004,
+        "width": 72.21,
+        "color": "#172a60",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 235.08
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "model-black-beverage-label-custom-hat": {
+    "image": "Modelo-Negra-Label-Patch-PREVIEWS.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Superclarendon-rg-bold-587272c8dce6b.ttf",
+        "size": 90,
+        "cx": 50.02,
+        "baseline": 301.14,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 233.64000000000001
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "ocho-cero-beverage-label-custom-hat": {
+    "image": "805-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Cl-stix-regular.ttf",
+        "size": 113,
+        "cx": 49.87,
+        "baseline": 345.822,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 261.072
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "pacific-beverage-label-custom-hat": {
+    "image": "Pacific-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Serpentine-icg-bold.ttf",
+        "size": 106,
+        "cx": 49.87,
+        "baseline": 274.188,
+        "width": 72.21,
+        "color": "#977831",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 194.688
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "red-eagle-beverage-label-custom-hat": {
+    "image": "Tecate-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Tecate.ttf",
+        "size": 120,
+        "cx": 50.02,
+        "baseline": 424.656,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 334.656
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "rocky-beverage-label-custom-hat": {
+    "image": "Coors-Light-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Coors-script-regular.ttf",
+        "size": 120,
+        "cx": 49.87,
+        "baseline": 299.15999999999997,
+        "width": 72.21,
+        "color": "#b9001b",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 209.16
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "rooster-beverage-label-custom-hat": {
+    "image": "Gallo-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Serpentine-icg-bold.ttf",
+        "size": 98,
+        "cx": 49.87,
+        "baseline": 398.07599999999996,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 324.57599999999996
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "small-top-beverage-label-custom-hat": {
+    "image": "Topo-Chico-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Single Line Text",
+        "label": "Single Line Text",
+        "max": 200,
+        "font": "Milkscript.ttf",
+        "size": 100,
+        "cx": 50.39,
+        "baseline": 357.744,
+        "width": 67.84,
+        "color": "#da003e",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 282.744
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "star-beverage-label-custom-hat": {
+    "image": "Estrella-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Georgia.ttf",
+        "size": 89,
+        "cx": 49.87,
+        "baseline": 340.78200000000004,
+        "width": 72.21,
+        "color": "#ffffff",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 274.03200000000004
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "ultra-beverage-label-custom-hat": {
+    "image": "Michelob-Ultra-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Georgia.ttf",
+        "size": 105,
+        "cx": 50.02,
+        "baseline": 381.654,
+        "width": 72.21,
+        "color": "#224990",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 302.904
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "victory-beverage-label-custom-hat": {
+    "image": "Victoria-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Cornerstorejf.ttf",
+        "size": 120,
+        "cx": 49.87,
+        "baseline": 297.72,
+        "width": 72.21,
+        "color": "#c80000",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 207.72000000000003
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "wiser-beverage-label-custom-hat": {
+    "image": "Budweiser-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Georgia.ttf",
+        "size": 103,
+        "cx": 50.17,
+        "baseline": 370.074,
+        "width": 72.21,
+        "color": "#002762",
+        "placeholder": "Custom",
+        "hardMaxWidth": true,
+        "topY": 292.824
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "xxxx-beverage-label-custom-hat": {
+    "image": "Dos-Equis-Beer-Label-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Norwester-regular.ttf",
+        "size": 120,
+        "cx": 50.02,
+        "baseline": 297.72,
+        "width": 72.21,
+        "color": "#000000",
+        "placeholder": "CUSTOM",
+        "hardMaxWidth": true,
+        "topY": 207.72000000000003
+      }
+    ],
+    "width": 720,
+    "height": 720,
+    "cover": "",
+    "layout": "beverage-label"
+  },
+  "alabama-engraved-license-plate": {
+    "image": "Alabama-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "alaska-engraved-license-plate": {
+    "image": "Alaska-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "arizona-engraved-license-plate": {
+    "image": "Arizona-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "arkansas-engraved-license-plate": {
+    "image": "Arkansas-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "california-engraved-license-plate": {
+    "image": "California-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "colorado-engraved-license-plate": {
+    "image": "Colorado-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "connecticut-engraved-license-plate": {
+    "image": "Connecticut-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "delaware-engraved-license-plate": {
+    "image": "Delaware-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "florida-engraved-license-plate": {
+    "image": "Florida-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "copy-of-florida-engraved-license-plate": {
+    "image": "Georgia-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "guam-engraved-license-plate": {
+    "image": "Guam-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "hawaii-engraved-license-plate": {
+    "image": "Hawaii-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "idaho-engraved-license-plate-1": {
+    "image": "Idaho-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "idaho-engraved-license-plate": {
+    "image": "Illinois-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "indiana-engraved-license-plate": {
+    "image": "Indiana-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "iowa-engraved-license-plate": {
+    "image": "Iowa-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "kansas-engraved-license-plate": {
+    "image": "Kansas-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "kentucky-engraved-license-plate": {
+    "image": "Kentucky-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "louisiana-engraved-license-plate": {
+    "image": "Louisiana-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "maine-engraved-license-plate": {
+    "image": "Maine-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "maryland-engraved-license-plate": {
+    "image": "Maryland-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "massachusetts-engraved-license-plate": {
+    "image": "Massachusetts-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "michigan-engraved-license-plate": {
+    "image": "Michigan-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "minnesota-engraved-license-plate": {
+    "image": "Minnesota-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "mississippi-engraved-license-plate": {
+    "image": "Mississippi-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "missouri-engraved-license-plate": {
+    "image": "Missouri-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "missouri-engraved-license-plate-combined": {
+    "image": "Missouri-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "montana-engraved-license-plate": {
+    "image": "Montana-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "nebraska-engraved-license-plate": {
+    "image": "Nebraska-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "nevada-engraved-license-plate": {
+    "image": "Nevada-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "new-hampshire-engraved-license-plate": {
+    "image": "New-Hampshire-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "copy-of-new-hampshire-engraved-license-plate": {
+    "image": "New-Jersey-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "new-mexico-engraved-license-plate": {
+    "image": "New-Mexico-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "new-york-engraved-license-plate": {
+    "image": "New-York-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "north-carolina-engraved-license-plate": {
+    "image": "North-Carolina-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "north-dakota-engraved-license-plate": {
+    "image": "North-Dakota-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "ohio-engraved-license-plate": {
+    "image": "Ohio-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "oklahoma-engraved-license-plate": {
+    "image": "Oklahoma-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "oregon-engraved-license-plate": {
+    "image": "Oregon-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "pennsylvania-engraved-license-plate": {
+    "image": "Pennsylvania-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "puerto-rico-engraved-license-plate": {
+    "image": "Puerto-Rico-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "rhode-island-engraved-license-plate": {
+    "image": "Rhode-Island-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "south-carolina-engraved-license-plate": {
+    "image": "South-Carolina-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "south-dakota-engraved-license-plate": {
+    "image": "South-Dakota-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "tennessee-engraved-license-plate": {
+    "image": "Tennessee-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "texas-engraved-license-plate": {
+    "image": "Texas-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "utah-engraved-license-plate": {
+    "image": "Utah-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "vermont-engraved-license-plate": {
+    "image": "Vermont-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "virginia-engraved-license-plate": {
+    "image": "Virginia-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "washington-engraved-license-plate": {
+    "image": "Washington-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "washington-dc-engraved-license-plate": {
+    "image": "Washington-DC-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "west-virginia-engraved-license-plate": {
+    "image": "West-Virginia-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "wisconsin-engraved-license-plate": {
+    "image": "Wisconsin-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  },
+  "wyoming-engraved-license-plate": {
+    "image": "Wyoming-Engraved-License-Plate-Preview.jpg",
+    "fields": [
+      {
+        "property": "Custom Text",
+        "label": "Custom Text",
+        "max": 20,
+        "font": "Clocs-license-plate.ttf",
+        "size": 155,
+        "cx": 50,
+        "baseline": 385.93,
+        "width": 74.56,
+        "color": "#fdd7ad",
+        "placeholder": "CUSTOM"
+      },
+      {
+        "property": "Custom Text Two",
+        "label": "Custom Text Two",
+        "max": 26,
+        "font": "Clocs-license-plate.ttf",
+        "size": 39,
+        "cx": 50.09,
+        "baseline": 409.49,
+        "width": 74.03,
+        "color": "#fdd7ad",
+        "placeholder": "",
+        "optional": true
+      }
+    ],
+    "width": 800,
+    "height": 800,
+    "cover": "",
+    "twoLineFirst": {
+      "size": 120,
+      "cx": 50.09,
+      "baseline": 359.68,
+      "width": 74.73
+    },
+    "layout": "engraved-plate"
+  }
+}
