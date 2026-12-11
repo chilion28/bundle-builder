@@ -70,3 +70,7 @@ shows the banner, scrolls to it). If a product moves to another engine, re-test 
 ## Bundle lines keep the original photo (2026-12-10, Codex)
 
 Orders placed after `bundle-original-artwork-20261210` should carry `_Artwork Original` on bundle hat lines. On reorder, preview and "Edit image" still use the print (no `_Artwork Editor`); Enhance with AI starts from the original. Older bundle orders have no original. Not yet confirmed on a real order.
+
+## Phone: scroll to the notice (2026-12-11)
+
+On phones the design loaded far down the page, so reorder now scrolls to the notice (`goToNotice` in `cl-ai-hat-ai.js` showEditBanner and `cl-pin-set.js` tryReorder; skipped once the customer touches or scrolls). Patch: `docs/reorder-scroll-to-notice.patch`. Tested at 375px on all nine product pages.

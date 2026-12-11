@@ -1,0 +1,36 @@
+--- cl-ai-hat-ai.js	2026-12-11 11:00:34
++++ assets/cl-ai-hat-ai.js	2026-12-11 11:02:53
+@@ -3204,6 +3204,16 @@
+     b.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:10px;background:#eef4fb;border:1px solid #bcdcff;color:#15528f;font-size:14px;font-weight:600';
+     b.textContent = text || ('Editing your cart item (' + n + ' hat' + (n === 1 ? '' : 's') + '). Make your changes, then "Update cart".');
+     anchor.parentNode.insertBefore(b, anchor);
++    // Reorder only: on phones the design loads far below the page hero, so bring the notice into view.
++    if (text) {
++      b.style.scrollMarginTop = '96px';
++      var touched = false, mark = function () { touched = true; };
++      window.addEventListener('touchstart', mark, { once: true, passive: true });
++      window.addEventListener('wheel', mark, { once: true, passive: true });
++      var goToNotice = function () { if (!touched && b.isConnected) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
++      setTimeout(goToNotice, 700);
++      setTimeout(goToNotice, 2400);
++    }
+   }
+   function restoreFromCart() {
+     (reorderData ? Promise.resolve({ items: [reorderLine(reorderData.design)] })
+--- cl-pin-set.js	2026-12-11 11:00:34
++++ assets/cl-pin-set.js	2026-12-11 11:02:53
+@@ -247,6 +247,14 @@
+       note.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:10px;background:#eef4fb;border:1px solid #bcdcff;color:#15528f;font-size:14px;font-weight:600';
+       note.textContent = 'Reordering your design' + (j.orderName ? ' from order ' + j.orderName : '') + '. Choose your quantity, then save and add to cart.';
+       root.parentNode.insertBefore(note, root);
++      // The design loads below the page hero (far down on phones): bring the notice into view.
++      note.style.scrollMarginTop = '96px';
++      var touched = false, mark = function () { touched = true; };
++      window.addEventListener('touchstart', mark, { once: true, passive: true });
++      window.addEventListener('wheel', mark, { once: true, passive: true });
++      var goToNotice = function () { if (!touched && note.isConnected) note.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
++      setTimeout(goToNotice, 700);
++      setTimeout(goToNotice, 2400);
+     } catch (e) {}
+   }
+   document.addEventListener('cl:pin-designer:changed',render);
