@@ -1,5 +1,10 @@
 (function () {
   'use strict';
+  // This asset can be emitted by both the globally rendered cart drawer and a
+  // GemPages collection section. Claim the runtime immediately so duplicate
+  // script tags cannot register the grid controls twice.
+  if (window.__clPackGridScriptLoaded) return;
+  window.__clPackGridScriptLoaded = true;
 
   // Mirrors the builder section's per-label defaults (labels are the Zepto contract).
   var FIELD_DEFAULTS = {
@@ -310,6 +315,29 @@
   CL_PLATE_CFG['wyoming-blackout-plate-hat'] = bo('Wyoming-Blackout-License-Plate-Preview.jpg', 29.18,160, 26.82,142, 50.59,38);
   CL_PLATE_CFG['wyoming-engraved-license-plate'] = eng('Wyoming-Engraved-License-Plate-Preview.jpg');
 
+  // Collection-specific imports load before this shared engine. Merge them at
+  // runtime so experimental product types do not have to modify the large,
+  // proven plate/pin registry above.
+  if (window.CL_ZEPTO_PREVIEW_CONFIG) {
+    Object.keys(window.CL_ZEPTO_PREVIEW_CONFIG).forEach(function (handle) {
+      var importedCfg = window.CL_ZEPTO_PREVIEW_CONFIG[handle];
+      // Ornaments: the imported config says which preview to use. "photo" draws
+      // the text on the Zepto ornament preview image; "ornament-outline" is the
+      // text-layout diagram for designs without ornament preview artwork yet.
+      // Older imports had no previewMode, so they still fall back to the diagram.
+      if (/-ornament$/i.test(handle) && !importedCfg.previewMode) importedCfg.previewMode = 'ornament-outline';
+      CL_PLATE_CFG[handle] = importedCfg;
+    });
+  }
+
+  CL_PLATE_CFG['california-blackout-plate-hat'] = {
+    img: 'California-Blackout-License-Plate-Preview.jpg',
+    f: {
+      'Custom Text': { cx: 50, cy: 28.71, w: 75.62, size: 160, color: '#ffffff', font: 'Clocs-license-plate.ttf' },
+      'Custom Text One': { cx: 50, cy: 27.76, w: 75.97, size: 122, color: '#ffffff', font: 'Clocs-license-plate.ttf' },
+      'Custom Text Two': { cx: 50, cy: 48.24, w: 54.77, size: 38, color: '#ffffff', font: 'Clocs-license-plate.ttf' }
+    }
+  };
   function plateCfg(card) {
     return CL_PLATE_CFG[card.getAttribute('data-cl-handle') || ''] || null;
   }
@@ -405,7 +433,8 @@
     if (!photo) return;
     var pw = photo.clientWidth;
     if (!pw) return;
-    var scale = pw / PLATE_CANVAS_W;
+    var canvasW = parseFloat(photo.getAttribute('data-cl-canvas-width')) || PLATE_CANVAS_W;
+    var scale = pw / canvasW;
     var fields = previewEl.querySelectorAll('[data-cl-plate-field]');
     Array.prototype.forEach.call(fields, function (field) {
       var line = field.querySelector('[data-cl-plate-line]');
@@ -431,6 +460,40 @@
     });
   }
 
+  function fitOrnamentText(previewEl) {
+    var safeArea = previewEl.querySelector('.cl-ornament-safe-area');
+    if (!safeArea) return;
+    var safeStyle = window.getComputedStyle(safeArea);
+    var availableWidth = safeArea.clientWidth -
+      (parseFloat(safeStyle.paddingLeft) || 0) -
+      (parseFloat(safeStyle.paddingRight) || 0);
+    if (availableWidth <= 0) return;
+    var lines = safeArea.querySelectorAll('[data-cl-ornament-line]');
+    Array.prototype.forEach.call(lines, function (line) {
+      var isMain = line.classList.contains('cl-ornament-line-main');
+      var hasTwoLines = safeArea.classList.contains('cl-ornament-safe-area-two-lines');
+      // Start generously so narrow-letter names can grow to the safe area's
+      // usable width; the measured-width fit below still shrinks wide strings.
+      var baseFontSize = isMain ? (hasTwoLines ? 56 : 64) : 18;
+      line.style.fontSize = baseFontSize + 'px';
+      line.style.transform = 'none';
+      var measure = line.cloneNode(true);
+      measure.removeAttribute('data-cl-ornament-line');
+      measure.style.position = 'fixed';
+      measure.style.left = '-10000px';
+      measure.style.width = 'max-content';
+      measure.style.maxWidth = 'none';
+      measure.style.visibility = 'hidden';
+      measure.style.transform = 'none';
+      document.body.appendChild(measure);
+      var textWidth = measure.offsetWidth;
+      document.body.removeChild(measure);
+      var safeWidth = availableWidth * 0.94;
+      var scale = textWidth > safeWidth ? (safeWidth / textWidth) : 1;
+      line.style.fontSize = Math.max(10, baseFontSize * scale) + 'px';
+    });
+  }
+
   // Shared config-driven plate preview — used by the inline card AND the Edit
   // modal (in the builder section) via window.CLPlatePreview.
   function renderPlatePreview(previewEl, cfgObj, values) {
@@ -439,7 +502,27 @@
     function g(k) { var v = values && values[k]; return (v == null ? '' : String(v)).trim(); }
     var l1 = g('Custom Text') || 'CUSTOM';
     var l2 = g('Custom Text Two');
-    var mo = g('Month'), yr = g('Year');
+    if (cfgObj.previewMode === 'ornament-outline') {
+      var outlineLine1 = g('Custom Text') || 'YOUR TEXT';
+      previewEl.innerHTML =
+        '<div class="cl-ornament-layout" role="img" aria-label="Text layout preview">' +
+          '<span class="cl-ornament-hole cl-ornament-hole-left"></span>' +
+          '<span class="cl-ornament-hole cl-ornament-hole-right"></span>' +
+          '<div class="cl-ornament-safe-area' + (l2 ? ' cl-ornament-safe-area-two-lines' : '') + '">' +
+            '<div class="cl-ornament-line cl-ornament-line-main" data-cl-ornament-line>' + escapeHtml(outlineLine1) + '</div>' +
+            (l2 ? '<div class="cl-ornament-line cl-ornament-line-second" data-cl-ornament-line>' + escapeHtml(l2) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="cl-ornament-preview-note">Text layout preview · Final artwork uses your selected design</div>';
+      fitOrnamentText(previewEl);
+      setTimeout(function () { fitOrnamentText(previewEl); }, 100);
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('56px "CLLicensePlate"').then(function () {
+          fitOrnamentText(previewEl);
+        }).catch(function () { fitOrnamentText(previewEl); });
+      }
+      return;
+    }
     var fams = {}; // fonts to preload for the re-fit
     function field(cf, text, vcenter) {
       if (!cf || !text) return '';
@@ -458,11 +541,14 @@
     } else {
       overlay = field(F['Custom Text'] || F['Custom Text One'], l1);
     }
-    if (F['Month'] && mo) overlay += field(F['Month'], mo, true);
-    if (F['Year'] && yr) overlay += field(F['Year'], yr, true);
+    Object.keys(F).forEach(function (label) {
+      if (label === 'Custom Text' || label === 'Custom Text One' || label === 'Custom Text Two') return;
+      overlay += field(F[label], g(label), label === 'Month' || label === 'Year');
+    });
+    var previewSrc = /^https?:\/\//i.test(cfgObj.img || '') ? cfgObj.img : PLATE_IMG_BASE + cfgObj.img;
     previewEl.innerHTML =
-      '<div class="cl-plate-photo">' +
-        '<img class="cl-plate-photo-img" src="' + PLATE_IMG_BASE + cfgObj.img + '" alt="Plate preview" loading="lazy">' +
+      '<div class="cl-plate-photo" data-cl-canvas-width="' + (cfgObj.canvasW || PLATE_CANVAS_W) + '">' +
+        '<img class="cl-plate-photo-img" src="' + escapeHtml(previewSrc) + '" alt="Plate preview" loading="lazy">' +
         overlay +
       '</div>';
     fitPlateText(previewEl);
@@ -690,11 +776,13 @@
       labels = [];
     }
 
+    var plateCfgObj = plateCfg(card);
     var config = {
       productType: card.getAttribute('data-cl-product-type') || '',
       fields: labels.map(function (label) {
         var d = FIELD_DEFAULTS[label] || { maxLength: 30, placeholder: '' };
-        return { label: label, maxLength: d.maxLength, placeholder: d.placeholder };
+        var imported = plateCfgObj && plateCfgObj.f && plateCfgObj.f[label];
+        return { label: label, maxLength: (imported && imported.maxLength) || d.maxLength, placeholder: d.placeholder };
       })
     };
 
@@ -713,8 +801,6 @@
 
     // Show the config-driven preview for ANY product that has a preview config
     // (type-agnostic — plates, pins, or future personalized types).
-    var plateCfgObj = plateCfg(card);
-
     function renderPreview() {
       if (!previewEl) return;
       if (plateCfgObj) {
@@ -815,7 +901,7 @@
       persoToggle.type = 'button';
       persoToggle.className = 'cl-grid-perso-toggle';
       persoToggle.setAttribute('aria-expanded', 'false');
-      persoToggle.innerHTML = '<span class="cl-perso-toggle-label">✏️ Personalize this ' + clItemNoun().singular + '</span><span class="cl-perso-caret" aria-hidden="true"></span>';
+      persoToggle.innerHTML = '<span class="cl-perso-toggle-label">✏️ Enter your text</span><span class="cl-perso-caret" aria-hidden="true"></span>';
       persoBlock.parentNode.insertBefore(persoToggle, persoBlock);
       persoBlock.hidden = true;
       persoToggle.addEventListener('click', function () {
@@ -956,6 +1042,12 @@
     // native <datalist>, which renders as an unstyled, side-anchored browser
     // popup). Done in JS so no GemPages markup change / re-paste is needed.
     var stateOptions = Object.keys(present).sort();
+    if (stateInput) {
+      var linkedState = (new URLSearchParams(window.location.search).get('state') || '')
+        .trim().toLowerCase().replace(/-+/g, ' ');
+      var matchedState = stateOptions.find(function (state) { return state.toLowerCase() === linkedState; });
+      if (matchedState) stateInput.value = matchedState;
+    }
     var stateWrap = stateInput ? stateInput.parentElement : null;
     if (stateInput) stateInput.removeAttribute('list');
     if (stateList && stateList.parentNode) stateList.parentNode.removeChild(stateList);
@@ -1139,10 +1231,212 @@
     if (el) el.textContent = t;
   }
 
+  // GemPages can publish Custom Code script tags as inert DOM nodes. The card
+  // HTML still renders, but the inline configuration and pack-builder runtime
+  // never execute, leaving every "Add to Pack" button without a handler.
+  // Rehydrate only the two CityLocs scripts from this normal theme asset.
+  function restorePackBuilderRuntime() {
+    if (window.__clPackBuilderInitialized || window.__clPackBuilderRestoreStarted) return;
+    window.__clPackBuilderRestoreStarted = true;
+
+    function runInline(original, source) {
+      if (!original || original.getAttribute('data-cl-runtime-restored') === 'true') return;
+      original.setAttribute('data-cl-runtime-restored', 'true');
+      var executable = document.createElement('script');
+      executable.text = source || original.textContent || '';
+      document.head.appendChild(executable);
+      executable.remove();
+    }
+
+    var scripts = Array.prototype.slice.call(document.querySelectorAll('script:not([src])'));
+    var configScript = scripts.find(function (script) {
+      return script.textContent.indexOf('window.CL_BUILDER_CONFIG =') !== -1 &&
+        script.textContent.indexOf('const selected = new Map()') === -1;
+    });
+    if (configScript) runInline(configScript);
+
+    var builderScript = scripts.find(function (script) {
+      return script.textContent.indexOf('const selected = new Map()') !== -1;
+    });
+    if (!builderScript) return;
+
+    var source = builderScript.textContent || '';
+
+    // Permanent GemPages compatibility layer. GemPages republishes can restore
+    // an older copy of the inline builder that only knows <gp-product>. Expose a
+    // tiny stable API from that runtime and teach its price/discount discovery
+    // to see the theme-owned [data-cl-card] grid too. This asset is not
+    // regenerated by GemPages, so the adapter survives future page publishes.
+    if (source.indexOf('window.__clPackBuilderApi =') === -1) {
+      source = source.replace(
+        'const selected = new Map();',
+        `const selected = new Map();
+    window.__clPackBuilderApi = {
+      isFull: function () { return isPackFull(); },
+      addCard: function (data, personalization) {
+        if (!data || !data.variantId || isPackFull()) return false;
+        const clean = personalization || {};
+        const key = makeItemKey(data.variantId, clean);
+        const existing = selected.get(key);
+        selected.set(key, refreshItemDiscountRule({
+          ...data,
+          key,
+          qty: existing ? existing.qty + 1 : 1,
+          personalization: clean
+        }));
+        renderSummary();
+        return true;
+      }
+    };`
+      );
+    }
+    source = source.replaceAll(
+      "document.querySelectorAll('gp-product').forEach(card => {",
+      "document.querySelectorAll('gp-product, [data-cl-pack-grid] [data-cl-card]').forEach(card => {"
+    );
+    var legacyStart = "document.addEventListener('DOMContentLoaded', () => {";
+    if (source.indexOf(legacyStart) !== -1) {
+      source = source.replace(legacyStart, '(function () {');
+      var legacyEnd = source.lastIndexOf('\n});');
+      if (legacyEnd !== -1) {
+        source = source.slice(0, legacyEnd) + '\n})();' + source.slice(legacyEnd + 4);
+      }
+    }
+    source = "document.documentElement.setAttribute('data-cl-builder-eval', 'started');\n" + source;
+    runInline(builderScript, source);
+  }
+
+  function installPermanentPackAdapter() {
+    if (window.__clPermanentPackAdapterInstalled) return;
+    window.__clPermanentPackAdapterInstalled = true;
+
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-cl-add]');
+      if (!button) return;
+      var card = button.closest('[data-cl-card]');
+      if (!card || card.getAttribute('data-cl-builder-wired') === 'true') return;
+
+      event.preventDefault();
+      var api = window.__clPackBuilderApi;
+      if (!api || typeof api.addCard !== 'function') return;
+
+      if (card.__clPerso) {
+        if (!card.__clPerso.valid) {
+          card.__clPerso.promptMissing();
+          return;
+        }
+      }
+
+      var variantId = Number(card.getAttribute('data-cl-variant-id'));
+      var data = {
+        key: String(variantId),
+        variantId: variantId,
+        title: card.getAttribute('data-cl-title') || 'Item',
+        variant: card.getAttribute('data-cl-variant-title') || '',
+        price: Number(card.getAttribute('data-cl-price')) || 0,
+        image: card.getAttribute('data-cl-image') || '',
+        handle: card.getAttribute('data-cl-handle') || '',
+        available: card.getAttribute('data-cl-available') !== 'false',
+        personalized: card.hasAttribute('data-cl-personalized')
+      };
+      if (!data.available) return;
+
+      var personalization = card.__clPerso ? card.__clPerso.values : {};
+      if (api.addCard(data, personalization)) {
+        card.classList.add('cl-in-pack');
+        button.textContent = card.hasAttribute('data-cl-personalized')
+          ? 'Add Another'
+          : '✓ Added';
+      }
+    });
+  }
+
+  // Pins use the shared grid's existing prices, reward meter and selection handlers.
+  function installPinReview() {
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical || !canonical.href.endsWith('/collections/us-license-plate-enamel-pins')) return;
+    var bar = document.querySelector('[data-cl-mobile-pack-bar]');
+    var summary = document.querySelector('.cl-golf-summary');
+    if (!bar || !summary || !getComputedStyle(bar).getPropertyValue('--cl-pin-review')) return;
+    var toggle = bar.querySelector('[data-cl-mobile-pack-toggle]');
+    var count = bar.querySelector('[data-cl-mobile-pack-count]');
+    var total = summary.querySelector('[data-cl-estimated-total]');
+    var close = summary.querySelector('[data-cl-mobile-summary-close]');
+    var sheet = document.createElement('dialog');
+    if (!toggle || !count || !total || !close || !sheet.showModal) return;
+    var media = window.matchMedia('(max-width: 767px)');
+    var home = document.createComment('Original pin summary position');
+    summary.before(home);
+    sheet.className = 'cl-pin-sheet';
+    sheet.setAttribute('aria-label', 'Your pin collection');
+    var reward = toggle.querySelector('.cl-mobile-reward');
+    var review = document.createElement('span');
+    review.className = 'cl-pin-review';
+    review.setAttribute('aria-live', 'polite');
+    toggle.append(review);
+    toggle.setAttribute('aria-haspopup', 'dialog');
+    function update() {
+      var qty = Number(count.textContent);
+      var price = total.textContent.trim().replace(/^\$\s+/, '$');
+      if (reward) reward.dataset.count = qty + (qty === 1 ? ' pin selected' : ' pins selected');
+      review.textContent = qty ? 'Review · ' + price : 'View pack';
+      toggle.classList.toggle('has-pins', qty > 0);
+      toggle.setAttribute('aria-label', 'Review pack, ' + qty + (qty === 1 ? ' pin' : ' pins') + (qty ? ', ' + price : ''));
+    }
+    var changes = new MutationObserver(update);
+    [count, total].forEach(function (el) {
+      changes.observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    // The existing product editor is a body-level modal. Yield the top layer to it.
+    var editor = document.querySelector('[data-cl-product-modal]');
+    function editing() { return editor && editor.classList.contains('is-open'); }
+    function sync() {
+      var open = !editing() && media.matches && summary.classList.contains('is-mobile-open');
+      bar.hidden = open || (media.matches && editing());
+      toggle.setAttribute('aria-expanded', String(open));
+      if (!open && sheet.open) sheet.close();
+      if (open && !sheet.open) {
+        sheet.showModal();
+        sheet.scrollTop = summary.scrollTop = 0;
+        close.focus({ preventScroll: true });
+      }
+    }
+    function dismiss() {
+      summary.classList.remove('is-mobile-open');
+      sync();
+      if (media.matches) toggle.focus({ preventScroll: true });
+    }
+    sheet.addEventListener('cancel', function (event) { event.preventDefault(); dismiss(); });
+    sheet.addEventListener('click', function (event) { if (event.target === sheet) dismiss(); });
+    sheet.addEventListener('close', function () { if (!sheet.open && !editing()) summary.classList.remove('is-mobile-open'); });
+    if (editor) new MutationObserver(sync).observe(editor, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(sync).observe(summary, { attributes: true, attributeFilter: ['class'] });
+    function layout() {
+      if (media.matches) {
+        document.body.append(bar, sheet);
+        sheet.append(summary);
+        bar.classList.add('cl-pin-dock');
+      } else {
+        summary.classList.remove('is-mobile-open');
+        if (sheet.open) sheet.close();
+        home.after(summary, bar);
+        sheet.remove();
+        bar.classList.remove('cl-pin-dock');
+      }
+      sync();
+    }
+    media.addEventListener('change', layout);
+    update();
+    layout();
+  }
+
   function boot() {
     applyHeroText();
     document.querySelectorAll('[data-cl-pack-grid] [data-cl-card]').forEach(initCard);
     initControls();
+    restorePackBuilderRuntime();
+    installPermanentPackAdapter();
+    installPinReview();
   }
 
   if (document.readyState === 'loading') {
