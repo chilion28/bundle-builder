@@ -431,7 +431,7 @@
         add.textContent = configInvalid ? 'Bundle unavailable' : (hasSlots && !slot ? 'Not available for this bundle' : (modalEditing ? (slotUnavailable || total >= maximum ? 'This category is full' : 'Personalize & Add') : (isEditing ? 'Update' : (current ? '✓ Added' : (canReplace ? 'Choose another' : (slotUnavailable || total >= maximum ? 'This category is full' : 'Add to Bundle'))))));
         add.classList.toggle('is-added', modalEditing ? aggregate > 0 : !!current);
         add.classList.toggle('is-editing', isEditing);
-        add.disabled = configInvalid || (slotUnavailable && !canReplace) || (modalEditing ? total >= maximum : (isEditing ? false : (!!current || (total >= maximum && !canReplace))));
+        add.disabled = configInvalid || (hasSlots && !slot) || (!isEditing && ((slotUnavailable && !canReplace) || (modalEditing ? total >= maximum : (!!current || (total >= maximum && !canReplace)))));
       }
     }
 
