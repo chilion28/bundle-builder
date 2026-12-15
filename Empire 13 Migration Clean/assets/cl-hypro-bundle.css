@@ -303,36 +303,41 @@ html.cl-pack-editor-open { overflow: hidden !important; }
   }
   .cl-pack-mobile .cl-hypro-card__add { min-height: 44px !important; white-space: normal !important; }
   .cl-pack-mobile .cl-hypro-card { scroll-margin-block: 96px; }
+  /* The dock lives outside the builder so fixed chat effects stay behind it. */
+  .cl-pack-dock, .cl-pack-dock *, .cl-pack-dock *::before, .cl-pack-dock *::after {
+    box-sizing: border-box; font-family: Inter, Arial, sans-serif !important;
+  }
+  .cl-pack-dock button { letter-spacing: normal !important; }
   .cl-pack-dock:not([hidden]) {
     position: fixed; z-index: 2147483001; inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px));
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     max-width: 540px; margin-inline: auto; padding: 9px 10px 9px 16px; background: #111;
     box-shadow: 0 2px 6px #0002; border: 1px solid #ffffff25; border-radius: 16px;
   }
-  .cl-hypro .cl-pack-dock button, .cl-hypro .cl-pack-continue:not([hidden]) {
+  .cl-pack-dock:not([hidden]) button, .cl-hypro .cl-pack-continue:not([hidden]) {
     min-height: 46px !important; border: 0 !important; margin: 0 !important; padding: 0 12px !important;
     background: #fff !important; color: #111 !important; border-radius: 10px !important;
     font-size: 14px !important; font-weight: 800 !important; line-height: 1.25 !important;
     text-transform: none !important; white-space: normal !important; cursor: pointer;
   }
-  .cl-hypro .cl-pack-dock .cl-pack-review {
+  .cl-pack-dock:not([hidden]) .cl-pack-review {
     display: grid !important; align-content: center; gap: 7px; text-align: left; min-width: 0;
     padding: 0 !important; background: transparent !important; color: #fff !important; font-size: 13px !important;
   }
   /* Stretch the native review button across the dock, including its gaps.
      Keep the separate Next/Review action above that hit area. */
-  .cl-hypro .cl-pack-dock .cl-pack-review { position: static !important; overflow: visible; }
-  .cl-hypro .cl-pack-dock .cl-pack-review::before {
+  .cl-pack-dock:not([hidden]) .cl-pack-review { position: static !important; overflow: visible; }
+  .cl-pack-dock:not([hidden]) .cl-pack-review::before {
     content: ""; position: absolute; inset: -1px; pointer-events: auto;
   }
-  .cl-hypro .cl-pack-dock .cl-pack-next { position: relative; z-index: 1; }
+  .cl-pack-dock:not([hidden]) .cl-pack-next { position: relative; z-index: 1; }
   .cl-pack-review > span:first-child::after { content: ' \2303'; }
   .cl-pack-meter { display: flex; gap: 4px; }
   .cl-pack-meter i { flex: 1; height: 4px; background: #545454; border-radius: 4px; }
   .cl-pack-meter .filled { background: #39c2ff; }
-  .cl-hypro .cl-pack-dock .cl-pack-next { max-width: 54%; }
+  .cl-pack-dock:not([hidden]) .cl-pack-next { max-width: 54%; }
   .cl-pack-next[data-review="false"]::after, .cl-pack-continue::after { content: ' \2192'; }
-  .cl-hypro .cl-pack-dock.is-ready .cl-pack-next { background: #53ccff !important; }
+  .cl-pack-dock:not([hidden]).is-ready .cl-pack-next { background: #53ccff !important; }
   .cl-pack-dock button:focus-visible, .cl-pack-mobile [data-cl-step]:focus-visible { outline: 3px solid #0089ce; outline-offset: 2px; }
   .cl-pack-sheet {
     position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; margin: 0 auto;
@@ -370,7 +375,7 @@ html.cl-pack-editor-open { overflow: hidden !important; }
   }
 }
 @media (max-width: 370px) {
-  .cl-hypro .cl-pack-dock button { font-size: 12px !important; padding-inline: 7px !important; }
+  .cl-pack-dock:not([hidden]) button { font-size: 12px !important; padding-inline: 7px !important; }
   .cl-pack-mobile [data-cl-step] { font-size: 9px !important; }
 }
 @media (max-width: 989px) and (max-height: 540px) {
@@ -378,7 +383,7 @@ html.cl-pack-editor-open { overflow: hidden !important; }
   .cl-pack-sheet .cl-hypro-summary__estimated { margin: 0; padding: 0; border: none; }
 }
 
-[data-cl-pack-open] { --cl-pack-dock-enabled: 1; }
+[data-cl-pack-open] { --cl-pack-dock-enabled: 1; --cl-pack-body-dock: 1; }
 
 /* Reserve the floating controls for active mobile bundle pages.
    Target launchers only, leaving signup forms and chat conversations alone. */
@@ -395,3 +400,5 @@ html.cl-pack-editor-open { overflow: hidden !important; }
     display: none !important;
   }
 }
+
+.cl-pack-dock[hidden] { display: none !important; }

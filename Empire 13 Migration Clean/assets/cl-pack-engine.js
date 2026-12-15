@@ -847,7 +847,9 @@
       dock.innerHTML = '<button type="button" class="cl-pack-review" aria-haspopup="dialog">' +
         '<span aria-live="polite" aria-atomic="true"></span><span class="cl-pack-meter" aria-hidden="true">' +
         '<i></i>'.repeat(target) + '</span></button><button type="button" class="cl-pack-next"></button>';
-      bar.before(dock);
+      // Escape #site-main's stacking context. Keep the nested layout with cached older CSS.
+      if (getComputedStyle(bar).getPropertyValue('--cl-pack-body-dock')) document.body.append(dock);
+      else bar.before(dock);
       var review = dock.firstElementChild;
       var next = dock.lastElementChild;
       var dialog = document.createElement('dialog');
@@ -879,6 +881,9 @@
       if (slotGuide) slotGuide.addEventListener('click', function (event) {
         var step = event.target.closest('[data-cl-step]');
         if (step) jump(slots[Number(step.dataset.clStep)]);
+      });
+      dialog.addEventListener('close', function () {
+        if (!dialog.open && summary.classList.contains('is-open')) closeSummary();
       });
       dialog.addEventListener('cancel', function (event) { event.preventDefault(); closeSummary(); });
       dialog.addEventListener('click', function (event) {
