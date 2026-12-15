@@ -576,11 +576,18 @@
 @media (max-width: 767px) {
   html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) :is(
     [class^="kl-teaser-"], [class*=" kl-teaser-"], [data-testid="animated-teaser"],
-    #gorgias-chat-container iframe#chat-button, iframe#mount-floating-engagement-widget
+    #gorgias-chat-container iframe:is(#chat-button, #chat-campaigns), iframe#mount-floating-engagement-widget
   ) {
     display: none !important;
   }
 
   html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-bar { z-index: 2147483001; }
   html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-golf-summary.is-mobile-open { z-index: 2147483002; }
+  /* Let padding around the pin toggle open the same drawer. */
+  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-toggle {
+    position: static !important; overflow: visible;
+  }
+  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-toggle::before {
+    content: ""; position: absolute; inset: 0; pointer-events: auto;
+  }
 }

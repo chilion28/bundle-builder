@@ -307,7 +307,7 @@ html.cl-pack-editor-open { overflow: hidden !important; }
     position: fixed; z-index: 2147483001; inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px));
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     max-width: 540px; margin-inline: auto; padding: 9px 10px 9px 16px; background: #111;
-    box-shadow: 0 5px 24px #0004; border: 1px solid #ffffff25; border-radius: 16px;
+    box-shadow: 0 2px 6px #0002; border: 1px solid #ffffff25; border-radius: 16px;
   }
   .cl-hypro .cl-pack-dock button, .cl-hypro .cl-pack-continue:not([hidden]) {
     min-height: 46px !important; border: 0 !important; margin: 0 !important; padding: 0 12px !important;
@@ -319,6 +319,13 @@ html.cl-pack-editor-open { overflow: hidden !important; }
     display: grid !important; align-content: center; gap: 7px; text-align: left; min-width: 0;
     padding: 0 !important; background: transparent !important; color: #fff !important; font-size: 13px !important;
   }
+  /* Stretch the native review button across the dock, including its gaps.
+     Keep the separate Next/Review action above that hit area. */
+  .cl-hypro .cl-pack-dock .cl-pack-review { position: static !important; overflow: visible; }
+  .cl-hypro .cl-pack-dock .cl-pack-review::before {
+    content: ""; position: absolute; inset: -1px; pointer-events: auto;
+  }
+  .cl-hypro .cl-pack-dock .cl-pack-next { position: relative; z-index: 1; }
   .cl-pack-review > span:first-child::after { content: ' \2303'; }
   .cl-pack-meter { display: flex; gap: 4px; }
   .cl-pack-meter i { flex: 1; height: 4px; background: #545454; border-radius: 4px; }
@@ -383,7 +390,7 @@ html.cl-pack-editor-open { overflow: hidden !important; }
     [data-cl-pack-for="hypro-3-pack"]
   )) :is(
     [class^="kl-teaser-"], [class*=" kl-teaser-"], [data-testid="animated-teaser"],
-    #gorgias-chat-container iframe#chat-button, iframe#mount-floating-engagement-widget
+    #gorgias-chat-container iframe:is(#chat-button, #chat-campaigns), iframe#mount-floating-engagement-widget
   ) {
     display: none !important;
   }
