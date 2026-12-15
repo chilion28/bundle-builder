@@ -358,6 +358,11 @@
       var states = slotStates();
       if (slotGuide) {
         slotGuide.innerHTML = '<div class="cl-pack-slot-guide__steps">' + states.map(function (slot, index) {
+            if (mobilePack && mobilePack.media.matches) {
+              return '<button type="button" data-cl-step="' + index + '" class="' + (slot.complete ? 'is-complete' : '') +
+                '" aria-label="' + escapeHtml(slot.label) + (slot.complete ? ', selected' : ', choose') + '"><b>' +
+                (slot.complete ? '&#10003;' : index + 1) + '</b>' + escapeHtml(slot.label) + '</button>';
+            }
             return '<span class="' + (slot.complete ? 'is-complete' : '') + '"><b>' + (slot.complete ? '&#10003;' : index + 1) + '</b>' + escapeHtml(slot.label) + '</span>';
           }).join('') + '</div>';
       }
@@ -606,6 +611,7 @@
       if (giftTotalEl) giftTotalEl.hidden = !rewards.some(function (reward) { return rewardIsUnlocked(reward, totals.total); });
       var missingSlots = incompleteSlots();
       checkout.disabled = slotConfigErrors.length > 0 || totals.total < minimumCheckout || (!allowPartialCheckout && missingSlots.length > 0);
+      if (mobilePack) mobilePack.update(totals, missingSlots);
       var checkoutReward = pricing.mode === 'fixed_total' && Number(pricing.fixedTotal) ? ' for ' + money(pricing.fixedTotal) : '';
       checkout.textContent = slotConfigErrors.length ? 'Bundle configuration unavailable' :
         (totals.total < minimumCheckout ? 'Add ' + itemPlural + ' to get started' :
@@ -826,12 +832,114 @@
       publishChanged(delta > 0 ? 'increment' : 'decrement');
     }
 
+    // Use the existing selection and checkout controls in a mobile bottom sheet.
+    // Other builders can keep their own presentation and personalization flow.
+    var mobilePack = null;
+    function installMobilePack() {
+      var bar = one('[data-cl-pack-open]');
+      if (!bar || !grid || !getComputedStyle(bar).getPropertyValue("--cl-pack-dock-enabled") || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal ||
+          !['mixed-bundle-test-non-custom', 'mixed-bundle-test-non-custom-5-pack',
+            'wf-signature-sunglasses-bundle', 'hypro-3-pack'].includes(builder.key)) return;
+      var media = window.matchMedia('(max-width: 989px)');
+      var dock = document.createElement('div');
+      dock.className = 'cl-pack-dock';
+      dock.hidden = true;
+      dock.innerHTML = '<button type="button" class="cl-pack-review" aria-haspopup="dialog">' +
+        '<span aria-live="polite" aria-atomic="true"></span><span class="cl-pack-meter" aria-hidden="true">' +
+        '<i></i>'.repeat(target) + '</span></button><button type="button" class="cl-pack-next"></button>';
+      bar.before(dock);
+      var review = dock.firstElementChild;
+      var next = dock.lastElementChild;
+      var dialog = document.createElement('dialog');
+      dialog.className = 'cl-pack-sheet';
+      dialog.setAttribute('aria-label', builder.title || 'Your bundle');
+      summary.before(dialog);
+      var continueButton = document.createElement('button');
+      continueButton.className = 'cl-pack-continue';
+      continueButton.type = 'button';
+      continueButton.hidden = true;
+      checkout.before(continueButton);
+
+      function jump(slot) {
+        closeSummary();
+        var destination = slot && slotGuide
+          ? one('[data-cl-pack-slot-heading="' + CSS.escape(slot.id) + '"]') : grid;
+        if (!destination) return;
+        destination.tabIndex = -1;
+        destination.focus({ preventScroll: true });
+        destination.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }
+      function jumpNext() { jump(incompleteSlots()[0]); }
+      review.addEventListener('click', openSummary);
+      next.addEventListener('click', function () {
+        if (next.dataset.review === 'true') openSummary();
+        else jumpNext();
+      });
+      continueButton.addEventListener('click', jumpNext);
+      if (slotGuide) slotGuide.addEventListener('click', function (event) {
+        var step = event.target.closest('[data-cl-step]');
+        if (step) jump(slots[Number(step.dataset.clStep)]);
+      });
+      dialog.addEventListener('cancel', function (event) { event.preventDefault(); closeSummary(); });
+      dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) closeSummary();
+      });
+
+      function update(totals, missing) {
+        if (!media.matches) return;
+        var ready = totals.unlocked;
+        var count = totals.total + ' of ' + target;
+        var progress = count + ' selected';
+        var action = slotGuide && missing.length ? (totals.total ? 'Next: ' : 'Start: ') + missing[0].label : 'Choose pairs';
+        var reviewOnly = ready || (!slotGuide && totals.total > 0);
+        if (slotConfigErrors.length) { progress = 'Bundle unavailable'; reviewOnly = true; }
+        review.firstElementChild.textContent = reviewOnly ? progress : 'View bundle \u00b7 ' + count;
+        review.setAttribute('aria-label', 'View bundle, ' + progress);
+        Array.from(review.lastElementChild.children).forEach(function (mark, i) {
+          mark.classList.toggle('filled', i < totals.total);
+        });
+        dock.classList.toggle('is-ready', ready);
+        next.dataset.review = String(reviewOnly);
+        next.textContent = reviewOnly ? (ready ? 'Review \u00b7 ' + money(totals.estimated) : 'View bundle') : action;
+        continueButton.textContent = action;
+        continueButton.hidden = !checkout.disabled || !!slotConfigErrors.length;
+        summary.classList.toggle('cl-pack-incomplete', !continueButton.hidden);
+        summary.classList.toggle('cl-pack-ready', ready);
+      }
+      function layout() {
+        var compact = media.matches;
+        if (!compact && dialog.open) closeSummary();
+        bar.hidden = compact;
+        dock.hidden = !compact;
+        grid.classList.toggle('cl-pack-mobile', compact);
+        if (slotGuide) slotGuide.classList.toggle('cl-pack-mobile', compact);
+        if (compact) dialog.appendChild(summary);
+        else {
+          dialog.after(summary);
+          continueButton.hidden = true;
+          summary.classList.remove('cl-pack-ready', 'cl-pack-incomplete');
+        }
+      }
+      mobilePack = { dialog: dialog, media: media, update: update };
+      layout();
+      media.addEventListener('change', function () { layout(); render(); });
+    }
+
     function openSummary() {
+      if (mobilePack && mobilePack.media.matches) {
+        var dialog = mobilePack.dialog;
+        summary.classList.add('is-open');
+        document.documentElement.classList.add('cl-hypro-summary-open');
+        if (!dialog.open) dialog.showModal();
+        one('[data-cl-pack-close]').focus({ preventScroll: true });
+        return;
+      }
       summary.classList.add('is-open');
       if (overlay) overlay.hidden = false;
       document.documentElement.classList.add('cl-hypro-summary-open');
     }
     function closeSummary() {
+      if (mobilePack && mobilePack.dialog.open) mobilePack.dialog.close();
       summary.classList.remove('is-open');
       if (overlay) overlay.hidden = true;
       document.documentElement.classList.remove('cl-hypro-summary-open');
@@ -1164,6 +1272,7 @@
     });
 
     installSlotPresentation();
+    installMobilePack();
     restoreCachedSelection();
     render();
     if (slotConfigErrors.length) {
