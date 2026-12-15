@@ -574,26 +574,26 @@
 /* Reserve the floating controls for active mobile bundle pages.
    Target launchers only, leaving signup forms and chat conversations alone. */
 @media (max-width: 767px) {
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) :is(
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) :is(
     [class^="kl-teaser-"], [class*=" kl-teaser-"], [data-testid="animated-teaser"],
     #gorgias-chat-container iframe:is(#chat-button, #chat-campaigns), iframe#mount-floating-engagement-widget
   ) {
     display: none !important;
   }
 
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-bar { z-index: 2147483001; }
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-golf-summary.is-mobile-open { z-index: 2147483002; }
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-bar { z-index: 2147483001; }
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) .cl-golf-summary.is-mobile-open { z-index: 2147483002; }
   /* Let padding around the pin toggle open the same drawer. */
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-toggle {
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-toggle {
     position: static !important; overflow: visible;
   }
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-toggle::before {
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-toggle::before {
     content: ""; position: absolute; inset: 0; pointer-events: auto;
   }
 }
 
-/* Pins only. The shared grid keeps its original desktop and hat layouts. */
-[data-cl-mobile-pack-bar] { --cl-pin-review: 1; }
+/* Shared Pins and license plate Hats review controls. */
+[data-cl-mobile-pack-bar] { --cl-pin-review: 1; --cl-hat-review: 1; }
 .cl-pin-review { display: none; }
 @media (max-width: 767px) {
   html:has(.cl-pin-sheet[open]) { overflow: hidden; }
@@ -646,7 +646,7 @@
   .cl-pin-sheet .cl-golf-summary-footer { position: static; }
   .cl-pin-sheet .cl-golf-summary-head { position: static; }
 }
-html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) .cl-golf-summary-row[hidden] { display: none !important; }
+html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) .cl-golf-summary-row[hidden] { display: none !important; }
 @media (max-width: 767px) {
   .cl-pin-sheet .cl-golf-summary-list { max-height: none; overflow: visible; }
   .cl-pin-sheet .cl-golf-summary-variant-row.cl-is-personalized {
@@ -661,19 +661,39 @@ html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"
   .cl-pin-dock .cl-mobile-reward-text { color: #cfefff; }
 }
 
-/* In the desktop Pins sidebar, keep the items and totals in one scroll area.
+/* In the desktop pack sidebar, keep the items and totals in one scroll area.
    The page header and personalization instructions take up the space above it. */
 @media (min-width: 768px) {
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) .cl-golf-summary {
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) .cl-golf-summary {
     box-sizing: border-box;
     max-height: max(300px, calc(100dvh - 324px));
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) .cl-golf-summary-list {
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) .cl-golf-summary-list {
     max-height: none; overflow: visible;
   }
-  html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) .cl-golf-summary-footer {
+  html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) .cl-golf-summary-footer {
     position: static; box-shadow: none;
   }
+}
+
+@media (max-width: 767px) {
+  .cl-hat-sheet .bundle-text-form {
+    display: block !important; position: static !important; width: 100% !important;
+    padding: 12px 0 !important; margin: 0 !important; min-width: 0;
+  }
+  .cl-hat-sheet .bundle-text-form h2, .cl-hat-sheet .bundle-text-form h3 {
+    font: 700 15px/1.3 Inter, Arial, sans-serif !important; margin: 0 0 8px !important;
+  }
+  .cl-hat-sheet input { scroll-margin-block: 100px 210px; }
+  .cl-hat-sheet .cl-pack-second-line p { margin: 4px 0 10px; font-size: 12px; }
+  .cl-hat-sheet .cl-pack-shared-text input { margin-top: 4px; }
+  .cl-hat-sheet [data-cl-shared-block] { margin: 0; }
+  .cl-hat-sheet .cl-pack-shared-text input { width: 100%; font-size: 16px; min-height: 44px; box-sizing: border-box; }
+  .cl-hat-sheet .cl-pack-shared-text, .cl-hat-sheet .cl-pack-second-line { font-size: 14px; overflow-wrap: anywhere; }
+  .cl-hat-sheet .cl-golf-summary-variant-row { grid-template-columns: 40px minmax(0,1fr) 116px; gap: 8px; }
+  .cl-hat-sheet .cl-golf-summary-variant { overflow-wrap: anywhere; }
+  .cl-hat-sheet .cl-golf-summary-qty { max-width: 100%; }
+  .cl-hat-sheet .cl-golf-checkout { white-space: normal; padding: 8px; }
 }

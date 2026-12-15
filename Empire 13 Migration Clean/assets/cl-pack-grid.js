@@ -1351,13 +1351,16 @@
     });
   }
 
-  // Pins use the shared grid's existing prices, reward meter and selection handlers.
-  function installPinReview() {
+  // Pins and plate hats use the shared grid's existing prices, reward meter and selection handlers.
+  function installPackReview() {
     var canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical || !canonical.href.endsWith('/collections/us-license-plate-enamel-pins')) return;
+    if (!canonical) return;
+    var hats = canonical.href.endsWith('/collections/us-license-plate-hats-mix-and-match-copy');
+    if (!hats && !canonical.href.endsWith('/collections/us-license-plate-enamel-pins')) return;
     var bar = document.querySelector('[data-cl-mobile-pack-bar]');
     var summary = document.querySelector('.cl-golf-summary');
     if (!bar || !summary || !getComputedStyle(bar).getPropertyValue('--cl-pin-review')) return;
+    if (hats && !getComputedStyle(bar).getPropertyValue('--cl-hat-review')) return;
     var toggle = bar.querySelector('[data-cl-mobile-pack-toggle]');
     var count = bar.querySelector('[data-cl-mobile-pack-count]');
     var total = summary.querySelector('[data-cl-estimated-total]');
@@ -1365,10 +1368,11 @@
     var sheet = document.createElement('dialog');
     if (!toggle || !count || !total || !close || !sheet.showModal) return;
     var media = window.matchMedia('(max-width: 767px)');
-    var home = document.createComment('Original pin summary position');
+    var home = document.createComment('Original pack summary position');
     summary.before(home);
     sheet.className = 'cl-pin-sheet';
-    sheet.setAttribute('aria-label', 'Your pin collection');
+    if (hats) sheet.classList.add('cl-hat-sheet');
+    sheet.setAttribute('aria-label', hats ? 'Your license plate hats' : 'Your pin collection');
     var reward = toggle.querySelector('.cl-mobile-reward');
     var review = document.createElement('span');
     review.className = 'cl-pin-review';
@@ -1378,10 +1382,11 @@
     function update() {
       var qty = Number(count.textContent);
       var price = total.textContent.trim().replace(/^\$\s+/, '$');
-      if (reward) reward.dataset.count = qty + (qty === 1 ? ' pin selected' : ' pins selected');
+      var label = qty + (hats ? (qty === 1 ? ' hat' : ' hats') : (qty === 1 ? ' pin' : ' pins'));
+      if (reward) reward.dataset.count = label + ' selected';
       review.textContent = qty ? 'Review · ' + price : 'View pack';
       toggle.classList.toggle('has-pins', qty > 0);
-      toggle.setAttribute('aria-label', 'Review pack, ' + qty + (qty === 1 ? ' pin' : ' pins') + (qty ? ', ' + price : ''));
+      toggle.setAttribute('aria-label', 'Review pack, ' + label + (qty ? ', ' + price : ''));
     }
     var changes = new MutationObserver(update);
     [count, total].forEach(function (el) {
@@ -1415,6 +1420,13 @@
       if (media.matches) {
         document.body.append(bar, sheet);
         sheet.append(summary);
+        // Keep shared inputs in the scrollable part, outside the sticky checkout footer.
+        if (hats) {
+          var footer = summary.querySelector('.cl-golf-summary-footer');
+          var fields = footer && footer.querySelector('.bundle-text-form, .cl-pack-shared-drawer');
+          var head = summary.querySelector('.cl-golf-summary-head');
+          if (fields && head) head.after(fields);
+        }
         bar.classList.add('cl-pin-dock');
       } else {
         summary.classList.remove('is-mobile-open');
@@ -1436,7 +1448,7 @@
     initControls();
     restorePackBuilderRuntime();
     installPermanentPackAdapter();
-    installPinReview();
+    installPackReview();
   }
 
   if (document.readyState === 'loading') {
