@@ -71,16 +71,16 @@
 .cl-hypro .cl-hypro-card__perso-toggle.is-open { border-style: solid !important; border-color: var(--cl-hypro-blue) !important; }
 .cl-hypro-card__perso-caret { width: 8px; height: 8px; flex: 0 0 8px; border-right: 2px solid #777; border-bottom: 2px solid #777; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
 .cl-hypro-card__perso-toggle.is-open .cl-hypro-card__perso-caret { transform: rotate(225deg) translate(-2px, -2px); }
-.cl-hypro-card__engraving { display: grid; gap: 6px; margin: 0 0 14px; padding: 11px; border: 1px dashed #d7d7d7; border-radius: 9px; }
+.cl-hypro-card__engraving { display: grid; gap: 6px; min-width: 0; max-width: 100%; overflow: hidden; margin: 0 0 14px; padding: 11px; border: 1px dashed #d7d7d7; border-radius: 9px; }
 .cl-hypro .cl-hypro-card__preview { width: 100% !important; margin: 0 0 8px !important; overflow: hidden !important; border-radius: 7px !important; background: #f4f4f4 !important; }
 .cl-hypro .cl-plate-photo { position: relative !important; width: 100% !important; max-width: none !important; overflow: hidden !important; }
 .cl-hypro .cl-plate-photo-img { display: block !important; width: 100% !important; height: auto !important; max-width: none !important; }
 .cl-hypro .cl-plate-field { position: absolute !important; width: max-content !important; white-space: nowrap !important; transform: translateX(-50%) !important; text-transform: uppercase !important; line-height: 1 !important; }
 .cl-hypro .cl-plate-field-vc { transform: translate(-50%, -50%) !important; }
 .cl-hypro .cl-plate-fitline { display: block !important; width: max-content !important; max-width: none !important; transform-origin: center center !important; white-space: nowrap !important; }
-.cl-hypro-card__engraving-head { display: flex; justify-content: space-between; gap: 12px; color: #555; font-size: 12px; font-weight: 700; }
+.cl-hypro-card__engraving-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; min-width: 0; color: #555; font-size: 12px; font-weight: 700; }
 .cl-hypro-card__engraving-head > span:last-child { color: #777; font-weight: 500; }
-.cl-hypro .cl-hypro-card__engraving-input { width: 100% !important; min-height: 44px !important; margin: 0 !important; padding: 10px 12px !important; border: 1px solid #aaa !important; border-radius: 8px !important; background: #fff !important; color: var(--cl-hypro-ink) !important; box-shadow: none !important; font: inherit !important; font-size: 14px !important; line-height: 1.4 !important; text-transform: uppercase !important; }
+.cl-hypro .cl-hypro-card__engraving-input { width: 100% !important; min-width: 0 !important; max-width: 100% !important; min-height: 44px !important; margin: 0 !important; padding: 10px 12px !important; border: 1px solid #aaa !important; border-radius: 8px !important; background: #fff !important; color: var(--cl-hypro-ink) !important; box-shadow: none !important; font: inherit !important; font-size: 14px !important; line-height: 1.4 !important; text-transform: uppercase !important; }
 .cl-hypro .cl-hypro-card__engraving-input:focus { border-color: var(--cl-hypro-blue) !important; outline: 2px solid color-mix(in srgb, var(--cl-hypro-blue) 20%, transparent) !important; }
 .cl-hypro__grid-error { grid-column: 1 / -1; }
 .cl-hypro .cl-hypro-card__add, .cl-hypro .cl-hypro-summary__checkout { display: block !important; width: 100% !important; margin: 0 !important; border: 0 !important; border-radius: 10px !important; background: #111 !important; background-image: none !important; color: #fff !important; cursor: pointer !important; font: inherit !important; font-weight: 800 !important; line-height: 1.2 !important; text-align: center !important; text-decoration: none !important; text-transform: none !important; appearance: none !important; }
@@ -210,6 +210,12 @@
 .cl-hypro .cl-hypro-card__add.is-editing { border-color: var(--cl-hypro-blue) !important; background: var(--cl-hypro-blue) !important; color: #fff !important; }
 .cl-hypro-summary-item__quantity { display: grid; grid-template-columns: 32px 34px 32px; min-height: 36px; border: 1px solid #ddd; border-radius: 9px; align-items: center; text-align: center; }
 .cl-hypro .cl-hypro-summary-item__quantity button { width: 32px !important; height: 34px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; color: #111 !important; cursor: pointer !important; font-size: 16px !important; }
+.cl-hypro .cl-hypro-summary-item__quantity button:disabled,
+.cl-hypro .cl-hypro-card__quantity button:disabled {
+  color: #aaa !important;
+  opacity: .45 !important;
+  cursor: not-allowed !important;
+}
 .cl-hypro-summary__pricing { padding: 14px 20px 12px; border-bottom: 0; font-size: 14px; }
 .cl-hypro-summary__estimated { font-weight: 800; }
 .cl-hypro .cl-hypro-summary__checkout { width: calc(100% - 40px) !important; margin: 0 20px 16px !important; background: #111 !important; }
@@ -377,6 +383,9 @@ html.cl-pack-editor-open { overflow: hidden !important; }
 @media (max-width: 370px) {
   .cl-pack-dock:not([hidden]) button { font-size: 12px !important; padding-inline: 7px !important; }
   .cl-pack-mobile [data-cl-step] { font-size: 9px !important; }
+  .cl-hypro .cl-hypro-card__perso-toggle { padding: 8px !important; gap: 6px !important; }
+  .cl-hypro-card__engraving { padding: 8px; }
+  .cl-hypro .cl-hypro-card__engraving-input { padding: 8px !important; font-size: 13px !important; }
 }
 @media (max-width: 989px) and (max-height: 540px) {
   .cl-pack-sheet .cl-hypro-summary__progress, .cl-pack-sheet .cl-hypro-summary__pricing > :not(.cl-hypro-summary__estimated) { display: none !important; }
@@ -388,6 +397,17 @@ html.cl-pack-editor-open { overflow: hidden !important; }
 /* Reserve the floating controls for active mobile bundle pages.
    Target launchers only, leaving signup forms and chat conversations alone. */
 @media (max-width: 989px) {
+  /* Collapse the GemPages 2-column bundle row to full width when the desktop
+     sidebar is hidden (768px-989px) so no empty right column remains. */
+  gp-row.gp-grid:has([data-cl-pack-summary-mount]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  gp-row.gp-grid:has([data-cl-pack-summary-mount]) > :has([data-cl-pack-summary-mount]) {
+    padding-block: 0 !important;
+    margin-block: 0 !important;
+    min-height: 0 !important;
+  }
+
   body:has([data-cl-pack-summary-mount]:is(
     [data-cl-pack-for="mixed-bundle-test-non-custom-5-pack"],
     [data-cl-pack-for="mixed-bundle-test-non-custom"],
@@ -395,9 +415,11 @@ html.cl-pack-editor-open { overflow: hidden !important; }
     [data-cl-pack-for="hypro-3-pack"]
   )) :is(
     [class^="kl-teaser-"], [class*=" kl-teaser-"], [data-testid="animated-teaser"],
-    #gorgias-chat-container iframe:is(#chat-button, #chat-campaigns), iframe#mount-floating-engagement-widget
+    #gorgias-chat-container, iframe#mount-floating-engagement-widget
   ) {
     display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
 }
 

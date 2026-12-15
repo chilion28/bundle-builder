@@ -573,14 +573,18 @@
 
 /* Reserve the floating controls for active mobile bundle pages.
    Target launchers only, leaving signup forms and chat conversations alone. */
-@media (max-width: 767px) {
+@media (max-width: 989px) {
   html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) :is(
     [class^="kl-teaser-"], [class*=" kl-teaser-"], [data-testid="animated-teaser"],
-    #gorgias-chat-container iframe:is(#chat-button, #chat-campaigns), iframe#mount-floating-engagement-widget
+    #gorgias-chat-container, iframe#mount-floating-engagement-widget
   ) {
     display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
+}
 
+@media (max-width: 767px) {
   html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) .cl-mobile-pack-bar { z-index: 2147483001; }
   html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) body:has([data-cl-mobile-pack-bar]) .cl-golf-summary.is-mobile-open { z-index: 2147483002; }
   /* Let padding around the pin toggle open the same drawer. */
