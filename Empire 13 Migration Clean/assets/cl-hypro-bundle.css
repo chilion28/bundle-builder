@@ -372,3 +372,19 @@ html.cl-pack-editor-open { overflow: hidden !important; }
 }
 
 [data-cl-pack-open] { --cl-pack-dock-enabled: 1; }
+
+/* Reserve the floating controls for active mobile bundle pages.
+   Target launchers only, leaving signup forms and chat conversations alone. */
+@media (max-width: 989px) {
+  body:has([data-cl-pack-summary-mount]:is(
+    [data-cl-pack-for="mixed-bundle-test-non-custom-5-pack"],
+    [data-cl-pack-for="mixed-bundle-test-non-custom"],
+    [data-cl-pack-for="wf-signature-sunglasses-bundle"],
+    [data-cl-pack-for="hypro-3-pack"]
+  )) :is(
+    [class^="kl-teaser-"], [class*=" kl-teaser-"], [data-testid="animated-teaser"],
+    #gorgias-chat-container iframe#chat-button, iframe#mount-floating-engagement-widget
+  ) {
+    display: none !important;
+  }
+}
