@@ -518,6 +518,8 @@
 
     function renderSummaryItem(item, totals, fixedAllocations) {
       var configuredUnit = Number(pricing.displayUnitPrice) || 0;
+      var itemSlot = hasSlots ? slots.find(function (candidate) { return candidate.id === item.slotId; }) : null;
+      var plusDisabled = totalQuantity() >= maximum || (hasSlots && !slotAllows(itemSlot, 1));
       var allocatedUnits = fixedAllocations.get(item.selectionId) || [];
       var unit = totals.unlocked ? (configuredUnit || (totals.tier && Number(totals.tier.unitPrice)) || allocatedUnits[0] || item.unitPrice) : item.unitPrice;
       var savings = Math.max(0, item.unitPrice - unit);
@@ -542,7 +544,7 @@
         (item.variantTitle && item.variantTitle !== 'Default Title' ? '<span>' + escapeHtml(item.variantTitle) + '</span>' : '') +
         priceHtml + propertyHtml + actionHtml + '</div>' +
         '<div class="cl-hypro-summary-item__right"><strong class="cl-hypro-summary-item__count">x' + item.quantity + '</strong>' +
-        '<div class="cl-hypro-summary-item__quantity"><button type="button" data-cl-pack-summary-minus="' + escapeHtml(item.selectionId) + '" aria-label="Remove one">−</button><span>' + item.quantity + '</span><button type="button" data-cl-pack-summary-plus="' + escapeHtml(item.selectionId) + '" aria-label="Add one">+</button></div></div></div>';
+        '<div class="cl-hypro-summary-item__quantity"><button type="button" data-cl-pack-summary-minus="' + escapeHtml(item.selectionId) + '" aria-label="Remove one">−</button><span>' + item.quantity + '</span><button type="button" data-cl-pack-summary-plus="' + escapeHtml(item.selectionId) + '" aria-label="Add one"' + (plusDisabled ? ' disabled' : '') + '>+</button></div></div></div>';
     }
 
     function render() {
