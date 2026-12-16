@@ -745,7 +745,8 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
     font-size: 14px !important; font-weight: 600 !important; line-height: 1.4 !important; color: #151515 !important;
   }
   .cl-hat-sheet .bundle-text-form .gp-accordion-text-content p { margin: 0 !important; }
-  .cl-hat-sheet .bundle-text-form .gp-accordion-item > div:last-child { padding: 0 12px 12px !important; }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-item > div:last-child { padding: 0 !important; overflow: hidden !important; }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-item > div:last-child > div { padding: 0 12px 12px !important; }
   .cl-hat-sheet .bundle-text-form h2, .cl-hat-sheet .bundle-text-form h3 {
     font: 700 15px/1.3 Inter, Arial, sans-serif !important; margin: 0 0 8px !important;
   }
