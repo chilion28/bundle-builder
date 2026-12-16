@@ -1803,6 +1803,10 @@ gp-product.cl-in-pack .gkBonhMcMd {
   .cl-mc-nav { opacity: 0; transition: opacity .15s ease; }
   .cl-mc:hover .cl-mc-nav, .cl-mc:focus-within .cl-mc-nav { opacity: 1; }
 }
+/* Touch devices: no arrows (they covered the plate preview). Swipe and the dots navigate. */
+@media (hover: none) {
+  .cl-mc-nav { display: none; }
+}
 .cl-mc-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: center; }
 .cl-mc-dot { position: relative; width: 12px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .cl-mc-dot::after { content: ''; position: absolute; left: 2px; top: 26px; width: 8px; height: 8px; border-radius: 50%; background: #b8b8b8; }
