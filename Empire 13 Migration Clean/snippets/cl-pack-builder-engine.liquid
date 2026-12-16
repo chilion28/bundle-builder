@@ -1787,6 +1787,29 @@ gp-product.cl-in-pack .gkBonhMcMd {
 .cl-perso-input:focus { outline: none; border-color: #00a0ea; }
 
 .cl-perso-preview { margin-top: 14px; }
+
+/* Photo / live-preview mini carousel in the card image frame (2B.8 prototype). */
+.cl-mc { position: relative; overflow: hidden; border-radius: inherit; touch-action: pan-y; }
+.cl-mc-track { display: flex; transition: transform .28s ease; }
+.cl-mc-slide { flex: 0 0 100%; min-width: 0; box-sizing: border-box; }
+.cl-mc-preview-slide { display: flex; align-items: center; justify-content: center; padding: 12px 12px 36px; background: #f6f6f4; }
+.cl-mc-preview-slide > * { width: 100%; margin: 0 !important; }
+.cl-mc-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cl-mc-nav::before { content: ''; position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.cl-mc-nav svg { position: relative; width: 14px; height: 14px; fill: none; stroke: #141312; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cl-mc-prev { left: 8px; } .cl-mc-next { right: 8px; }
+/* Mouse devices: arrows appear on hover or keyboard focus. Touch devices keep them visible (and can swipe). */
+@media (hover: hover) {
+  .cl-mc-nav { opacity: 0; transition: opacity .15s ease; }
+  .cl-mc:hover .cl-mc-nav, .cl-mc:focus-within .cl-mc-nav { opacity: 1; }
+}
+.cl-mc-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; justify-content: center; }
+.cl-mc-dot { position: relative; width: 12px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cl-mc-dot::after { content: ''; position: absolute; left: 2px; top: 26px; width: 8px; height: 8px; border-radius: 50%; background: #b8b8b8; }
+.cl-mc-dot[aria-current="true"]::after { background: #00a0ea; }
+.cl-mc.is-single .cl-mc-nav, .cl-mc.is-single .cl-mc-dots { display: none; }
+.cl-mc-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .cl-mc-track { transition: none; } }
 .cl-plate {
   border-radius: 12px; background: #111; color: #f4c20d;
   border: 6px solid #6f6a5f; padding: 14px 16px; text-align: center;
@@ -2131,6 +2154,130 @@ function initClPackBuilder() {
       return '';
     }
 
+    // ---- Photo / live-preview mini carousel (2B.8 prototype) ----
+    // Slide 1 is the product photo, slide 2 the live text preview. The card never
+    // grows when the shopper types, and typing jumps to the preview slide.
+    function mediaCarousel(card) {
+      if (card._clMC) return card._clMC;
+      const media = card.querySelector('.cl-grid-media');
+      if (!media) return null;
+      const frame = document.createElement('div');
+      frame.className = 'cl-mc is-single';
+      frame.setAttribute('role', 'group');
+      frame.setAttribute('aria-roledescription', 'carousel');
+      frame.setAttribute('aria-label', 'Product photo and text preview');
+      const track = document.createElement('div');
+      track.className = 'cl-mc-track';
+      const previewSlide = document.createElement('div');
+      previewSlide.className = 'cl-mc-slide cl-mc-preview-slide';
+      previewSlide.setAttribute('role', 'group');
+      previewSlide.setAttribute('aria-label', 'Text preview');
+      media.classList.add('cl-mc-slide');
+      media.before(frame);
+      track.append(media, previewSlide);
+      const arrow = d => '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '"/></svg>';
+      const prev = document.createElement('button');
+      prev.type = 'button'; prev.className = 'cl-mc-nav cl-mc-prev';
+      prev.innerHTML = arrow('M10 3 5 8l5 5');
+      const next = document.createElement('button');
+      next.type = 'button'; next.className = 'cl-mc-nav cl-mc-next';
+      next.innerHTML = arrow('M6 3l5 5-5 5');
+      const dots = document.createElement('div');
+      dots.className = 'cl-mc-dots';
+      const dotEls = ['Show product photo', 'Show text preview'].map((label, i) => {
+        const d = document.createElement('button');
+        d.type = 'button'; d.className = 'cl-mc-dot'; d.setAttribute('aria-label', label);
+        d.addEventListener('click', e => { e.stopPropagation(); ctl.go(i, true); });
+        dots.append(d);
+        return d;
+      });
+      const status = document.createElement('span');
+      status.className = 'cl-mc-status';
+      status.setAttribute('role', 'status');
+      frame.append(track, prev, next, dots, status);
+      const ctl = {
+        index: 0, frame, previewSlide, hasPreview: false,
+        go(i, user) {
+          if (!ctl.hasPreview) i = 0;
+          ctl.index = i;
+          track.style.transform = 'translateX(' + (-100 * i) + '%)';
+          media.toggleAttribute('inert', i !== 0);
+          previewSlide.toggleAttribute('inert', i !== 1);
+          media.setAttribute('aria-hidden', i !== 0 ? 'true' : 'false');
+          previewSlide.setAttribute('aria-hidden', i !== 1 ? 'true' : 'false');
+          dotEls.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
+          prev.setAttribute('aria-label', i === 1 ? 'Show product photo' : 'Show text preview');
+          next.setAttribute('aria-label', i === 1 ? 'Show product photo' : 'Show text preview');
+          if (!user && ctl.hasPreview) status.textContent = i === 1 ? 'Showing your text preview' : 'Showing product photo';
+        },
+        setHasPreview(has) {
+          ctl.hasPreview = has;
+          frame.classList.toggle('is-single', !has);
+          if (!has) ctl.go(0);
+        }
+      };
+      [prev, next].forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ctl.go(ctl.index === 1 ? 0 : 1, true); }));
+      // Swipe (touch/pen only; the mouse uses the arrows). A horizontal swipe of
+      // 40px+ changes slide; vertical scrolling is left to the browser.
+      let swipe = null;
+      let swiped = false;
+      frame.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' || !ctl.hasPreview || e.target.closest('.cl-mc-nav, .cl-mc-dot')) return;
+        swipe = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        swiped = false;
+      });
+      frame.addEventListener('pointerup', e => {
+        if (!swipe || e.pointerId !== swipe.id) return;
+        const dx = e.clientX - swipe.x;
+        const dy = e.clientY - swipe.y;
+        swipe = null;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        swiped = true;
+        if (dx < 0 && ctl.index === 0) ctl.go(1, true);
+        else if (dx > 0 && ctl.index === 1) ctl.go(0, true);
+      });
+      frame.addEventListener('pointercancel', () => { swipe = null; });
+      // A swipe must not also count as a tap (the photo opens a zoom lightbox).
+      frame.addEventListener('click', e => {
+        if (!swiped) return;
+        swiped = false;
+        e.stopPropagation();
+        e.preventDefault();
+      }, true);
+      ctl.go(0);
+      card._clMC = ctl;
+      return ctl;
+    }
+
+    // Per-card personalization (Pins): move the existing live preview out of the
+    // collapsible panel and into the image frame.
+    function initCardCarousels() {
+      if (builderConfig.sharedPersonalization) return;
+      document.querySelectorAll('[data-cl-card]').forEach(card => {
+        if (card._clMC) return;
+        const previewEl = card.querySelector('[data-cl-perso-preview]');
+        if (!previewEl || !card.querySelector('.cl-grid-media')) return;
+        const mc = mediaCarousel(card);
+        if (!mc) return;
+        mc.previewSlide.append(previewEl);
+        mc.setHasPreview(true);
+        const anyText = () => Array.from(card.querySelectorAll('[data-cl-perso-input]')).some(i => i.value.trim());
+        card.addEventListener('input', e => {
+          if (e.target.closest('[data-cl-perso-input]')) mc.go(anyText() ? 1 : 0);
+        });
+        card.addEventListener('focusin', e => {
+          if (e.target.closest('[data-cl-perso-input]')) mc.go(1);
+        });
+        card.addEventListener('click', e => {
+          const t = e.target.closest('button[aria-expanded]');
+          if (t) setTimeout(() => { if (t.getAttribute('aria-expanded') === 'true') mc.go(1); }, 0);
+        });
+        // Re-render at the new width.
+        const firstInput = card.querySelector('[data-cl-perso-input]');
+        if (firstInput) firstInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+
     const visibleSharedPreviewCards = new Set();
 
     function renderSharedPreviews() {
@@ -2141,22 +2288,27 @@ function initClPackBuilder() {
         let preview = card.querySelector('.cl-pack-card-preview');
         if (!text || !selectedHandles.has(card.dataset.clHandle)) {
           preview?.remove();
+          card._clMC?.setHasPreview(false);
           return;
         }
         const values = { ...sharedPersonalizationProperties(card.dataset.clHandle), 'Custom Text': text };
         const previewText = JSON.stringify(values);
         if (preview?.dataset.previewText === previewText) return;
+        const mc = mediaCarousel(card);
+        if (!mc) return;
         if (!preview) {
-          const media = card.querySelector('.cl-grid-media');
-          if (!media) return;
           preview = document.createElement('div');
           preview.className = 'cl-pack-card-preview';
-          media.after(preview);
+          mc.previewSlide.append(preview);
         }
         if (window.CLPlatePreview(preview, card.dataset.clHandle, values)) {
           preview.dataset.previewText = previewText;
+          const first = !mc.hasPreview;
+          mc.setHasPreview(true);
+          if (first || mc.index !== 1) mc.go(1);
         } else {
           preview.remove();
+          mc.setHasPreview(false);
           visibleSharedPreviewCards.delete(card);
         }
       });
@@ -4506,6 +4658,9 @@ async function removeBuilderCartLines(lines) {
 
     document.documentElement.setAttribute('data-cl-pack-builder-stage', 'before-cards');
     initializeSharedPersonalization();
+    initCardCarousels();
+    setTimeout(initCardCarousels, 1500);
+    setTimeout(initCardCarousels, 4000);
     initCards();
     document.documentElement.setAttribute('data-cl-pack-builder-stage', 'after-cards');
 
