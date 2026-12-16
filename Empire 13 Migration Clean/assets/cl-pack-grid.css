@@ -682,8 +682,9 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
   }
 }
 
-/* Phase 2C: Pins orphan heading, Edit modal sticky footer, Hats accordion & 44px touch targets */
-html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) .gp-flex-col:has(> div > div > h2.gp-text-instant):not(:has(input, textarea, select)) {
+/* Phase 2C: Hide empty shared-text row on Pins only (never Hats), Edit modal sticky footer, Hats accordion & 44px touch targets */
+html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) gp-row.bundle-text-form,
+html:has(link[rel="canonical"][href$="/collections/us-license-plate-enamel-pins"]) .bundle-text-form {
   display: none !important;
 }
 html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) .cl-product-modal.is-open .cl-product-modal-box {
