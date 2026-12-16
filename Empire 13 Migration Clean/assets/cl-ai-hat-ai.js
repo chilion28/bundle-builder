@@ -104,6 +104,19 @@
     var cfgEl = document.querySelector('[data-cl-ai-config]');
     if (cfgEl && cfgEl.textContent.trim()) { cfgShapes = (JSON.parse(cfgEl.textContent) || {}).shapes || {}; }
   } catch (e) { cfgShapes = {}; }
+  // Older bootstraps emit full-frame defaults even when no product config exists.
+  // Built-in patch PNGs have inset windows; keep their calibrated geometry.
+  Object.keys(cfgShapes).forEach(function (key) {
+    var shape = sh(key), cfg = cfgShapes[key], win = cfg && cfg.window;
+    if (['rectangle', 'square', 'circle', 'hexagon'].indexOf(shape) < 0 || !win) return;
+    var preview = document.querySelector('[data-cl-ai-patchframe]');
+    var frame = preview && preview.getAttribute('data-frame-' + shape);
+    if (frame && frame.split('?')[0].split('/').pop() === 'cl-patch-' + shape + '.png' &&
+        win.l === 0 && win.t === 0 && win.w === 1 && win.h === 1 &&
+        cfg.frame_aspect === 1 && cfg.patch_in && cfg.patch_in.w === 2 && cfg.patch_in.h === 2) {
+      delete cfgShapes[key];
+    }
+  });
   // Merge one config field into a per-shape map (config wins; missing = keep hardcoded).
   function applyShapeCfg(map, field) {
     for (var s in cfgShapes) {
@@ -146,10 +159,19 @@
     textOutline: 'white',      // caption outline: 'white' | 'black' | 'none'
     artUrl: '',
     score: '',
-    aiSource: false            // true when the image came from the AI studio (no manual text)
+    aiSource: false            // true when the image came from the AI studio; captions are independent
   };
+  // Combined Listing parents expose Patch Shape as an additional product option.
+  // Keep every variant lookup inside the currently displayed shape so the default
+  // Rectangle experience cannot accidentally add a Circle/Hexagon child variant.
+  function variantMatchesShape(v) {
+    var xi = data.shapeOptionIndex;
+    return !xi || !state.shape || String(v['option' + xi]).toLowerCase() === String(state.shape).toLowerCase();
+  }
   // Last `cl:ai-image:selected` payload, for writing AI provenance properties.
   var lastAiDetail = null;
+  var pendingAiArtwork = null;
+  var cartBusy = false;
 
   /* =====================================================================
    * STEP 1 — copy prompt
@@ -282,6 +304,24 @@
   var propPreview = $('[data-cl-ai-prop-preview]');
   var propScore = $('[data-cl-ai-prop-score]');
 
+  if (fileInput) fileInput.setAttribute('data-cl-validated-upload', '');
+  var fileError;
+  function showFileError(message) {
+    setStatus('err', message);
+    if (!drop || !drop.parentNode) return;
+    if (!fileError) {
+      fileError = document.createElement('p');
+      fileError.className = 'cl-ai-b__drop-status is-err';
+      fileError.setAttribute('role', 'alert');
+      drop.parentNode.insertBefore(fileError, drop.nextSibling);
+    }
+    fileError.textContent = message;
+    fileError.hidden = false;
+  }
+  function uploadSizeError() {
+    return 'Each image must be ' + CL_AI_HAT.maxFileMB + ' MB or smaller. Choose another file.';
+  }
+
   function openPicker() { if (fileInput) { fileInput.value = ''; fileInput.click(); } }
   if (drop) {
     drop.addEventListener('click', openPicker);
@@ -310,11 +350,18 @@
   // — the AI studio blends them). state.files holds them for the AI handoff.
   function handleFiles(fileList) {
     var files = Array.prototype.slice.call(fileList || []).filter(function (f) { return f && /^image\/(png|jpe?g|webp)$/i.test(f.type); }).slice(0, 3);
-    if (!files.length) { if (fileList && fileList.length) setStatus('err', 'Please upload JPG, PNG or WEBP images.'); return; }
+    if (!files.length) { if (fileList && fileList.length) showFileError('Choose a JPG, PNG or WEBP image.'); return; }
+    if (files.some(function (file) { return file.size > CL_AI_HAT.maxFileMB * 1024 * 1024; })) {
+      showFileError(uploadSizeError());
+      return;
+    }
+    if (fileError) fileError.hidden = true;
+    setStatus('', '');
     state.files = files;
     state.multi = files.length > 1;
-    handleFile(files[0]);
+    handleFile(files[0], false, null, true);
   }
+
   // ── Consolidated Step 2 flow ──────────────────────────────────────────────
   // When a [data-cl-ai-step2] block is on the page, an upload shows a two-choice
   // card ("Use my photo as-is" / "Enhance with AI") instead of auto-opening the
@@ -328,9 +375,72 @@
   // Enhance can lazily rebuild the File object Omar's studio expects.
   var restoredEnhanceUrls = [];
   var restoredFilePromise = null;
+  var restoredEditorState = null, pendingEditorRestore = null;
+  var restoredHasText = false;
+  var restoredOriginalUrl = '', restoredPrintUrl = '';
+  var legacyTextEditSnapshot = null;
+  var pendingEnhanceCaption = null;
+
+  function savedEditorState() {
+    if (!edState.img) return restoredEditorState;
+    return { version: 1, scale: edState.scale, rotation: edState.rotation,
+      normX: edState.normX || 0, normY: edState.normY || 0, fit: edState.fit,
+      stretchX: edState.stretchX || 1, stretchY: edState.stretchY || 1, bg: edState.bg,
+      text: state.text, textFill: state.textFill, textOutline: state.textOutline,
+      textNorm: edState.textNorm, textScale: edState.textScale || 1,
+      flattenedText: !!edState.flattenedText };
+  }
+  function parseEditorState(value) {
+    try {
+      var v = JSON.parse(value || 'null');
+      if (!v || v.version !== 1) return null;
+      var limits = { scale: [0.1, 10], rotation: [-36000, 36000], normX: [-10, 10], normY: [-10, 10],
+        stretchX: [0.1, 10], stretchY: [0.1, 10], textScale: [0.01, 100] };
+      for (var k in limits) if (typeof v[k] !== 'number' || !isFinite(v[k]) || v[k] < limits[k][0] || v[k] > limits[k][1]) return null;
+      if (v.textNorm && (typeof v.textNorm.x !== 'number' || !isFinite(v.textNorm.x) || typeof v.textNorm.y !== 'number' || !isFinite(v.textNorm.y))) return null;
+      return v;
+    } catch (e) { return null; }
+  }
+  function restoreEditorSettings(v) {
+    edState.scale = v.scale; edState.rotation = v.rotation; edState.fit = !!v.fit;
+    edState.stretchX = v.stretchX; edState.stretchY = v.stretchY;
+    edState.normX = v.normX; edState.normY = v.normY;
+    edState.textNorm = v.textNorm || null; edState.textScale = v.textScale;
+    edState.bg = v.bg || '#ffffff'; edState.flattenedText = !!v.flattenedText;
+    state.text = typeof v.text === 'string' ? v.text : '';
+    state.textFill = v.textFill || '#000000'; state.textOutline = v.textOutline || 'none';
+    if (propText) propText.value = state.text;
+    if (propTextColor) propTextColor.value = state.text ? state.textFill : '';
+    if (edBg) edBg.value = edState.bg;
+  }
   var editorOpenedFromDecision = false;
   function studioWrap() { return $('.ai-image-studio'); }
   function hideStudio() { var w = studioWrap(); if (w) w.classList.add('cl-ai-studio-hidden'); }
+  function setStep2Choice(value) {
+    var step2 = $('[data-cl-ai-step2]'); if (!step2) return;
+    $$('[data-cl-ai-step2-choice]', step2).forEach(function (choice) {
+      var selected = choice.getAttribute('data-cl-ai-step2-choice') === value;
+      var trigger = $('[role="radio"]', choice);
+      choice.classList.toggle('is-selected', selected);
+      if (trigger) trigger.setAttribute('aria-checked', selected ? 'true' : 'false');
+    });
+    var next = $('[data-cl-ai-step2-continue]', step2);
+    if (next) {
+      var continueWithAi = value === 'ai' && state.multi;
+      next.hidden = value !== 'asis' && !continueWithAi;
+      // Reuse the original-photo CTA and existing delegated click handlers.
+      // Multiple uploads need an explicit next step after AI is auto-selected.
+      if (continueWithAi) {
+        next.removeAttribute('data-cl-ai-step2-asis');
+        next.setAttribute('data-cl-ai-step2-enhance', '');
+        next.innerHTML = 'Continue with AI enhancement <span aria-hidden="true">&rarr;</span>';
+      } else {
+        next.removeAttribute('data-cl-ai-step2-enhance');
+        next.setAttribute('data-cl-ai-step2-asis', '');
+        next.innerHTML = 'Continue with original photo <span aria-hidden="true">&rarr;</span>';
+      }
+    }
+  }
   // Reveal = MOVE the studio out of its (collapsed) GemPages grid cell into our own
   // full-width mount beside the Step 2 card. GemPages shrank the studio's grid
   // column to ~0 and never recovered it however we hid it, so we take the studio
@@ -367,8 +477,9 @@
     // Multiple images -> "Use as-is" can't place them on one patch; AI only.
     var asis = $('[data-cl-ai-step2-asis]', el);
     var note = $('[data-cl-ai-step2-multi-note]', el);
-    if (asis) { asis.disabled = n > 1; asis.style.opacity = n > 1 ? '0.45' : ''; asis.style.cursor = n > 1 ? 'not-allowed' : ''; }
+    if (asis) { asis.disabled = n > 1; asis.style.opacity = n > 1 ? '0.45' : ''; }
     if (note) note.hidden = n <= 1;
+    setStep2Choice(n > 1 ? 'ai' : 'asis');
     el.hidden = false;
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
   }
@@ -379,11 +490,12 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-cl-ai-replace]')) { openPicker(); }
     else if (e.target.closest('[data-cl-ai-step2-asis]')) {
+      setStep2Choice('asis');
       editorOpenedFromDecision = true;
       hideStep2();
       openEditor(true);
     }
-    else if (e.target.closest('[data-cl-ai-step2-enhance]')) { requestEnhance(); }
+    else if (e.target.closest('[data-cl-ai-step2-enhance]')) { setStep2Choice('ai'); requestEnhance(); }
     else if (e.target.closest('[data-cl-ai-edit]')) { openRestoredEditor(); }
     else if (e.target.closest('[data-cl-ai-enhance]')) { requestEnhance(); }
   });
@@ -420,8 +532,33 @@
       })
       .catch(function () { return restoredFileFromUrls(urls, index + 1); });
   }
+  // Saved prints (reorder / edit-in-cart) are opaque RGBA PNGs that are ~8x larger than
+  // a JPEG of the same picture, and the AI image service was timing out (60s gateway
+  // limit) on them while the same picture as a plain JPEG returned in ~20s. For the
+  // Enhance hand-off only, flatten an OPAQUE png to a JPEG. Anything with real
+  // transparency, anything huge, or any failure keeps the original file untouched.
+  function flattenOpaquePngForAi(file) {
+    if (!file || file.type !== 'image/png' || typeof createImageBitmap !== 'function') return Promise.resolve(file);
+    return createImageBitmap(file).then(function (bmp) {
+      if (!bmp.width || !bmp.height || bmp.width * bmp.height > 16000000) return file;
+      var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      var x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(bmp, 0, 0);
+      // Flattening onto white only changes transparent pixels, so keep the PNG if any exist.
+      var probe = document.createElement('canvas'); probe.width = c.width; probe.height = c.height;
+      var pc = probe.getContext('2d'); pc.drawImage(bmp, 0, 0);
+      var a = pc.getImageData(0, 0, c.width, c.height).data;
+      for (var i = 3; i < a.length; i += 4) { if (a[i] < 250) return file; }
+      return new Promise(function (resolve) {
+        c.toBlob(function (blob) {
+          resolve(blob ? new File([blob], (file.name || 'artwork').replace(/\.png$/i, '') + '.jpg', { type: 'image/jpeg' }) : file);
+        }, 'image/jpeg', 0.92);
+      });
+    }).catch(function () { return file; });
+  }
   function getRestoredFile() {
-    if (!restoredFilePromise) restoredFilePromise = restoredFileFromUrls(restoredEnhanceUrls);
+    if (!restoredFilePromise) restoredFilePromise = restoredFileFromUrls(restoredEnhanceUrls).then(flattenOpaquePngForAi);
     return restoredFilePromise;
   }
   function openRestoredEditor() {
@@ -435,7 +572,19 @@
     // navigation cannot preserve the Image/File objects used by the positioning
     // canvas. Rehydrate those objects on demand before opening the modal.
     setStatus('', 'Loading your saved photo…');
-    getRestoredFile().then(function (file) {
+    // Legacy items lack crop/text-layer metadata. Edit their finished print,
+    // which preserves every visible detail rather than silently dropping text.
+    var exact = restoredEditorState && restoredOriginalUrl;
+    var source = exact ? restoredOriginalUrl : restoredPrintUrl;
+    if (!source) { setStatus('err', 'The saved artwork is unavailable. Please use Replace.'); return; }
+    var layout = exact ? restoredEditorState : {
+      version: 1, scale: 1, rotation: 0, normX: 0, normY: 0, fit: false,
+      stretchX: 1, stretchY: 1, bg: '#ffffff', text: state.text,
+      textFill: state.textFill, textOutline: state.textOutline,
+      textNorm: null, textScale: 1, flattenedText: true
+    };
+    restoredFileFromUrls([source]).then(function (file) {
+      pendingEditorRestore = layout;
       state.files = [file];
       state.multi = false;
       restoring = true;
@@ -447,7 +596,167 @@
       setStatus('err', 'We couldn’t reload the saved photo for editing. Please use Replace to upload it again.');
     });
   }
+  function editSavedText(button) {
+    if (!editBatch || !restoredOriginalUrl || legacyTextEditSnapshot) return;
+    if (button) { button.disabled = true; button.textContent = 'Loading original photo…'; }
+    restoredFileFromUrls([restoredOriginalUrl]).then(function (file) {
+      legacyTextEditSnapshot = {
+        editor: Object.assign({}, edState), text: state.text, textFill: state.textFill,
+        textOutline: state.textOutline, files: state.files, baseCanvas: baseCanvas
+      };
+      pendingEditorRestore = {
+        version: 1, scale: 1, rotation: 0, normX: 0, normY: 0, fit: true,
+        stretchX: 1, stretchY: 1, bg: edState.bg, text: state.text,
+        textFill: state.textFill, textOutline: state.textOutline,
+        textNorm: defaultTextNorm(sh(state.shape)), textScale: 1, flattenedText: false
+      };
+      // Reopen once, preserving the correct scroll-lock state.
+      closeEditor(); state.files = [file]; restoring = true;
+      handleFile(file, state.aiSource);
+    }).catch(function () {
+      if (button) { button.disabled = false; button.textContent = 'Retry editing text'; }
+      setStatus('err', 'The original photo could not be loaded. Your saved design has not changed.');
+    });
+  }
+  function cancelLegacyTextEdit() {
+    if (!legacyTextEditSnapshot) return;
+    var saved = legacyTextEditSnapshot;
+    Object.keys(edState).forEach(function (key) { delete edState[key]; });
+    Object.assign(edState, saved.editor);
+    state.text = saved.text; state.textFill = saved.textFill; state.textOutline = saved.textOutline;
+    state.files = saved.files; baseCanvas = saved.baseCanvas;
+    if (propText) propText.value = state.text;
+    if (propTextColor) propTextColor.value = state.text ? state.textFill : '';
+    legacyTextEditSnapshot = null; pendingEditorRestore = null;
+    updateSummary();
+  }
+  function aiTextPrompt(previous, replacement) {
+    return (previous ? 'Replace the wording "' + previous + '" in the supplied image' : 'Replace the existing wording in the supplied image') +
+      ' with exactly "' + replacement + '". Preserve the subject, composition, colors and overall style. Remove the old wording completely; do not add a second caption. Keep the new wording readable and inside the patch safe area. Do not add any other words.';
+  }
+  function ensureAiTextAction(textRow) {
+    if (!textRow || !textRow.parentNode) return;
+    var panel = $('[data-cl-ai-change-text]', editor);
+    var allowed = !!editBatch && state.aiSource && restoredHasText;
+    var existingToggle = $('[data-cl-ai-toggle-text-ai]', editor);
+    if (existingToggle) {
+      existingToggle.hidden = !allowed;
+      if (allowed) existingToggle.style.removeProperty('display');
+      else existingToggle.style.setProperty('display', 'none', 'important');
+    }
+    if (!allowed) { if (panel) panel.hidden = true; return; }
+    if (!panel) {
+      panel = document.createElement('div'); panel.setAttribute('data-cl-ai-change-text', '');
+      panel.style.cssText = 'margin:12px 0;padding:12px;border:1px solid #dce5ee;border-radius:10px;font-size:13px;line-height:1.5';
+      var help = document.createElement('p');
+      help.textContent = 'Use AI for words already inside the image. Image details may change; review the result before using it.';
+      help.hidden = true; help.style.display = 'none';
+      panel.appendChild(help);
+      var toggle = document.createElement('button'); toggle.type = 'button'; toggle.textContent = 'Change text with AI';
+      toggle.style.cssText = 'margin:0;padding:8px 0;border:0;background:transparent;color:#008dcc;font:inherit;font-weight:700;cursor:pointer';
+      toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('data-cl-ai-toggle-text-ai', '');
+      panel.hidden = true;
+      var fields = document.createElement('div'); fields.hidden = true;
+      function field(labelText, placeholder) {
+        var label = document.createElement('label'); label.style.cssText = 'display:block;margin:8px 0';
+        label.appendChild(document.createTextNode(labelText));
+        var input = document.createElement('input'); input.type = 'text'; input.maxLength = 100; input.placeholder = placeholder;
+        input.style.cssText = 'display:block;width:100%;box-sizing:border-box;padding:10px;margin-top:4px;border:1px solid #cbd5e1;border-radius:7px;font:inherit';
+        label.appendChild(input); fields.appendChild(label); return input;
+      }
+      var previous = field('Current wording (optional)', 'Which words should change?');
+      var replacement = field('New wording', 'Type the exact replacement text');
+      var next = document.createElement('button'); next.type = 'button'; next.textContent = 'Continue to AI'; next.style.cssText = 'margin:8px 0;padding:10px 14px;border:0;border-radius:8px;background:#009fe3;color:#fff;font:inherit;font-weight:700;cursor:pointer';
+      var status = document.createElement('p'); status.setAttribute('role', 'status');
+      fields.appendChild(next); fields.appendChild(status); panel.insertBefore(toggle, help); panel.appendChild(fields);
+      toggle.addEventListener('click', function () { fields.hidden = !fields.hidden; panel.hidden = fields.hidden; help.hidden = fields.hidden; help.style.display = fields.hidden ? 'none' : 'block'; toggle.setAttribute('aria-expanded', fields.hidden ? 'false' : 'true'); toggle.textContent = fields.hidden ? 'Change text with AI' : 'Back to text input'; if (!fields.hidden) replacement.focus(); });
+      next.addEventListener('click', function () {
+        var wording = replacement.value.trim();
+        if (!wording) { status.textContent = 'Enter the new wording first.'; replacement.focus(); return; }
+        var studio = studioWrap(), prompt = studio && $('textarea[name="description"]', studio);
+        var source = state.localArt || state.artUrl || restoredPrintUrl;
+        if (!studio || !prompt || !source) { status.textContent = 'Finish positioning your image first, then use Enhance with AI.'; return; }
+        pendingEnhanceCaption = null; // AI is intentionally replacing the wording.
+        next.disabled = true; status.textContent = 'Preparing your saved design…';
+        var instructions = aiTextPrompt(previous.value.trim(), wording);
+        restoredFileFromUrls([source]).then(function (file) {
+          // Keep the accepted artwork untouched. The studio only replaces it
+          // after the customer generates, reviews and selects a new design.
+          cancelEditor(); dispatchEnhance([file]);
+          prompt.value = instructions; prompt.dispatchEvent(new Event('input', { bubbles: true }));
+          prompt.focus(); next.disabled = false; status.textContent = '';
+        }).catch(function () { next.disabled = false; status.textContent = 'Could not load your saved design. Nothing has changed; please try again.'; });
+      });
+      textRow.parentNode.insertBefore(panel, textRow.nextSibling);
+    }
+  }
+  function arrangeTextActions(textRow, offerTextEdit) {
+    if (!textRow || !textRow.parentNode) return;
+    var row = $('[data-cl-ai-text-actions]', editor);
+    if (!row) {
+      row = document.createElement('div'); row.className = 'cl-ai-ed__text-actions'; row.setAttribute('data-cl-ai-text-actions', '');
+      textRow.parentNode.insertBefore(row, textRow.nextSibling);
+    }
+    var edit = $('[data-cl-ai-edit-saved-text]', editor), ai = $('[data-cl-ai-toggle-text-ai]', editor);
+    if (edit && edit.parentNode !== row) row.appendChild(edit);
+    // Route "Change text with AI" into the card header slot when the markup
+    // provides one; otherwise fall back to the actions row (legacy layout).
+    var aiSlot = $('[data-cl-ai-ai-slot]', editor);
+    if (ai && aiSlot) { if (ai.parentNode !== aiSlot) aiSlot.appendChild(ai); }
+    else if (ai && ai.parentNode !== row) row.appendChild(ai);
+    var panel = $('[data-cl-ai-change-text]', editor);
+    if (panel) row.parentNode.insertBefore(panel, row.nextSibling);
+    var help = $('[data-cl-ai-text-help]', editor);
+    if (!help) {
+      help = document.createElement('div'); help.className = 'cl-ai-ed__text-help'; help.setAttribute('data-cl-ai-text-help', '');
+      var existing = $$('p,small,div,span', editor).filter(function (el) {
+        return !el.children.length && el.textContent.trim().indexOf('Letters, numbers, and basic symbols only') === 0;
+      })[0];
+      if (existing) help.appendChild(existing);
+      else { var basic = document.createElement('span'); basic.textContent = 'Letters, numbers, and basic symbols only — emojis and special characters can’t be printed.'; help.appendChild(basic); }
+      var notice = document.createElement('span'); notice.setAttribute('data-cl-ai-original-text-help', '');
+      notice.textContent = 'To change the wording, load the original image. Text placement may need adjusting.'; help.appendChild(notice);
+    }
+    row.parentNode.insertBefore(help, row);
+    var notice = $('[data-cl-ai-original-text-help]', help);
+    if (notice) notice.hidden = !offerTextEdit;
+  }
+  function outlineColor(value) {
+    if (value === 'black') return '#000000';
+    if (value === 'white') return '#ffffff';
+    return /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#ffffff';
+  }
+  function syncOutlinePicker() {
+    var wrap = $('[data-cl-ai-text-outline]', editor); if (!wrap) return;
+    var picker = $('[data-cl-ai-outline-color]', wrap);
+    if (!picker) {
+      $$('[data-cl-ai-outline]', wrap).forEach(function (button) {
+        if (button.dataset.value !== 'none') { button.hidden = true; button.style.setProperty('display', 'none', 'important'); }
+      });
+      wrap.setAttribute('role', 'group');
+      picker = document.createElement('input'); picker.type = 'color'; picker.setAttribute('data-cl-ai-outline-color', '');
+      picker.setAttribute('aria-label', 'Outline colour'); picker.title = 'Outline colour';
+      var none = $('[data-cl-ai-outline][data-value="none"]', wrap);
+      wrap.insertBefore(picker, none);
+      picker.addEventListener('input', function () { state.textOutline = picker.value; syncOutlinePicker(); syncText(); });
+      picker.addEventListener('change', function () { state.textOutline = picker.value; syncOutlinePicker(); syncText(); });
+    }
+    if (state.textOutline !== 'none') picker.value = outlineColor(state.textOutline);
+    else if (!picker.getAttribute('data-cl-ai-color-ready')) picker.value = '#ffffff';
+    picker.setAttribute('data-cl-ai-color-ready', 'true');
+    picker.classList.toggle('is-active', state.textOutline !== 'none');
+    $$('[data-cl-ai-outline]', wrap).forEach(function (b) { var active = b.dataset.value === state.textOutline; b.classList.toggle('is-active', active); b.setAttribute('aria-checked', active ? 'true' : 'false'); });
+  }
   function requestEnhance() {
+    // Enhance the image while retaining editor-added wording as a separate layer.
+    // AI wording replacement uses its own dispatch path and does not restore it.
+    var previousLayout = edState.img ? edState : (restoredEditorState || {});
+    pendingEnhanceCaption = state.text && !previousLayout.flattenedText ? {
+      text: state.text, textFill: state.textFill, textOutline: state.textOutline,
+      textNorm: previousLayout.textNorm ? { x: previousLayout.textNorm.x, y: previousLayout.textNorm.y } : null,
+      textScale: previousLayout.textScale || 1
+    } : null;
+    setStep2Choice('ai');
     // Omar's studio listens for cl:image:enhance and reads detail.files (array,
     // up to 3) — detail.file kept as the first for back-compat.
     var files = (state.files && state.files.length) ? state.files : (edState.file ? [edState.file] : []);
@@ -473,17 +782,37 @@
     setStatus('err', 'Add a photo first, then enhance it.');
   }
 
-  function handleFile(file, isAi) {
-    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) { setStatus('err', 'Please upload a JPG, PNG or WEBP image.'); return; }
-    if (file.size > CL_AI_HAT.maxFileMB * 1024 * 1024) { setStatus('err', 'File is over ' + CL_AI_HAT.maxFileMB + 'MB.'); return; }
-    // AI-sourced images skip the manual text overlay and carry AI provenance.
+  function handleFile(file, isAi, caption, fromPicker, selection) {
+    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) { restorePendingAiArtwork(); setStatus('err', 'Please upload a JPG, PNG or WEBP image.'); return; }
+    if (file.size > CL_AI_HAT.maxFileMB * 1024 * 1024) { restorePendingAiArtwork(); setStatus('err', 'File is over ' + CL_AI_HAT.maxFileMB + 'MB.'); return; }
+    // Image provenance and the editable caption are independent. Only a fresh
+    // source replaces the previous caption; reopening saved artwork preserves it.
+    if (!isAi && !caption) pendingEnhanceCaption = null;
+    if (!restoring && !caption) {
+      state.text = '';
+      if (propText) propText.value = '';
+      if (propTextColor) propTextColor.value = '';
+      if (textInput) textInput.value = '';
+    }
     state.aiSource = !!isAi;
     if (isAi && lastAiDetail) { setAiProps(lastAiDetail); } else { clearAiProps(); }
     var localUrl = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function () {
+      if (selection && selection !== pendingAiArtwork) {
+        URL.revokeObjectURL(localUrl);
+        return;
+      }
       edState.img = img; edState.file = file; edState.natW = img.naturalWidth; edState.natH = img.naturalHeight;
       edState.scale = 1; edState.rotation = 0; edState.offsetX = 0; edState.offsetY = 0; edState.stretchX = 1; edState.stretchY = 1;
+      edState.flattenedText = false;
+      edState.textNorm = caption ? caption.textNorm : null; edState.textScale = caption ? caption.textScale : 1;
+      if (caption) {
+        state.text = caption.text; state.textFill = caption.textFill; state.textOutline = caption.textOutline;
+        if (propText) propText.value = state.text;
+        if (propTextColor) propTextColor.value = state.textFill;
+      }
+      edState.normX = 0; edState.normY = 0;
       edState.contentBox = computeContentBox(img);   // subject bounds for the off-safe-area warning
       edState.hasAlpha = !!edState.contentBox.hasAlpha;   // transparent file → always pad the background
       // Transparent art → pad with the real leather patch colour (cream), not the
@@ -493,19 +822,32 @@
       // Square-ish art on a wide patch loses a lot to cropping — start those in
       // Fit so nothing is lost and production doesn't rebuild the background.
       var srcAspect = img.naturalWidth / img.naturalHeight;
-      edState.fit = Math.abs(srcAspect - shapeAspect()) / shapeAspect() > 0.25;
+      // New license-plate artwork starts in Fill for both original and AI images.
+      // Saved editor settings are restored below and keep the customer's crop.
+      var isPlate = sh(state.shape) === 'licenseplate';
+      edState.fit = !isPlate && Math.abs(srcAspect - shapeAspect()) / shapeAspect() > 0.25;
       syncModeButtons();
       runQualityCheck(file, img.naturalWidth, img.naturalHeight); // quality reflects the SOURCE image
       // Step 2 flow: a fresh UPLOAD shows the two-choice card; an AI-returned
       // design (isAi) goes straight to the positioning editor. A cart-edit restore
       // also goes straight to the editor (the customer already has a design).
       // Legacy flow (no Step 2 block) always opens the editor as before.
-      if (restoring) { restoring = false; openEditor(true); }
-      else if (STEP2 && !isAi) { showStep2(file); }
-      else { openEditor(true); }
+      if (restoring) { restoring = false; if (pendingEditorRestore) restoreEditorSettings(pendingEditorRestore); openEditor(false); }
+      else {
+        if (STEP2 && !isAi) showStep2(file);
+        else openEditor(true);
+        if (fromPicker) document.dispatchEvent(new CustomEvent('cl:artwork-upload:accepted'));
+      }
       updateSummary();
     };
-    img.onerror = function () { setStatus('err', 'Could not read that image. Try another file.'); };
+    img.onerror = function () {
+      URL.revokeObjectURL(localUrl);
+      if (selection && selection !== pendingAiArtwork) return;
+      var message = 'Could not read that image. Try another file.';
+      restorePendingAiArtwork();
+      if (fromPicker) showFileError(message);
+      else setStatus('err', message);
+    };
     img.src = localUrl;
   }
 
@@ -536,8 +878,8 @@
   var edBgWrap = $('[data-cl-ai-ed-bgwrap]');
   var edBg = $('[data-cl-ai-ed-bg]');
   // Reuse the Step-2 preview's frame PNG URLs (already rendered with asset_url).
-  function currentFrameSrc() {
-    var shape = sh(state.shape);
+  function currentFrameSrc(shape) {
+    shape = sh(shape || state.shape);
     // Config-driven products use arbitrary Shopify Files names, so a frame URL
     // cannot be derived from the mask filename. The snippet emits both URLs as
     // stable data attributes; this also avoids theme lazy-loader rewrites.
@@ -546,6 +888,8 @@
     var f = document.querySelector('.cl-ai-pf__frame[data-frame="' + shape + '"]');
     return f ? f.getAttribute('src') : '';
   }
+  // Capture the original frame before preload can replace its URL with a data URL.
+  var builtInSquareFrame = /\/assets\/cl-patch-square\.png(?:[?#]|$)/.test(currentFrameSrc('square'));
   // Pixel-perfect window masks (derived from the frames): apply to the preview art
   // and preload for the editor's canvas clip.
   var maskUrl = function (shape) { return patchframe ? patchframe.getAttribute('data-mask-' + shape) : null; };
@@ -567,7 +911,11 @@
 
   var edMasks = {};
   SHAPE_KEYS.forEach(function (s) {
-    var u = maskUrl(s); if (u) { var im = new Image(); im.src = u; edMasks[s] = im; }
+    var u = maskUrl(s); if (u) {
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = function () { if (edState && edState.img && editor && !editor.hidden) edDraw(); };
+      im.src = u; edMasks[s] = im;
+    }
   });
 
   // Separate CORS-enabled copies used only for EXPORT — drawing a non-CORS image
@@ -578,7 +926,45 @@
     var mu = maskUrl(s);
     if (mu) { var mi = new Image(); mi.crossOrigin = 'anonymous'; mi.src = mu; exportMasks[s] = mi; }
     var fEl = document.querySelector('.cl-ai-pf__frame[data-frame="' + s + '"]');
-    if (fEl) { var fi = new Image(); fi.crossOrigin = 'anonymous'; fi.src = fEl.getAttribute('src'); exportFrames[s] = fi; }
+    if (fEl) {
+      var fi = new Image(); fi.crossOrigin = 'anonymous';
+      var frameSrc = fEl.getAttribute('src');
+      fi.onload = function () {
+        fi.onload = null;
+        if (!/\/cl-patch-(rectangle|square|circle|hexagon)\.png(?:\?|$)/.test(frameSrc || '')) return;
+        // Some built-in PNGs have white pixels outside their opaque border.
+        // Remove only exterior-connected white/transparent pixels; the closed
+        // frame protects the interior, stitching and rivets from this flood fill.
+        try {
+          var c = document.createElement('canvas'); c.width = fi.naturalWidth; c.height = fi.naturalHeight;
+          var cx = c.getContext('2d'); cx.drawImage(fi, 0, 0);
+          var pixels = cx.getImageData(0, 0, c.width, c.height), d = pixels.data;
+          var seen = new Uint8Array(c.width * c.height), queue = new Int32Array(seen.length), head = 0, tail = 0;
+          function visit(i) {
+            if (seen[i]) return;
+            seen[i] = 1;
+            var j = i * 4;
+            if (d[j + 3] === 0 || (d[j] > 240 && d[j + 1] > 240 && d[j + 2] > 240)) queue[tail++] = i;
+          }
+          for (var x = 0; x < c.width; x++) { visit(x); visit((c.height - 1) * c.width + x); }
+          for (var y = 0; y < c.height; y++) { visit(y * c.width); visit(y * c.width + c.width - 1); }
+          while (head < tail) {
+            var i = queue[head++]; d[i * 4 + 3] = 0;
+            if (i % c.width) visit(i - 1);
+            if (i % c.width < c.width - 1) visit(i + 1);
+            if (i >= c.width) visit(i - c.width);
+            if (i < seen.length - c.width) visit(i + c.width);
+          }
+          cx.putImageData(pixels, 0, 0);
+          var cleanSrc = c.toDataURL('image/png');
+          fEl.setAttribute('src', cleanSrc);
+          if (patchframe) patchframe.setAttribute('data-frame-' + s, cleanSrc);
+          if (edFrame && edFrame.getAttribute('src') === frameSrc) edFrame.setAttribute('src', cleanSrc);
+          fi.src = cleanSrc;
+        } catch (e) { /* Keep the original frame if CORS blocks pixel access. */ }
+      };
+      fi.src = frameSrc; exportFrames[s] = fi;
+    }
   });
 
   // Artwork composited inside the real patch frame — the visual reference of the
@@ -601,12 +987,21 @@
       actx.globalCompositeOperation = 'destination-in';
       actx.drawImage(mask, dx, dy, dw, dh);
     }
-    var pv = document.createElement('canvas'); pv.width = W; pv.height = H;
+    var cords = shape === 'imageornament' && $('[data-cl-ai-ornament-cords]', patchframe);
+    var cordHeight = cords && cords.complete && cords.naturalWidth
+      ? W * cords.naturalHeight / cords.naturalWidth : 0;
+    var headroom = cordHeight ? Math.round(cordHeight * 85 / 162) : 0;
+    var pv = document.createElement('canvas'); pv.width = W; pv.height = H + headroom;
     var pctx = pv.getContext('2d');
     if (frameBehind(shape)) {
       // Opaque product (plate/wallet/case): art prints on top of the product.
-      pctx.drawImage(frame, 0, 0, W, H);
-      pctx.drawImage(art, 0, 0);
+      pctx.drawImage(frame, 0, headroom, W, H);
+      if (shape === 'imageornament' || shape === 'minilp') pctx.globalCompositeOperation = 'multiply';
+      pctx.drawImage(art, 0, headroom);
+      if (cordHeight) {
+        pctx.globalCompositeOperation = 'source-over';
+        pctx.drawImage(cords, 0, 0, W, cordHeight);
+      }
     } else {
       // Patch: art first, then the border frame with its transparent window on top.
       pctx.drawImage(art, 0, 0);
@@ -736,6 +1131,12 @@
   var FRAME_BEHIND = {};
   applyShapeCfg(FRAME_BEHIND, 'frame_behind');
   function frameBehind(shape) { return !!FRAME_BEHIND[sh(shape)]; }
+  // Allow an uploaded mask to cut out openings with the frame above the artwork.
+  var EDITOR_ALPHA_MASK = {};
+  applyShapeCfg(EDITOR_ALPHA_MASK, 'editor_alpha_mask');
+  function usesEditorAlphaMask(shape) {
+    return frameBehind(shape) || EDITOR_ALPHA_MASK[sh(shape)] === true;
+  }
   /* The dashed guide on each frame is the safe area: production needs artwork —
      especially text and logos — to sit inside it, or they have to nudge it by
      hand. Measured from the frames, as a fraction of the window. */
@@ -769,8 +1170,16 @@
   function patchSize() { return PATCH_IN[sh(state.shape)] || PATCH_IN.rectangle; }
 
   function computeMask() {
-    var W = edStage.clientWidth, H = edStage.clientHeight;
     var aspect = shapeAspect();
+    // Keep the patch wide while giving the actual source bounds vertical room.
+    // Never reshape or clamp the transform outline to the preview viewport.
+    var sourceAspect = edState.natW / edState.natH;
+    var turn = ((edState.rotation % 180) + 180) % 180;
+    if (turn === 90) sourceAspect = 1 / sourceAspect;
+    var viewAspect = sourceAspect > 0 ? Math.min(aspect, sourceAspect) : aspect;
+    edStage.style.setProperty('--cl-editor-aspect', String(viewAspect));
+    edStage.setAttribute('data-cl-editor-shape', sh(state.shape));
+    var W = edStage.clientWidth, H = edStage.clientHeight;
     var maskW = Math.min(W * 0.86, H * 0.86 * aspect);
     var maskH = maskW / aspect;
     edState.maskW = maskW; edState.maskH = maskH;
@@ -786,9 +1195,10 @@
       edFrame.style.width = frW + 'px'; edFrame.style.height = frH + 'px';
       // The mask sits at stage centre; if the window isn't centred in the frame
       // (pendant's bail offsets it upward) shift the frame so its window aligns.
-      // Tiny offsets (hats, ~0) are snapped to 0 so hat frames don't move.
-      var offX = 0.5 - (win.l + win.w / 2); if (Math.abs(offX) < 0.01) offX = 0;
-      var offY = 0.5 - (win.t + win.h / 2); if (Math.abs(offY) < 0.01) offY = 0;
+      // Preserve measured offsets, including small ones: the rectangle window
+      // is 8.5 source pixels below centre. Snapping it exposes a bottom gap.
+      var offX = 0.5 - (win.l + win.w / 2);
+      var offY = 0.5 - (win.t + win.h / 2);
       edFrame.style.transform = 'translate(-50%,-50%) translate(' + (offX * frW) + 'px,' + (offY * frH) + 'px)';
       var src = currentFrameSrc();
       if (src && edFrame.getAttribute('src') !== src) edFrame.setAttribute('src', src);
@@ -907,7 +1317,8 @@
   function imgCovers() {
     if (!edState.img || !edState.maskW) return true;
     var ext = edExtent();
-    return ext.ew >= edState.maskW - 0.5 && ext.eh >= edState.maskH - 0.5;
+    return ext.ew >= edState.maskW + 2 * Math.abs(edState.offsetX) - 0.5 &&
+           ext.eh >= edState.maskH + 2 * Math.abs(edState.offsetY) - 0.5;
   }
 
   // Pad (and show the background picker) whenever the patch would otherwise have
@@ -915,6 +1326,32 @@
   // show inside the window even when its box covers), and any image that doesn't
   // fully cover the window needs it for the edge gaps.
   function needsPad() { return edState.hasAlpha || !imgCovers(); }
+
+  // Outline measured in the 1200px square hat frame. It overlaps the
+  // opaque bezel slightly so antialiasing cannot expose the checkerboard.
+  var SQUARE_EDITOR_OUTLINE = [
+    [600, 148], [802, 154], [1010, 174], [1086, 215], [1123, 273],
+    [1150, 347], [1163, 454], [1169, 599], [1163, 744], [1150, 851],
+    [1123, 925], [1086, 983], [1010, 1024], [802, 1044], [600, 1050],
+    [397, 1044], [189, 1024], [113, 983], [76, 925], [49, 851],
+    [36, 744], [30, 599], [36, 454], [49, 347], [76, 273],
+    [113, 215], [189, 174], [397, 154]
+  ];
+  function usesSquareEditorOutline() {
+    return builtInSquareFrame && sh(state.shape) === 'square';
+  }
+
+  function traceSquareEditorOutline(ctx, W, H) {
+    var win = WINDOW.square;
+    var mw = edState.maskW, mh = edState.maskH;
+    ctx.beginPath();
+    SQUARE_EDITOR_OUTLINE.forEach(function (point, i) {
+      var x = (W - mw) / 2 + (point[0] / 1200 - win.l) * mw / win.w;
+      var y = (H - mh) / 2 + (point[1] / 1200 - win.t) * mh / win.h;
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    });
+    ctx.closePath();
+  }
 
   // Trace the current shape's window path, centred at (cx,cy), size mw×mh.
   // Geometry measured from the frame PNGs' transparent windows.
@@ -944,6 +1381,20 @@
     ctx.closePath();
   }
 
+  // Products with cutouts use their uploaded alpha mask for the actual face,
+  // including mounting holes and the exact corner contour. Built-in hat masks
+  // contain frame details, so keep their calibrated vector paths unchanged.
+  function editorRasterMask() {
+    var mask = edMasks[sh(state.shape)];
+    return usesEditorAlphaMask(state.shape) && mask && mask.complete && mask.naturalWidth ? mask : null;
+  }
+  function applyEditorRasterMask(ctx, mask, W, H) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(mask, W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
+    ctx.restore();
+  }
+
   function paintImage(ctx, W, H) {
     ctx.save();
     ctx.translate(W / 2 + edState.offsetX, H / 2 + edState.offsetY);
@@ -963,27 +1414,31 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     clampOffset();
-    if (edBgWrap) edBgWrap.hidden = !needsPad();   // show whenever the background is padding something
-    // Dimmed full image (shows what's cropped out), then bright inside the window.
-    // Skipped when the frame is behind the art: the art canvas sits above the
-    // opaque product, so a stage-wide dim would tint the product itself.
-    if (!frameBehind(state.shape)) { ctx.save(); ctx.globalAlpha = 0.28; paintImage(ctx, W, H); ctx.restore(); }
-    var mimg = edMasks[sh(state.shape)];
-    if (mimg && mimg.complete && mimg.naturalWidth) {
-      // Pixel-perfect: paint bright image on an offscreen, keep only the window via the mask.
-      var off = document.createElement('canvas'); off.width = edCanvas.width; off.height = edCanvas.height;
-      var octx = off.getContext('2d'); octx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (needsPad()) {   // pad the gap / transparency with the background, exactly as it will print
-        octx.fillStyle = edState.bg;
-        octx.fillRect(W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
-      }
-      paintImage(octx, W, H);
-      octx.globalCompositeOperation = 'destination-in';
-      octx.drawImage(mimg, W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(off, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    syncModeButtons();
+    if (edBgWrap) edBgWrap.hidden = false;   // Keep Background available in both Fill and Fit.
+    var rasterMask = editorRasterMask();
+    if (!rasterMask && usesSquareEditorOutline()) {
+      ctx.save();
+      traceSquareEditorOutline(ctx, W, H);
+      ctx.clip();
+      // Back the entire opening, including the overlap under the bezel.
+      ctx.fillStyle = edState.bg;
+      ctx.fillRect(0, 0, W, H);
+      paintImage(ctx, W, H);
+      ctx.restore();
     } else {
-      // Fallback (mask not loaded yet): clip via traced shape path.
-      ctx.save(); edShapePath(ctx, W / 2, H / 2, edState.maskW, edState.maskH); ctx.clip(); paintImage(ctx, W, H); ctx.restore();
+      ctx.save();
+      if (rasterMask) {
+        ctx.beginPath(); ctx.rect(W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
+      } else edShapePath(ctx, W / 2, H / 2, edState.maskW, edState.maskH);
+      ctx.clip();
+      if (needsPad()) {
+        ctx.fillStyle = edState.bg;
+        ctx.fillRect(W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
+      }
+      paintImage(ctx, W, H);
+      ctx.restore();
+      if (rasterMask) applyEditorRasterMask(ctx, rasterMask, W, H);
     }
     // Paint the transform box + handles + caption box + guides on the OVERLAY
     // canvas (z-index above the frame) so the frame's opaque bezel/rivets can't
@@ -997,8 +1452,14 @@
       octx2.setTransform(dpr, 0, 0, dpr, 0, 0);
       octx2.clearRect(0, 0, W, H);
     }
-    if (edState.showBox) drawTransformBox(octx2, W, H); else edBox.handles = null;
-    drawEditorText(octx2, W, H);
+    if (rasterMask) {
+      drawEditorText(octx2, W, H);
+      applyEditorRasterMask(octx2, rasterMask, W, H);
+      if (edState.showBox) drawTransformBox(octx2, W, H); else edBox.handles = null;
+    } else {
+      if (edState.showBox) drawTransformBox(octx2, W, H); else edBox.handles = null;
+      drawEditorText(octx2, W, H);
+    }
     drawGuides(octx2, W, H);
     updateWarn();
   }
@@ -1104,25 +1565,64 @@
     if (isNew) { edState.scale = 1; edState.rotation = 0; edState.offsetX = 0; edState.offsetY = 0; edState.stretchX = 1; edState.stretchY = 1; }
     if (edMask) edMask.setAttribute('data-shape', sh(state.shape));
     if (edZoom) edZoom.value = edState.scale;
-    // AI-sourced images: the text is part of the generation, so hide the whole
-    // manual "Add text" row and force the caption off. Upload path is unchanged.
+    // Hide caption controls only for a flattened legacy design, never merely
+    // because the source image came from AI.
     var textRow = (textToggle && textToggle.closest) ? textToggle.closest('.cl-ai-ed__textrow') : null;
-    if (textRow) textRow.hidden = !!state.aiSource;
-    // AI path: fully wipe any caption — not just state.text. A value typed in a
-    // prior (non-AI) attempt otherwise lingers in the hidden input/prop and leaks
-    // into the order as "Custom Text" even though the row is hidden.
-    if (state.aiSource) {
-      state.text = '';
-      if (textInput) textInput.value = '';
-      if (textToggle) textToggle.checked = false;
-      if (textGroup) textGroup.hidden = true;
-      if (propText) propText.value = '';
-      if (propTextColor) propTextColor.value = '';
+    if (textRow) {
+      textRow.hidden = !!edState.flattenedText;
+      if (edState.flattenedText) textRow.style.setProperty('display', 'none', 'important');
+      else textRow.style.removeProperty('display');
     }
+    editor.setAttribute('data-cl-cart-edit', editBatch ? 'true' : 'false');
+    ensureAiTextAction(textRow);
+    var aiPanel = $('[data-cl-ai-change-text]', editor);
+    if (aiPanel) {
+      var aiToggle = $('[data-cl-ai-toggle-text-ai]', editor);
+      if (aiToggle && aiToggle.getAttribute('aria-expanded') === 'true') aiToggle.click();
+    }
+    var savedTextNote = $('[data-cl-ai-saved-text-note]', editor);
+    if (!savedTextNote) {
+      savedTextNote = document.createElement('p'); savedTextNote.setAttribute('data-cl-ai-saved-text-note', '');
+      savedTextNote.style.cssText = 'font-size:13px;line-height:1.5;color:#6b7280;margin:12px 0';
+      var explanation = document.createElement('span');
+      explanation.textContent = 'To change the wording, load the original image. Text placement may need adjusting.';
+      savedTextNote.appendChild(explanation);
+      var editTextButton = document.createElement('button');
+      editTextButton.type = 'button'; editTextButton.setAttribute('data-cl-ai-edit-saved-text', '');
+      editTextButton.textContent = 'Edit text';
+      editTextButton.style.cssText = 'display:inline-block;margin:8px 0;padding:10px 16px;border:0;border-radius:8px;background:#009fe3;color:#fff;font:inherit;font-weight:700;cursor:pointer';
+      editTextButton.addEventListener('click', function () { editSavedText(editTextButton); });
+      savedTextNote.appendChild(editTextButton);
+      if (textRow && textRow.parentNode) textRow.parentNode.insertBefore(savedTextNote, textRow);
+    }
+    var offerTextEdit = !!editBatch && !!restoredOriginalUrl && !legacyTextEditSnapshot && !!edState.flattenedText;
+    savedTextNote.hidden = !offerTextEdit;
+    savedTextNote.style.setProperty('display', 'none', 'important');
+    var editTextButton = $('[data-cl-ai-edit-saved-text]', editor);
+    if (editTextButton) {
+      editTextButton.hidden = !offerTextEdit;
+      editTextButton.style.display = offerTextEdit ? 'inline-block' : 'none';
+      editTextButton.disabled = false; editTextButton.textContent = 'Edit text';
+    }
+    var placementNote = $('[data-cl-ai-text-placement-note]', editor);
+    if (!placementNote) {
+      placementNote = document.createElement('p'); placementNote.setAttribute('data-cl-ai-text-placement-note', '');
+      placementNote.style.cssText = 'font-size:13px;line-height:1.5;color:#8a5a00;background:#fff5e6;padding:12px;border-radius:8px;margin:12px 0';
+      placementNote.textContent = 'Wording and styling restored. Check placement before saving; Cancel keeps your previous design.';
+      if (textRow && textRow.parentNode) textRow.parentNode.insertBefore(placementNote, textRow);
+    }
+    placementNote.hidden = !legacyTextEditSnapshot;
+    if (legacyTextEditSnapshot) placementNote.textContent = legacyTextEditSnapshot.text
+      ? 'Wording and styling restored. Check placement before saving; Cancel keeps your previous design.'
+      : 'Re-enter the wording below and adjust its placement. Cancel keeps your previous design.';
+
+    arrangeTextActions(textRow, offerTextEdit);
+    syncOutlinePicker();
     // Reflect any existing caption in the modal's text controls.
-    if (textToggle) textToggle.checked = !!state.text;
-    if (textGroup) textGroup.hidden = !state.text;
-    if (textInput && state.text) textInput.value = state.text;
+    if (textToggle) textToggle.checked = !!state.text || !!legacyTextEditSnapshot;
+    editor.setAttribute('data-cl-text-active', textToggle && textToggle.checked && !edState.flattenedText ? 'true' : 'false');
+    if (textGroup) textGroup.hidden = !state.text && !legacyTextEditSnapshot;
+    if (textInput) textInput.value = state.text || '';
     if (textFillInput) textFillInput.value = state.textFill;
     $$('[data-cl-ai-outline]').forEach(function (b) {
       var on = b.dataset.value === state.textOutline;
@@ -1130,11 +1630,22 @@
     });
     syncModeButtons();
     editor.hidden = false;
+    editor.scrollTop = 0;
+    var editorPanel = $('.cl-ai-ed__panel', editor);
+    if (editorPanel) editorPanel.scrollTop = 0;
     editorBodyOverflow = document.body.style.overflow;
     editorHtmlOverflow = document.documentElement.style.overflow;
     document.body.classList.add('cl-ai-editor-open');
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(function () { computeMask(); if (isNew) autoFrameSubject(); edDraw(); });
+    requestAnimationFrame(function () {
+      computeMask();
+      if (pendingEditorRestore) {
+        edState.offsetX = pendingEditorRestore.normX * edState.maskW;
+        edState.offsetY = pendingEditorRestore.normY * edState.maskH;
+        pendingEditorRestore = null;
+      } else if (isNew && sh(state.shape) !== 'licenseplate') autoFrameSubject();
+      edDraw();
+    });
   }
   function closeEditor() {
     if (editor) editor.hidden = true;
@@ -1149,6 +1660,8 @@
     }
   }
   function cancelEditor() {
+    cancelLegacyTextEdit();
+    restorePendingAiArtwork();
     closeEditor();
     // "Use My Photo" temporarily hides the decision card while positioning.
     // Cancelling must restore that card; otherwise GemPages remains in the
@@ -1357,15 +1870,20 @@
 
   function syncModeButtons() {
     $$('[data-cl-ai-ed-mode]').forEach(function (b) {
-      b.classList.toggle('is-active', (b.dataset.clAiEdMode || b.getAttribute('data-cl-ai-ed-mode')) === (edState.fit ? 'fit' : 'fill'));
+      var mode = b.getAttribute('data-cl-ai-ed-mode');
+      var active = mode === 'fill' ? !edState.fit && imgCovers() : edState.fit && edState.scale === 1 &&
+        edState.stretchX === 1 && edState.stretchY === 1 && edState.offsetX === 0 && edState.offsetY === 0;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-    if (edBgWrap) edBgWrap.hidden = !edState.fit;
+    if (edBgWrap) edBgWrap.hidden = false;
     if (edZoom) edZoom.min = minZoom();   // Fit unlocks shrinking below cover
   }
   $$('[data-cl-ai-ed-mode]').forEach(function (b) {
     b.addEventListener('click', function () {
       edState.fit = b.getAttribute('data-cl-ai-ed-mode') === 'fit';
       edState.offsetX = 0; edState.offsetY = 0; edState.scale = 1;
+      edState.stretchX = 1; edState.stretchY = 1;
       if (edZoom) edZoom.value = 1;
       syncModeButtons(); computeMask(); edDraw();
     });
@@ -1400,7 +1918,8 @@
     var outH = swap ? edState.natW * sBX : edState.natH * sBY;
     // Pad with the artwork's own background so the file is full-bleed and
     // production doesn't have to rebuild the background.
-    var covers = outW >= targetW - 0.5 && outH >= targetH - 0.5;
+    var covers = outW >= targetW + 2 * Math.abs(edState.normX || 0) * targetW - 0.5 &&
+                 outH >= targetH + 2 * Math.abs(edState.normY || 0) * targetH - 0.5;
     if (edState.hasAlpha || !covers) { octx.fillStyle = edState.bg; octx.fillRect(0, 0, targetW, targetH); }
     octx.save();
     octx.translate(targetW / 2 + (edState.normX || 0) * targetW,
@@ -1412,6 +1931,23 @@
     return out;
   }
 
+  function revealBuilderSection(content) {
+    if (!content) return;
+    var panel = content.closest('.gp-accordion-item_body');
+    var header = panel && panel.previousElementSibling;
+    if (!header || !header.matches('.gp-accordion-item_header')) {
+      content.scrollIntoView({ block: 'center' });
+      return;
+    }
+    // GemPages removes data-show after initialization and uses inline max-height.
+    var collapsed = panel.hidden || panel.style.maxHeight === '0px' ||
+      panel.classList.contains('gp-hidden') || panel.getAttribute('data-show') === 'false';
+    if (collapsed) header.click();
+    requestAnimationFrame(function () {
+      header.scrollIntoView({ block: 'center' });
+    });
+  }
+
   function edConfirm() {
     if (!edState.img) return;
     // Normalise the pan against the window so the crop is aspect-independent.
@@ -1419,11 +1955,15 @@
       edState.normX = edState.offsetX / edState.maskW;
       edState.normY = edState.offsetY / edState.maskH;
     }
+    restoredEditorState = savedEditorState(); // Commit only after the customer confirms the editor.
+    legacyTextEditSnapshot = null;
     baseCanvas = buildPrintCanvas();   // text-free crop; text is layered on later
     if (!baseCanvas) return;
     editorOpenedFromDecision = false;
+    pendingAiArtwork = null;
     refreshArtwork(true);
     closeEditor();
+    if (pfArt && pfArt.closest('.gp-accordion-item_body')) revealBuilderSection(pfArt);
   }
 
   /* =====================================================================
@@ -1491,6 +2031,7 @@
    * space (editor stage or print canvas) — caller passes the window centre and
    * size. Returns geometry (centre + half-extents) for hit-testing / handles. */
   function drawText(ctx, cx, cy, winW, winH) {
+    if (edState.flattenedText) return null; // Legacy saved text is already in the pixels.
     var txt = (state.text || '').trim();
     if (!txt) return null;
     var shape = sh(state.shape);
@@ -1508,7 +2049,7 @@
     ctx.lineJoin = 'round';
     ctx.miterLimit = 2;
     if (outline !== 'none') {
-      ctx.strokeStyle = outline === 'black' ? '#000000' : '#ffffff';
+      ctx.strokeStyle = outlineColor(outline);
       ctx.lineWidth = Math.max(2, size * 0.16);
       ctx.strokeText(txt, x, y);
     }
@@ -1522,9 +2063,9 @@
   function drawPatchText(ctx, W, H) { drawText(ctx, W / 2, H / 2, W, H); }
 
   // Re-draw the crop at `width` with the current text baked in.
-  function composeWithText(width) {
+  function composeWithText(width, height) {
     if (!baseCanvas) return null;
-    var h = Math.round(width * baseCanvas.height / baseCanvas.width);
+    var h = height || Math.round(width * baseCanvas.height / baseCanvas.width);
     var c = document.createElement('canvas');
     c.width = width; c.height = h;
     var ctx = c.getContext('2d');
@@ -1549,7 +2090,7 @@
     var shown = composeWithText(900);
     if (shown) applyArtwork(shown.toDataURL('image/png'));
 
-    if (uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; }
+    var session = newUpload();
     var run = function () {
       uploadTimer = null;
       // Output at the target print DPI for THIS shape's physical size (e.g.
@@ -1557,9 +2098,11 @@
       // 2400px, so this is a high-quality downscale — and it keeps the PNG under
       // Cloudinary's 10 MB delivery cap so the PDF (same asset served as .pdf)
       // can be generated. 600 DPI (2400px) pushed circle PDFs over 10 MB.
-      var baseW = Math.round(patchSize().w * CL_AI_HAT.targetDpi);
-      var print = composeWithText(baseW);
-      if (!print) return;
+      var size = patchSize();
+      var baseW = Math.round(size.w * CL_AI_HAT.targetDpi);
+      var miniPlate = sh(state.shape) === 'minilp';
+      var print = composeWithText(baseW, miniPlate ? Math.round(size.h * CL_AI_HAT.targetDpi) : null);
+      if (!print) { uploadArtwork(null, null, function () {}, session); return; }
       uploadInFlight = new Promise(function (resolve) {
         // The print PNG is POSTed raw to /api/upload (Vercel), which rejects request
         // bodies over ~4.5 MB. A detailed, high-DPI PNG can exceed that and 413 —
@@ -1573,14 +2116,14 @@
         var fitAndUpload = function (canvas, w) {
           var framed = buildPreviewCanvas(canvas);
           safeToBlob(canvas, function (printBlob) {
-            if (!printBlob) { uploadArtwork(null, null, resolve); return; }
+            if (!printBlob) { uploadArtwork(null, null, resolve, session); return; }
             if (printBlob.size > SAFE_UPLOAD_BYTES && w > baseW * 0.45) {
               var next = Math.max(
                 Math.round(baseW * 0.45),
                 Math.round(w * Math.sqrt(SAFE_UPLOAD_BYTES / printBlob.size) * 0.92)
               );
               if (next < w) {
-                var smaller = composeWithText(next);
+                var smaller = composeWithText(next, miniPlate ? Math.round(next * size.h / size.w) : null);
                 if (smaller) { fitAndUpload(smaller, next); return; }
               }
             }
@@ -1588,8 +2131,8 @@
             // size in Photoshop (no manual resize by production).
             var dpi = Math.max(72, Math.round(w / patchSize().w));
             pngSetDpi(printBlob, dpi).then(function (dpiBlob) {
-              if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve); });
-              else uploadArtwork(dpiBlob, null, resolve);
+              if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve, session); });
+              else uploadArtwork(dpiBlob, null, resolve, session);
             });
           });
         };
@@ -1600,13 +2143,46 @@
   }
 
   // Anything queued must finish before the item can be added to the cart.
-  function settleArtwork() {
-    if (uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; refreshArtwork(true); }
-    return uploadInFlight || Promise.resolve();
+  async function settleArtwork() {
+    if (uploadTimer) refreshArtwork(true);
+    var session = activeUpload;
+    if (!session) return;
+    session.submit();
+    // A stalled encoder or network must never leave the CTA stuck. While the
+    // customer is waiting, skip background delays and retry the print once.
+    var timeout;
+    var deadline = new Promise(function (resolve) {
+      timeout = setTimeout(function () {
+        if (!session.stopped) {
+          if (session.expire) session.expire();
+          else {
+            state.failedPrint = '[upload-failed] artwork';
+            if (propArt) propArt.value = state.failedPrint;
+            state.uploadNote = 'support-call / render-timeout';
+            setStatus('err', supportNotice);
+            session.stop();
+          }
+        }
+        resolve();
+      }, 24000);
+    });
+    try {
+      var pending = uploadInFlight || Promise.resolve();
+      await Promise.race([session.printReady, deadline]);
+      if (session !== activeUpload) return settleArtwork();
+      if (!session.stopped && session.finalCheck) await Promise.race([session.finalCheck(), deadline]);
+      if (!session.stopped) await Promise.race([pending, deadline]);
+      if (session !== activeUpload) return settleArtwork();
+    } finally {
+      clearTimeout(timeout);
+      session.submitting = false;
+    }
   }
 
   // Show the composited artwork in the patch frame, hero overlay and QC thumb.
   function applyArtwork(url) {
+    retireUpload();
+    state.uploadNote = ""; state.failedPrint = ""; state.uploadExtras = {};
     if (actions) actions.hidden = false;      // reveal Edit / Replace
     if (pfHint) pfHint.style.display = 'none'; // hide the empty-frame hint
     if (pfArt) pfArt.style.backgroundImage = 'url("' + url + '")';
@@ -1615,19 +2191,24 @@
     if (qcPanel) qcPanel.hidden = false;
     state.localArt = url;
     state.artUrl = url; // provisional until Cloudinary returns a hosted URL
+    updateSummary();
+    syncBundleCTA();
   }
 
   /* ---- upload artwork (Cloudinary unsigned, or local fallback) ----
    * Production needs BOTH: the composite (the customer's exact crop, print-res)
    * and the untouched original (what the team opens in Photoshop). The PDF link
    * is the same composite asset — Cloudinary converts on the fly via extension. */
-  function cloudinaryUpload(fileOrBlob, name) {
+  function cloudinaryUpload(fileOrBlob, name, signal) {
     var fd = new FormData();
     fd.append('file', fileOrBlob, name);
     fd.append('upload_preset', CL_AI_HAT.uploadPreset);
-    return fetch('https://api.cloudinary.com/v1_1/' + CL_AI_HAT.cloudName + '/image/upload', { method: 'POST', body: fd })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.secure_url) return res.secure_url; throw new Error('no url'); });
+    return fetch('https://api.cloudinary.com/v1_1/' + CL_AI_HAT.cloudName + '/image/upload', { method: 'POST', signal: signal, body: fd })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.json().catch(function () { throw new Error('invalid-response'); });
+      })
+      .then(function (res) { if (res && res.secure_url) return res.secure_url; throw new Error('invalid-url'); });
   }
 
   /* Cloudflare R2 upload — POSTs the RAW blob bytes to our Vercel /api/upload
@@ -1635,9 +2216,9 @@
    * endpoint PutObject's it to R2 and returns { url }; for kind 'print' it also
    * writes the matching '.pdf' sibling so the extension-swap PDF link keeps
    * working. Returns a plain URL string — drop-in with cloudinaryUpload. */
-  function cloudflareUpload(fileOrBlob, name, kind) {
+  function cloudflareUpload(fileOrBlob, name, kind, signal) {
     return fetch(CL_AI_HAT.cloudflareUploadUrl, {
-      method: 'POST',
+      method: 'POST', signal: signal,
       headers: {
         'Content-Type': (fileOrBlob && fileOrBlob.type) || 'application/octet-stream',
         'X-Upload-Kind': kind || 'print',
@@ -1645,103 +2226,214 @@
       },
       body: fileOrBlob
     })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.url) return res.url; throw new Error('no url'); });
+      .then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.json().catch(function () { throw new Error('invalid-response'); });
+      })
+      .then(function (res) { if (res && res.url) return res.url; throw new Error('invalid-url'); });
   }
 
   /* Single dispatch point — both backends share the (blob, name) -> Promise<url>
    * contract, so the rest of the code never cares which provider is live. */
-  function providerUpload(fileOrBlob, name, kind) {
+  function providerUpload(fileOrBlob, name, kind, signal) {
     return CL_AI_HAT.storage === 'cloudflare'
-      ? cloudflareUpload(fileOrBlob, name, kind)
-      : cloudinaryUpload(fileOrBlob, name);
+      ? cloudflareUpload(fileOrBlob, name, kind, signal)
+      : cloudinaryUpload(fileOrBlob, name, signal);
   }
 
-  function uploadArtwork(printBlob, previewBlob, done) {
-    var finish = function () { if (typeof done === 'function') done(); };
+  // One recovery session per rendered design. Old requests may never publish
+  // their results into a newer design, even when a cart edit reuses the editor.
+  var activeUpload = null;
+  var supportNotice = 'Your image didn’t upload. You can still order. Our support team will call you to request the image.';
+
+  function retireUpload() {
+    if (uploadTimer) clearTimeout(uploadTimer);
+    uploadTimer = null;
+    if (activeUpload) activeUpload.stop();
+    activeUpload = null;
+    uploadInFlight = null;
+  }
+
+  function newUpload() {
+    retireUpload();
+    var session = { stopped: false, submitting: false, waits: new Set(), requests: new Set() };
+    session.printReady = new Promise(function (resolve) { session.ready = resolve; });
+    activeUpload = session;
+    state.failedPrint = '';
+    state.uploadNote = '';
+    state.uploadExtras = {};
+    [propArt, propOrig, propPreview, propPdf].forEach(function (el) { if (el) el.value = ''; });
+    if (uploadStatus) uploadStatus.setAttribute('role', 'status');
+    function wake() { Array.from(session.waits).forEach(function (resume) { resume(); }); }
+    function online() {
+      wake();
+      if (session.retryPrint) session.retryPrint();
+    }
+    session.stop = function () {
+      session.stopped = true;
+      session.ready();
+      window.removeEventListener('online', online);
+      wake();
+      session.requests.forEach(function (cancel) { cancel(); });
+    };
+    session.submit = function () {
+      session.submitting = true;
+      wake();
+    };
+    session.wait = function (ms) {
+      return new Promise(function (resolve) {
+        function resume() {
+          clearTimeout(timer);
+          session.waits.delete(resume);
+          resolve();
+        }
+        var timer = setTimeout(resume, ms);
+        session.waits.add(resume);
+      });
+    };
+    window.addEventListener('online', online);
+    return session;
+  }
+
+  function uploadDiagnostics() {
+    var extras = state.uploadExtras || {};
+    return [state.uploadNote, extras.original && 'original ' + extras.original,
+      extras.preview && 'preview ' + extras.preview].filter(Boolean).join(' / ');
+  }
+
+  function uploadArtwork(printBlob, previewBlob, done, session) {
+    if (session.stopped) { done(); return; }
+    var source = edState.file;
+    var origName = (source && source.name) || 'artwork';
+    var shape = String(state.shape || 'shape').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'shape';
     var stamp = Date.now();
-    var origName = (edState.file && edState.file.name) || 'artwork';
-    // The patch shape IS known at upload time, so bake it into the filename
-    // (rectangle/square/circle/hexagon) — the order number is NOT known yet
-    // (no order exists until checkout), so the dashboard appends that on download.
-    var shapeSlug = String(state.shape || 'shape').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'shape';
-    var nm = function (part, ext) { return filePrefix + '-' + shapeSlug + '-' + part + '-' + stamp + ext; };
-    if (!storageReady() || !printBlob) {
+    var attempts = 0, reason = '', failed = false;
+    var delays = [1000, 3000, 5000, 10000];
+    function record(kind, code, attempt) {
+      // Keep diagnostics free of filenames, artwork URLs and customer details.
+      console.warn('[CityLocs artwork]', kind, code, attempt);
+      if (kind === 'print') reason = code;
+      else state.uploadExtras[kind] = code;
+    }
+    function fallback(code) {
+      if (session.stopped) return;
+      failed = true;
       state.artUrl = state.localArt;
-      if (propArt) propArt.value = '[local-preview] ' + origName;
-      setStatus('warn', 'Preview only — connect storage to save the file.');
-      finish();
+      state.failedPrint = '[upload-failed] ' + origName;
+      if (propArt) propArt.value = state.failedPrint;
+      state.uploadNote = 'support-call / ' + code + ' / attempts ' + attempts;
+      setStatus('err', supportNotice);
+    }
+    if (!storageReady() || !printBlob || !printBlob.size) {
+      var code = storageReady() ? 'render' : 'storage';
+      record('print', code, 0);
+      fallback(code);
+      session.stop();
+      done();
       return;
     }
     setStatus('ok', 'Uploading…');
-    // Only the print file is critical; the extras fail soft so a hiccup on them
-    // can't stop the customer ordering.
-    var soft = function (p) { return p.catch(function () { return ''; }); };
-    // Retry a (re-invokable) upload a couple of times before giving up. The ORIGINAL
-    // is the raw source file production opens in Photoshop, and it's the one most
-    // prone to a transient miss (largest file; the customer's exact MIME) — so it
-    // gets retries rather than a single silent attempt. `make` must return a FRESH
-    // promise each call (fetch bodies aren't replayable).
-    var retry = function (make, tries) {
-      return make().catch(function (e) {
-        if (tries > 1) return new Promise(function (r) { setTimeout(r, 500); }).then(function () { return retry(make, tries - 1); });
-        return Promise.reject(e);
-      });
-    };
-    // When the raw source upload fails after retries (e.g. an unsupported source
-    // MIME 415'ing, order #406554), re-encode a downscaled JPEG of the source and
-    // upload THAT as the original, so production still gets a usable high-res file
-    // instead of nothing. Fail-soft: if the fallback also fails, resolve '' as before.
-    var uploadFallbackOriginal = function () {
-      var c = buildOriginalFallbackCanvas();
-      if (!c) return Promise.resolve('');
-      return new Promise(function (resolve) {
-        try {
-          c.toBlob(function (b) {
-            if (!b) { resolve(''); return; }
-            retry(function () { return providerUpload(b, nm('original', '-fallback.jpg'), 'original'); }, 3)
-              .then(resolve, function () { resolve(''); });
-          }, 'image/jpeg', 0.92);
-        } catch (e) { resolve(''); }
-      });
-    };
-    var origJob = edState.file
-      ? retry(function () { return providerUpload(edState.file, nm('original', '-' + origName), 'original'); }, 3)
-          .catch(function () {
-            try { console.warn('[cl-ai-hat] original upload failed after retries; trying downscaled fallback'); } catch (e) {}
-            return uploadFallbackOriginal();
-          })
-      : Promise.resolve('');
-    var jobs = [
-      // The PRINT is the critical file (what production actually prints) — retry it
-      // 3x with backoff before giving up, so a transient network/CDN blip doesn't
-      // land an order with [upload-failed] and no artwork (see order #405134).
-      retry(function () { return providerUpload(printBlob, nm('print', '.png'), 'print'); }, 3),
-      origJob,
-      // Preview is fail-soft too, but give it the SAME retries as print/original —
-      // a single transient blip was silently losing the dashboard preview thumbnail
-      // (e.g. order #406647). Still soft so a hard failure never blocks the order.
-      soft(previewBlob
-        ? retry(function () { return providerUpload(previewBlob, nm('preview', '.png'), 'preview'); }, 3)
-        : Promise.resolve(''))
-    ];
 
-    Promise.all(jobs).then(function (urls) {
-      var printUrl = urls[0], origUrl = urls[1] || '', prevUrl = urls[2] || '';
-      state.artUrl = printUrl;
-      if (propArt) propArt.value = printUrl;
-      if (propOrig) propOrig.value = origUrl;
-      if (propPreview) propPreview.value = prevUrl;
-      // Same asset delivered as PDF — Cloudinary converts by swapping the extension.
-      if (propPdf) propPdf.value = printUrl.replace(/\.(png|jpe?g|webp)$/i, '.pdf');
+    function send(blob, kind, suffix, limit) {
+      var name = filePrefix + '-' + shape + '-' + kind + '-' + stamp + suffix;
+      return new Promise(function (resolve, reject) {
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = setTimeout(function () { cancel('timeout'); }, limit);
+        function cancel(code) {
+          reject(new Error(code || 'cancelled'));
+          if (ctrl) ctrl.abort();
+        }
+        session.requests.add(cancel);
+        Promise.resolve().then(function () {
+          if (session.stopped) throw new Error('cancelled');
+          return providerUpload(blob, name, kind, ctrl && ctrl.signal);
+        }).then(function (url) {
+          if (!/^https:\/\/[^/\s]+\/[^\s]+$/i.test(url)) throw new Error('invalid-url');
+          resolve(url);
+        }).catch(reject).finally(function () {
+          clearTimeout(timer);
+          session.requests.delete(cancel);
+        });
+      });
+    }
+
+    async function transfer(blob, kind, suffix, final) {
+      if (!blob) return '';
+      var print = kind === 'print';
+      var retries = final ? 0 : print ? delays.length : 2;
+      for (var i = 0; i <= retries && !session.stopped; i++) {
+        if (print) attempts++;
+        try {
+          var url = await send(blob, kind, suffix, final ? 8000 : print ? 15000 : 20000);
+          if (!print && !session.stopped) delete state.uploadExtras[kind];
+          return url;
+        } catch (err) {
+          if (session.stopped) return '';
+          var code = /^(http-\d{3}|timeout|invalid-url|invalid-response)$/.test(err && err.message) ? err.message : 'network';
+          record(kind, code, print ? attempts : i + 1);
+          var permanent = /^http-4/.test(code) && !/^http-(408|425|429)$/.test(code);
+          if (i === retries || (print && session.submitting) || permanent) break;
+          if (print) setStatus('warn', 'Retrying your upload. You can keep customizing.');
+          await session.wait(delays[i]);
+          if (print && session.submitting) break;
+        }
+      }
+      return '';
+    }
+
+    async function original() {
+      var url = await transfer(source, 'original', '-' + origName);
+      if (url || !source || session.stopped || typeof buildOriginalFallbackCanvas !== 'function') return url;
+      try {
+        var canvas = buildOriginalFallbackCanvas();
+        if (!canvas) return '';
+        var jpeg = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
+        return transfer(jpeg, 'original', '-fallback.jpg');
+      } catch (_) { return ''; }
+    }
+    function publish(url) {
+      if (session.stopped) return;
+      if (!url) { fallback(reason || 'network'); return; }
+      failed = false;
+      state.failedPrint = '';
+      state.artUrl = url;
+      if (propArt) propArt.value = url;
+      if (propPdf) propPdf.value = url.replace(/\.(png|jpe?g|webp)$/i, '.pdf');
+      state.uploadNote = reason ? 'recovered / ' + reason + ' / attempts ' + attempts : '';
       setStatus('ok', '✓ Artwork uploaded');
-      finish();
-    }).catch(function () {
-      state.artUrl = state.localArt;
-      if (propArt) propArt.value = '[upload-failed] ' + origName;
-      setStatus('err', '⚠ Your image couldn’t be uploaded. You can still place your order — our team will email you to collect your photo so we can make your patch.');
-      finish();
+    }
+    var retrying = null;
+    function lastChance() {
+      if (!failed || session.stopped) return Promise.resolve();
+      if (!retrying) {
+        setStatus('warn', 'Retrying your upload…');
+        retrying = transfer(printBlob, 'print', '.png', true).then(publish).finally(function () {
+          retrying = null;
+        });
+      }
+      return retrying;
+    }
+    session.finalCheck = lastChance;
+    session.retryPrint = function () {
+      if (!failed) return;
+      if (!session.submitting && !session.reconnected) {
+        session.reconnected = true;
+        lastChance();
+      }
+    };
+    // Publish the print as soon as it succeeds. Missing extras cannot discard it.
+    var printJob = transfer(printBlob, 'print', '.png').then(publish).finally(session.ready);
+    var originalJob = original().then(function (url) {
+      if (!session.stopped && propOrig) propOrig.value = url;
     });
+    var previewJob = transfer(previewBlob, 'preview', '.png').then(function (url) {
+      if (!session.stopped && propPreview) propPreview.value = url;
+    });
+    Promise.allSettled([printJob, originalJob, previewJob]).then(done);
+    session.expire = function () {
+      if (!/^https:\/\//i.test(state.artUrl || '')) fallback(reason || 'timeout');
+      session.stop();
+    };
   }
 
   /* ---- client-side print-quality scoring ---- */
@@ -1865,7 +2557,7 @@
     btns.forEach(function (b) {
       var color = b.dataset.value;
       var match = variants.filter(function (v) {
-        return v['option' + si] === state.style && v['option' + ci] === color;
+        return variantMatchesShape(v) && v['option' + si] === state.style && v['option' + ci] === color;
       });
       var exists = match.length > 0;
       b.hidden = !exists;
@@ -1904,6 +2596,7 @@
   });
   bindRadioGroup('[data-cl-ai-shape]', function (val) {
     state.shape = val;
+    syncArtworkHatChoices();
     var sl = sh(val);
     var prop = $('[data-cl-ai-prop-shape]'); if (prop) prop.value = val;
     if (patch) patch.setAttribute('data-shape', sl);            // hero overlay
@@ -1960,12 +2653,13 @@
     var match = variants.filter(function (v) {
       var okStyle = !state.style || !si || v['option' + si] === state.style;
       var okColor = !state.color || !ci || v['option' + ci] === state.color;
-      return okStyle && okColor;
+      return variantMatchesShape(v) && okStyle && okColor;
     });
     var chosen = match.filter(function (v) { return v.available; })[0] || match[0] || variants[0];
     if (chosen) {
       if (variantIdInput) variantIdInput.value = chosen.id;
       if (ctaPrice) ctaPrice.textContent = formatMoney(chosen.price);
+      if (SIMPLE) updateTotals();
     }
   }
   /* =====================================================================
@@ -1979,15 +2673,37 @@
   // SIMPLE mode = single-variant product with no colour×qty grid (e.g. pendant):
   // add one line for the resolved variant instead of iterating the grid.
   var SIMPLE = !gridEl;
-  var simpleQtyEl = $('[data-cl-ai-simple-qty]');
-  function simpleQty() { var n = parseInt(simpleQtyEl && simpleQtyEl.value, 10); return (n > 0) ? n : 1; }
-  // −/+ stepper for the single-variant quantity (mirrors the hat grid rows).
-  function setSimpleQty(n) { if (simpleQtyEl) simpleQtyEl.value = Math.max(1, n || 1); }
+  var summaryQty = $('[data-cl-order-qty-input]');
+  var summaryMinus = $('[data-cl-order-qty-minus]');
+  var summaryPlus = $('[data-cl-order-qty-plus]');
+  var simpleQtyEl = $('[data-cl-ai-simple-qty]') || (SIMPLE ? summaryQty : null);
+  function simpleQty() {
+    var n = parseInt(simpleQtyEl && simpleQtyEl.value, 10);
+    return Number.isSafeInteger(n) && n > 0 ? n : 1;
+  }
+  function setSimpleQty(n) {
+    if (simpleQtyEl) simpleQtyEl.value = Number.isSafeInteger(n) && n > 0 ? n : 1;
+    if (SIMPLE && summaryQty && summaryQty !== simpleQtyEl) summaryQty.value = simpleQty();
+    updateTotals();
+  }
   (function () {
     var minus = $('[data-cl-ai-simple-minus]'), plus = $('[data-cl-ai-simple-plus]');
     if (minus) minus.addEventListener('click', function () { setSimpleQty(simpleQty() - 1); });
     if (plus) plus.addEventListener('click', function () { setSimpleQty(simpleQty() + 1); });
-    if (simpleQtyEl) simpleQtyEl.addEventListener('blur', function () { setSimpleQty(simpleQty()); });
+    if (SIMPLE && summaryMinus) summaryMinus.addEventListener('click', function () { setSimpleQty(simpleQty() - 1); });
+    if (SIMPLE && summaryPlus) summaryPlus.addEventListener('click', function () { setSimpleQty(simpleQty() + 1); });
+    var inputs = new Set([simpleQtyEl, SIMPLE ? summaryQty : null]);
+    inputs.forEach(function (input) {
+      if (!input) return;
+      input.addEventListener('input', function () {
+        if (input !== simpleQtyEl) simpleQtyEl.value = input.value;
+        updateTotals();
+      });
+      input.addEventListener('blur', function () {
+        setSimpleQty(simpleQty());
+        input.value = simpleQty();
+      });
+    });
   })();
   var ctaLabelEl = $('[data-cl-ai-cta-label]');
   var ctaDefaultLabel = ctaLabelEl ? ctaLabelEl.textContent : 'ADD TO CART';
@@ -1995,13 +2711,13 @@
   function variantFor(style, color) {
     var si = data.styleOptionIndex, ci = data.colorOptionIndex;
     var match = variants.filter(function (v) {
-      return (!si || v['option' + si] === style) && (!ci || v['option' + ci] === color);
+      return variantMatchesShape(v) && (!si || v['option' + si] === style) && (!ci || v['option' + ci] === color);
     });
     return match.filter(function (v) { return v.available; })[0] || match[0] || null;
   }
   function basePrice() {
     var p = null;
-    variants.forEach(function (v) { if (p == null || v.price < p) p = v.price; });
+    variants.forEach(function (v) { if (variantMatchesShape(v) && (p == null || v.price < p)) p = v.price; });
     return p || 0;
   }
   function totalQty() { var t = 0; Object.keys(qtySel).forEach(function (k) { t += qtySel[k]; }); return t; }
@@ -2012,11 +2728,36 @@
   // Live "YOUR CUSTOMIZATION" recap for the bundle summary block. The hooks only
   // exist when cl-customizer-bundle-summary is on the page; a no-op otherwise.
   function updateSummary() {
+    updateOrderSummary();
     var dEl = $('[data-cl-ai-summary-design]');
     if (dEl) {
-      if (!edState.img && !state.artUrl) dEl.textContent = 'Add your design above';
+      if (pendingAiArtwork && pendingAiArtwork.detail.styleName) dEl.textContent = 'AI · ' + pendingAiArtwork.detail.styleName;
+      else if (!edState.img && !state.artUrl) dEl.textContent = 'Add your design above';
       else if (state.aiSource) dEl.textContent = (lastAiDetail && lastAiDetail.styleName) ? ('AI · ' + lastAiDetail.styleName) : 'AI design';
       else dEl.textContent = 'Your uploaded design';
+    }
+    var details = $('[data-cl-ai-summary-details]');
+    if (details) {
+      var shapeLabel = $('[data-cl-ai-summary-shape]', details);
+      if (shapeLabel) shapeLabel.textContent = state.shape || 'Rectangle';
+      var art = $('[data-cl-ai-summary-art]', details), artRow = $('[data-cl-ai-summary-art-row]', details);
+      var src = pendingAiArtwork ? pendingAiArtwork.detail.imageUrl :
+        state.localArt || state.artUrl || (edState.img && edState.img.src);
+      if (dEl && shapeLabel) dEl.textContent = src ? (state.aiSource ? 'AI Enhanced' : 'Original Photo') : 'Add your design above';
+      if (art) {
+        art.hidden = !src;
+        if (src && art.getAttribute('src') !== src) art.src = src;
+        else if (!src) art.removeAttribute('src');
+      }
+      if (artRow) artRow.hidden = !src;
+    }
+    var promptRow = $('[data-cl-ai-summary-prompt-row]');
+    var promptText = $('[data-cl-ai-summary-prompt]');
+    if (promptRow && promptText) {
+      var selectedDesign = pendingAiArtwork ? pendingAiArtwork.detail : state.aiSource ? lastAiDetail : null;
+      var customerPrompt = (selectedDesign?.customerPrompt || '').trim();
+      promptText.textContent = customerPrompt;
+      promptRow.hidden = !customerPrompt;
     }
     var tRow = $('[data-cl-ai-summary-text-row]'), tEl = $('[data-cl-ai-summary-text]');
     if (tRow && tEl) {
@@ -2025,15 +2766,77 @@
     }
   }
 
+  function updateOrderSummary() {
+    var card = $('[data-cl-order-summary]'); if (!card) return;
+    var selected = variants.filter(function (v) { return (qtySel && qtySel[v.id] || 0) > 0; });
+    var styles = [];
+    selected.forEach(function (v) { var name = v['option' + data.styleOptionIndex]; if (name && styles.indexOf(name) < 0) styles.push(name); });
+    var style = $('[data-cl-order-style]', card), shape = $('[data-cl-order-shape]', card);
+    if (style) style.closest('.cl-order-summary__row').hidden = SIMPLE && !data.styleOptionIndex;
+    var quantityLabel = $('[data-cl-order-quantity-label]', card);
+    var quantitySuffix = $('[data-cl-order-quantity-suffix]', card);
+    var shapeLabel = $('[data-cl-order-shape-label]', card);
+    if (quantityLabel) quantityLabel.textContent = SIMPLE ? 'Quantity' : 'Colors & Qty';
+    if (quantitySuffix) quantitySuffix.hidden = SIMPLE;
+    if (shapeLabel) shapeLabel.textContent = SIMPLE ? 'Shape' : 'Patch Shape';
+    if (style) style.textContent = styles.length ? styles.join(', ') : (state.style || 'Choose a style');
+    if (shape) shape.textContent = state.shape || 'Choose a shape';
+    var design = $('[data-cl-order-design]', card), art = $('[data-cl-order-art]', card);
+    var src = state.localArt || state.artUrl || (edState.img && edState.img.src);
+    if (design) design.textContent = src ? (state.aiSource ? 'AI Enhanced' : 'Original Photo') : 'Add your design';
+    if (art) { art.hidden = !src; if (src && art.getAttribute('src') !== src) art.src = src; }
+    var colors = $('[data-cl-order-colors]', card);
+    if (colors) {
+      colors.hidden = SIMPLE;
+      colors.textContent = '';
+      selected.forEach(function (v) {
+        var li = document.createElement('li');
+        var name = displayColor(v['option' + data.colorOptionIndex] || v.title || 'Selected hat');
+        if (styles.length > 1) name = v['option' + data.styleOptionIndex] + ' — ' + name;
+        li.textContent = qtySel[v.id] + ' × ' + name; colors.appendChild(li);
+      });
+      if (!selected.length) { var empty = document.createElement('li'); empty.textContent = 'No hats selected'; colors.appendChild(empty); }
+    }
+    var slot = $('[data-cl-order-cta]', card), button = $('[data-cl-ai-cta]');
+    var form = button && button.closest('form');
+    if (slot && form && form.parentNode !== slot) slot.appendChild(form);
+  }
+
   function updateTotals() {
+    updateOrderSummary();
+    // Simple products order the resolved variant directly; hat-grid tiers do
+    // not determine their price or quantity.
+    if (SIMPLE) {
+      var variantId = (variantIdInput && variantIdInput.value) || (variants[0] && variants[0].id);
+      var variant = variants.filter(function (v) { return String(v.id) === String(variantId); })[0];
+      var quantity = simpleQty(), price = variant ? variant.price : basePrice();
+      if (priceQtyEl) priceQtyEl.textContent = quantity;
+      if (summaryQty) {
+        if (document.activeElement !== summaryQty) summaryQty.value = quantity;
+        summaryQty.closest('[data-cl-order-qty-stepper]').hidden = false;
+        $('[data-cl-order-qty-static]').hidden = true;
+        if (summaryMinus) summaryMinus.disabled = quantity <= 1;
+        if (summaryPlus) summaryPlus.disabled = quantity >= Number.MAX_SAFE_INTEGER;
+      }
+      if (priceUnitEl) priceUnitEl.textContent = formatMoney(price);
+      if (priceSubEl) priceSubEl.textContent = formatMoney(price * quantity);
+      if (ctaPrice) ctaPrice.textContent = formatMoney(price * quantity);
+      if (priceNextEl) {
+        priceNextEl.textContent = '';
+        var savings = priceNextEl.closest('.cl-order-summary__savings');
+        if (savings) savings.hidden = true;
+      }
+      return;
+    }
     var q = totalQty();
     var base = basePrice();                                  // cents
     var idx = tierIndex(q);
     var unit = q > 0 ? (base - TIER_OFF[idx] * 100) : 0;     // discounted unit price, cents
     var sub = unit * q;                                      // discounted subtotal, cents
-    if (ctaPrice) ctaPrice.textContent = formatMoney(q ? sub : base);
+    var orderCard = $('[data-cl-order-summary]');
+    if (ctaPrice) ctaPrice.textContent = formatMoney(q ? sub : (orderCard ? 0 : base));
     var lbl = $('[data-cl-ai-cta-label]');
-    if (lbl) lbl.textContent = q ? (ctaDefaultLabel + ' · ' + q + ' hat' + (q === 1 ? '' : 's')) : ctaDefaultLabel;
+    if (lbl) lbl.textContent = orderCard ? ('Add to Cart' + (q ? ' – ' + q + ' Hat' + (q === 1 ? '' : 's') : '')) : (q ? (ctaDefaultLabel + ' · ' + q + ' hat' + (q === 1 ? '' : 's')) : ctaDefaultLabel);
     // Live "buy more, save more" summary
     if (priceQtyEl) priceQtyEl.textContent = q;
     if (priceUnitEl) priceUnitEl.textContent = formatMoney(unit);
@@ -2044,7 +2847,7 @@
       } else {
         var toNext = TIER_QTYS[idx + 1] - q;
         var nextUnit = (base - TIER_OFF[idx + 1] * 100) / 100;
-        priceNextEl.textContent = 'Order ' + toNext + ' more and get them at $' + nextUnit.toFixed(2) + ' each';
+        priceNextEl.textContent = 'Add ' + toNext + ' more hat' + (toNext === 1 ? '' : 's') + ' to get them at ' + formatMoney(Math.round(nextUnit * 100)) + ' each!';
       }
     }
   }
@@ -2147,6 +2950,10 @@
   renderThumbs();         // build the rail from the current style's colours
   syncActiveThumb();
   resolveVariant();
+  if (SIMPLE) {
+    updateTotals();
+    if (variantIdInput) variantIdInput.addEventListener('change', updateTotals);
+  }
   renderGrid();           // build the colour × quantity grid for the default style
 
   /* optional patch text — typing re-renders the preview instantly and (debounced)
@@ -2161,6 +2968,7 @@
 
   function syncText() {
     var on = textToggle ? textToggle.checked : false;
+    if (editor) editor.setAttribute('data-cl-text-active', on && !edState.flattenedText ? 'true' : 'false');
     state.text = on && textInput ? textInput.value.trim() : '';
     if (propText) propText.value = state.text;
     updateSummary();
@@ -2192,7 +3000,7 @@
       $$('[data-cl-ai-outline]').forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-checked', 'false'); });
       btn.classList.add('is-active'); btn.setAttribute('aria-checked', 'true');
       state.textOutline = btn.dataset.value;
-      syncText();
+      syncOutlinePicker(); syncText();
     });
   });
 
@@ -2217,6 +3025,20 @@
   function clearAiProps() {
     [propAiGen, propAiPrompt, propAiStyle, propAiAspect].forEach(function (p) { if (p) p.value = ''; });
   }
+  function restorePendingAiArtwork() {
+    if (!pendingAiArtwork) return;
+    var previous = pendingAiArtwork.previous;
+    pendingAiArtwork = null;
+    Object.assign(edState, previous.editor);
+    state.text = previous.text;
+    if (propText) propText.value = previous.text;
+    if (propTextColor) propTextColor.value = previous.text ? state.textFill : '';
+    state.aiSource = previous.isAi;
+    lastAiDetail = previous.detail;
+    if (lastAiDetail) setAiProps(lastAiDetail); else clearAiProps();
+    updateSummary();
+    syncBundleCTA();
+  }
   function onAiImageSelected(e) {
     // The same CustomEvent object can reach us on both document and window
     // (a document dispatch bubbles up to window); handle it once.
@@ -2228,16 +3050,34 @@
     // option, write no AI provenance). Anything else is a generated AI design.
     // Default is AI so an event with no flag keeps today's generated-image behavior.
     var isAi = !(d.source === 'upload' || d.isAi === false);
+    var caption = pendingEnhanceCaption;
+    var selection;
+    if (mixAndMatch && isAi) {
+      selection = pendingAiArtwork = {
+        detail: d,
+        previous: pendingAiArtwork ? pendingAiArtwork.previous : {
+          editor: Object.assign({}, edState), isAi: state.aiSource, detail: lastAiDetail, text: state.text
+        }
+      };
+      updateSummary();
+      syncBundleCTA();
+    }
     lastAiDetail = isAi ? d : null;
     setStatus('', isAi ? 'Loading your AI design…' : 'Loading your photo…');
-    fetch(d.imageUrl, { mode: 'cors', credentials: 'omit' })
-      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
+    // AI-generated R2 images require the same CORS-safe reader as cart artwork.
+    restoredFileFromUrls([d.imageUrl])
       .then(function (blob) {
+        if (selection && selection !== pendingAiArtwork) return;
         var type = /^image\/(png|jpe?g|webp)$/i.test(blob.type) ? blob.type : 'image/jpeg';
         var ext = type.indexOf('png') > -1 ? 'png' : type.indexOf('webp') > -1 ? 'webp' : 'jpg';
-        handleFile(new File([blob], (filePrefix || (isAi ? 'ai-design' : 'photo')) + '.' + ext, { type: type }), isAi);
+        handleFile(new File([blob], (filePrefix || (isAi ? 'ai-design' : 'photo')) + '.' + ext, { type: type }), isAi, caption, false, selection);
+        if (pendingEnhanceCaption === caption) pendingEnhanceCaption = null;
       })
-      .catch(function () { setStatus('err', 'Could not load the image. Please try again, or upload a file.'); });
+      .catch(function () {
+        if (selection && selection !== pendingAiArtwork) return;
+        restorePendingAiArtwork();
+        setStatus('err', 'Could not load the image. Please try again, or upload a file.');
+      });
   }
   // Listen on BOTH document and window — the studio currently dispatches on
   // window; listening on both makes the handshake robust either way.
@@ -2251,11 +3091,80 @@
    * ===================================================================== */
   function setCta(disabled, labelText) {
     var cta = $('[data-cl-ai-cta]'); if (!cta) return;
+    if (mixAndMatch) {
+      cartBusy = disabled;
+      syncBundleCTA(disabled ? labelText : null);
+      return;
+    }
     cta.disabled = disabled;
+    // Fixed bundles have no quantity-grid redraw to replace Preparing/Adding.
+    // Restore the normal label and totals explicitly when leaving the busy state.
+    if (!disabled && labelText == null) {
+      updateTotals();
+      if (editBatch) labelText = 'Update cart';
+      else if (SIMPLE) labelText = ctaDefaultLabel;
+    }
     if (labelText != null) { var l = $('[data-cl-ai-cta-label]', cta); if (l) l.textContent = labelText; }
   }
+  var mixAndMatch = !!document.querySelector('[data-cl-hat-engine="artwork"]');
+
+  function syncBundleCTA(busyLabel) {
+    if (!mixAndMatch) return;
+    var cta = $('[data-cl-ai-cta]');
+    if (!cta) return;
+    var label = $('[data-cl-ai-cta-label]', cta);
+    if (cartBusy && busyLabel == null) return;
+    var hatsReady = window.CLBundleHatChoices?.complete();
+    var next = !state.artUrl ? 'Add Your Artwork' : !hatsReady ? 'Continue to Hat Selection' : '';
+    cta.disabled = cartBusy || !!pendingAiArtwork;
+    cta.classList.toggle('cl-aibsum__cta--guide', !cartBusy && (!!next || !!pendingAiArtwork));
+    if (label) label.textContent = busyLabel || (pendingAiArtwork ? 'Confirm Your Artwork' :
+      next || (editBatch ? 'Update cart' : ctaDefaultLabel));
+  }
+
+  var artworkCatalogHandles = {
+    rectangle: 'image-hat-rectangle-combined',
+    square: 'image-hat-square-combined',
+    circle: 'image-hat-circle-combined',
+    hexagon: 'image-hat-hexagon-combined'
+  };
+  var artworkCatalogRequests = {};
+  var activeArtworkCatalog = '';
+
+  function syncArtworkHatChoices() {
+    if (!mixAndMatch || !window.CLBundleHatChoices) return;
+    var handle = artworkCatalogHandles[sh(state.shape)];
+    if (handle && handle === activeArtworkCatalog) return;
+    activeArtworkCatalog = handle;
+    if (handle && !artworkCatalogRequests[handle]) {
+      var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+      artworkCatalogRequests[handle] = fetch(root + 'products/' + handle + '.js')
+        .then(function (response) {
+          if (!response.ok) throw new Error('Hat catalog unavailable');
+          return response.json();
+        }).catch(function (error) {
+          delete artworkCatalogRequests[handle];
+          if (activeArtworkCatalog === handle) activeArtworkCatalog = '';
+          throw error;
+        });
+    }
+    window.CLBundleHatChoices.setDesign(handle ? artworkCatalogRequests[handle] : null);
+  }
+
   function addToCart(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+
+    if (mixAndMatch) {
+      if (cartBusy || pendingAiArtwork) return;
+      if (!state.artUrl) {
+        revealBuilderSection(drop);
+        return;
+      }
+      if (!window.CLBundleHatChoices?.complete()) {
+        revealBuilderSection($('[data-cl-hat-engine="artwork"]'));
+        return;
+      }
+    }
 
     // Require artwork before ordering.
     if (!state.artUrl) {
@@ -2270,20 +3179,38 @@
       return;
     }
 
+    var hatProperties;
+    if (mixAndMatch) {
+      if (!SIMPLE || !window.CLBundleHatChoices) {
+        setStatus('err', 'Hat choices could not load. Please reload and try again.');
+        return;
+      }
+      if (editBatch && editLineKeys.length !== 1) {
+        setStatus('err', 'We could not load this bundle. Please reopen it from your cart.');
+        return;
+      }
+      hatProperties = window.CLBundleHatChoices.properties();
+      if (!hatProperties) return;
+    }
+    var shapeAtSubmit = state.shape;
     setCta(true, 'Preparing…');
 
     // A debounced text re-render may still be queued/in-flight — the cart must
     // carry the finished files, never a stale pre-text version.
     settleArtwork().then(function () {
+      if (hatProperties && shapeAtSubmit !== state.shape) throw new Error('Patch shape changed before saving');
       var props = {
         'Patch Shape': state.shape,                                   // which InDesign template
-        '_Artwork Print': (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
+        '_Artwork Print': state.failedPrint || (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
         '_Quality Score': state.score || ''
       };
       // Group id shared by every line from this one add-to-cart (one artwork across
       // the selected colours). Lets edit-in-cart find and replace the whole batch.
       // Hidden from the customer (leading underscore). See CART-EDIT-RECOVERY-SCOPE.md.
+      var editorSettings = restoredEditorState;
+      if (editorSettings) props['_Artwork Editor'] = JSON.stringify(editorSettings);
       props['_cl_batch'] = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      if (uploadDiagnostics()) props['_Artwork Upload'] = uploadDiagnostics();
       if (propOrig && propOrig.value) props['_Artwork Original'] = propOrig.value; // for Photoshop
       if (propPdf && propPdf.value) props['_Artwork PDF'] = propPdf.value;
       if (propPreview && propPreview.value) props['_Artwork Preview'] = propPreview.value; // framed patch visual
@@ -2291,12 +3218,13 @@
         // All `_`-prefixed so they're hidden from the customer (cart/checkout)
         // but kept on the order for provenance (admin + exports).
         if (propAiGen && propAiGen.value) props['_AI Generation ID'] = propAiGen.value;
+        if (lastAiDetail?.customerPrompt) props['_AI Customer Prompt'] = lastAiDetail.customerPrompt;
         if (propAiPrompt && propAiPrompt.value) props['_AI Prompt'] = propAiPrompt.value;
         if (propAiStyle && propAiStyle.value) props['_AI Style'] = propAiStyle.value;
         if (propAiAspect && propAiAspect.value) props['_AI Aspect Ratio'] = propAiAspect.value;
       }
-      if (state.text && !state.aiSource) {    // ~90% of orders have no patch text;
-        props['Custom Text'] = state.text;    // AI path never carries manual text
+      if (state.text) { // Save captions independently of AI image provenance.
+        props['Custom Text'] = state.text;
         props['Text Color'] = state.textFill;
         props['Text Outline'] = state.textOutline;
       }
@@ -2313,6 +3241,18 @@
       } else {
         items = Object.keys(qtySel).filter(function (k) { return qtySel[k] > 0; })
           .map(function (k) { return { id: k, quantity: qtySel[k], properties: props }; });
+      }
+      if (hatProperties) {
+        Object.assign(props, hatProperties);
+        if (editBatch) {
+          props._cl_batch = editBatch;
+          setCta(true, 'Updating…');
+          return fetch('/cart/change.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ id: editLineKeys[0], quantity: items[0].quantity, properties: props })
+          });
+        }
       }
       setCta(true, editBatch ? 'Updating…' : 'Adding…');
       // Edit mode: REPLACE — zero out the original batch lines first, then add the
@@ -2344,7 +3284,7 @@
         window.location.href = '/cart';
       }
     }).catch(function () {
-      setCta(false); updateTotals();
+      setCta(false);
       alert('Sorry — we couldn’t add your hat. Please try again.');
     });
   }
@@ -2365,43 +3305,104 @@
   // line keys so Phase 3 can REPLACE them on save. See CART-EDIT-RECOVERY-SCOPE.md.
   var editBatch = (function () { try { return new URLSearchParams(window.location.search).get('cl_edit') || ''; } catch (e) { return ''; } })();
   var editLineKeys = [];   // used by the replace-on-save step (Phase 3)
-  function showEditBanner(n) {
+  // ?cl_reorder=<id> = the customer clicked "Reorder" on the CityLocs reorder page.
+  // That page saved the chosen past design in localStorage ('clReorder', 2h TTL).
+  // We reuse the edit-in-cart restore below to pre-load it, but as a NEW add: no
+  // cart lines are looked up or replaced, quantities stay for the customer to pick.
+  // Inert unless the param AND a fresh, valid payload are present.
+  var reorderData = (function () {
+    try {
+      var id = new URLSearchParams(window.location.search).get('cl_reorder');
+      if (!id || editBatch) return null;
+      var j = JSON.parse(window.localStorage.getItem('clReorder') || 'null');
+      if (!j || j.id !== id || !j.design || !/^https:\/\//.test(j.design.print || '')) return null;
+      if (!(Date.now() - j.at < 2 * 3600 * 1000)) return null;
+      return j;
+    } catch (e) { return null; }
+  })();
+  function reorderLine(d) {
+    var ai = d.ai || {};
+    return { key: '', variant_id: 0, quantity: 0, properties: {
+      'Patch Shape': d.shape || '', '_Artwork Print': d.print || '', '_Artwork Original': d.original || '',
+      '_Artwork PDF': d.pdf || '', '_Artwork Preview': d.preview || '', '_Artwork Editor': d.editor || '',
+      'Custom Text': d.text || '', 'Text Color': d.textColor || '',
+      '_AI Generation ID': ai.generationId || '', '_AI Prompt': ai.prompt || '',
+      '_AI Style': ai.style || '', '_AI Aspect Ratio': ai.aspect || ''
+    } };
+  }
+  function showEditBanner(n, text) {
     if ($('[data-cl-ai-edit-banner]')) return;
     // Anchor to the first VISIBLE customizer block (root [data-cl-ai-builder] is the
     // hidden config holder in the split layout).
     var dz = $('[data-cl-ai-drop]');
     var anchor = $('[data-cl-ai-step2]') || (dz && dz.closest('.cl-ai__step, .cl-ai--block, .cl-ai')) || $('[data-cl-ai-preview]');
+    // Reorder only: on the split layout those anchors can sit in a hidden GemPages
+    // cell (0x0), so the banner would be invisible. Fall back to the colour grid / CTA.
+    if (text && (!anchor || !anchor.getBoundingClientRect().width)) anchor = $('[data-cl-ai-grid]') || $('[data-cl-ai-cta]') || anchor;
     if (!anchor || !anchor.parentNode) return;
     var b = document.createElement('div');
     b.setAttribute('data-cl-ai-edit-banner', '');
     b.setAttribute('role', 'status');
     b.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:10px;background:#eef4fb;border:1px solid #bcdcff;color:#15528f;font-size:14px;font-weight:600';
-    b.textContent = 'Editing your cart item (' + n + ' hat' + (n === 1 ? '' : 's') + '). Make your changes, then "Update cart".';
+    b.textContent = text || ('Editing your cart item (' + n + ' hat' + (n === 1 ? '' : 's') + '). Make your changes, then "Update cart".');
     anchor.parentNode.insertBefore(b, anchor);
+    // Reorder only: on phones the design loads far below the page hero, so bring the notice into view.
+    if (text) {
+      b.style.scrollMarginTop = '96px';
+      var touched = false, mark = function () { touched = true; };
+      window.addEventListener('touchstart', mark, { once: true, passive: true });
+      window.addEventListener('wheel', mark, { once: true, passive: true });
+      var goToNotice = function () { if (!touched && b.isConnected) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      setTimeout(goToNotice, 700);
+      setTimeout(goToNotice, 2400);
+    }
   }
   function restoreFromCart() {
-    fetch('/cart.js', { credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
+    (reorderData ? Promise.resolve({ items: [reorderLine(reorderData.design)] })
+      : fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); }))
       .then(function (cart) {
         var lines = (cart.items || []).filter(function (it) {
-          return it.properties && it.properties._cl_batch === editBatch;
+          return reorderData || (it.properties && it.properties._cl_batch === editBatch);
         });
         if (!lines.length) return;
-        editLineKeys = lines.map(function (l) { return l.key; });
+        if (!reorderData) editLineKeys = lines.map(function (l) { return l.key; });
         var p0 = lines[0].properties || {};
+        restoredEditorState = parseEditorState(p0['_Artwork Editor']);
+        restoredOriginalUrl = p0['_Artwork Original'] || '';
+        restoredPrintUrl = p0['_Artwork Print'] || '';
+        state.text = p0['Custom Text'] || (restoredEditorState && restoredEditorState.text) || '';
+        restoredHasText = !!state.text.trim();
+        state.textFill = p0['Text Color'] || (restoredEditorState && restoredEditorState.textFill) || '#000000';
+        state.textOutline = p0['Text Outline'] || (restoredEditorState && restoredEditorState.textOutline) || 'none';
+        if (propText) propText.value = state.text;
+        if (propTextColor) propTextColor.value = state.text ? state.textFill : '';
+
         // Shape — click the matching shape control so state + UI stay in sync.
         if (p0['Patch Shape']) {
           var sb = $('[data-cl-ai-shape][data-value="' + p0['Patch Shape'] + '"]');
-          if (sb) sb.click(); else state.shape = p0['Patch Shape'];
+          if (sb) sb.click();
+          else {
+            state.shape = p0['Patch Shape'];
+            syncArtworkHatChoices();
+          }
         }
-        // Quantities.
-        if (!SIMPLE) {
-          qtySel = {};
-          lines.forEach(function (l) { qtySel[String(l.variant_id)] = l.quantity; });
-          renderGrid(); updateTotals();
-        } else { setSimpleQty(lines[0].quantity); }
-        showEditBanner(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
-        setCta(false, 'Update cart');
+        if (mixAndMatch && !reorderData) {
+          var restoreHats = function () { window.CLBundleHatChoices.restore(p0); };
+          if (window.CLBundleHatChoices) restoreHats();
+          else document.addEventListener('cl:bundle-hats-ready', restoreHats, { once: true });
+        }
+        // Quantities (not for a reorder: the customer picks their hats fresh).
+        if (reorderData) {
+          showEditBanner(0, 'Reordering your design' + (reorderData.orderName ? ' from order ' + reorderData.orderName : '') + '. Choose your ' + (/^image-hat/.test((reorderData.design && reorderData.design.handle) || '') ? 'hats' : 'options') + ', then add to cart.');
+        } else {
+          if (!SIMPLE) {
+            qtySel = {};
+            lines.forEach(function (l) { qtySel[String(l.variant_id)] = l.quantity; });
+            renderGrid(); updateTotals();
+          } else { setSimpleQty(lines[0].quantity); }
+          showEditBanner(lines.reduce(function (s, l) { return s + l.quantity; }, 0));
+          setCta(false, 'Update cart');
+        }
         // Preserve AI provenance when a generated design is reopened and moved.
         // Otherwise re-ingesting the saved image would treat it as a new manual
         // upload and clear these order-production properties.
@@ -2409,6 +3410,7 @@
           state.aiSource = true;
           lastAiDetail = {
             generationId: p0['_AI Generation ID'] || '',
+            customerPrompt: p0['_AI Customer Prompt'] || '',
             prompt: p0['_AI Prompt'] || '',
             styleName: p0['_AI Style'] || '',
             aspectRatio: p0['_AI Aspect Ratio'] || ''
@@ -2434,9 +3436,28 @@
             return url && !/^\s*\[(upload-failed|local-preview)\]/i.test(url) && all.indexOf(url) === i;
           });
           restoredFilePromise = null;
+          syncBundleCTA();
+          if (document.querySelector('[data-cl-guided-artwork-bundle]') && pfArt) {
+            // Wait for the guided accordion to initialize before opening Preview.
+            var showRestoredPreview = function () {
+              requestAnimationFrame(function () { revealBuilderSection(pfArt); });
+            };
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', showRestoredPreview, { once: true });
+            } else {
+              showRestoredPreview();
+            }
+          }
         }
       })
       .catch(function () {});
   }
-  if (editBatch) restoreFromCart();
+  if (mixAndMatch) {
+    if (window.CLBundleHatChoices) syncArtworkHatChoices();
+    else document.addEventListener('cl:bundle-hats-ready', syncArtworkHatChoices, { once: true });
+    document.addEventListener('cl:bundle-hats-ready', function () { syncBundleCTA(); });
+    document.addEventListener('cl:bundle-hats-change', function () { syncBundleCTA(); });
+    syncBundleCTA();
+  }
+  if (editBatch || reorderData) restoreFromCart();
 })();

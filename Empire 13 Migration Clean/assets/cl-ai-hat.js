@@ -86,6 +86,19 @@
     var cfgEl = document.querySelector('[data-cl-ai-config]');
     if (cfgEl && cfgEl.textContent.trim()) { cfgShapes = (JSON.parse(cfgEl.textContent) || {}).shapes || {}; }
   } catch (e) { cfgShapes = {}; }
+  // Older bootstraps emit full-frame defaults even when no product config exists.
+  // Built-in patch PNGs have inset windows; keep their calibrated geometry.
+  Object.keys(cfgShapes).forEach(function (key) {
+    var shape = sh(key), cfg = cfgShapes[key], win = cfg && cfg.window;
+    if (['rectangle', 'square', 'circle', 'hexagon'].indexOf(shape) < 0 || !win) return;
+    var preview = document.querySelector('[data-cl-ai-patchframe]');
+    var frame = preview && preview.getAttribute('data-frame-' + shape);
+    if (frame && frame.split('?')[0].split('/').pop() === 'cl-patch-' + shape + '.png' &&
+        win.l === 0 && win.t === 0 && win.w === 1 && win.h === 1 &&
+        cfg.frame_aspect === 1 && cfg.patch_in && cfg.patch_in.w === 2 && cfg.patch_in.h === 2) {
+      delete cfgShapes[key];
+    }
+  });
   // Merge one config field into a per-shape map (config wins; missing = keep hardcoded).
   function applyShapeCfg(map, field) {
     for (var s in cfgShapes) {
@@ -131,6 +144,13 @@
     artUrl: '',
     score: ''
   };
+  // Combined Listing parents expose Patch Shape as an additional product option.
+  // Keep every variant lookup inside the currently displayed shape so the default
+  // Rectangle experience cannot accidentally add a Circle/Hexagon child variant.
+  function variantMatchesShape(v) {
+    var xi = data.shapeOptionIndex;
+    return !xi || !state.shape || String(v['option' + xi]).toLowerCase() === String(state.shape).toLowerCase();
+  }
 
   /* =====================================================================
    * STEP 1 — copy prompt
@@ -405,7 +425,45 @@
     var mu = maskUrl(s);
     if (mu) { var mi = new Image(); mi.crossOrigin = 'anonymous'; mi.src = mu; exportMasks[s] = mi; }
     var fEl = document.querySelector('.cl-ai-pf__frame[data-frame="' + s + '"]');
-    if (fEl) { var fi = new Image(); fi.crossOrigin = 'anonymous'; fi.src = fEl.getAttribute('src'); exportFrames[s] = fi; }
+    if (fEl) {
+      var fi = new Image(); fi.crossOrigin = 'anonymous';
+      var frameSrc = fEl.getAttribute('src');
+      fi.onload = function () {
+        fi.onload = null;
+        if (!/\/cl-patch-(rectangle|square|circle|hexagon)\.png(?:\?|$)/.test(frameSrc || '')) return;
+        // Some built-in PNGs have white pixels outside their opaque border.
+        // Remove only exterior-connected white/transparent pixels; the closed
+        // frame protects the interior, stitching and rivets from this flood fill.
+        try {
+          var c = document.createElement('canvas'); c.width = fi.naturalWidth; c.height = fi.naturalHeight;
+          var cx = c.getContext('2d'); cx.drawImage(fi, 0, 0);
+          var pixels = cx.getImageData(0, 0, c.width, c.height), d = pixels.data;
+          var seen = new Uint8Array(c.width * c.height), queue = new Int32Array(seen.length), head = 0, tail = 0;
+          function visit(i) {
+            if (seen[i]) return;
+            seen[i] = 1;
+            var j = i * 4;
+            if (d[j + 3] === 0 || (d[j] > 240 && d[j + 1] > 240 && d[j + 2] > 240)) queue[tail++] = i;
+          }
+          for (var x = 0; x < c.width; x++) { visit(x); visit((c.height - 1) * c.width + x); }
+          for (var y = 0; y < c.height; y++) { visit(y * c.width); visit(y * c.width + c.width - 1); }
+          while (head < tail) {
+            var i = queue[head++]; d[i * 4 + 3] = 0;
+            if (i % c.width) visit(i - 1);
+            if (i % c.width < c.width - 1) visit(i + 1);
+            if (i >= c.width) visit(i - c.width);
+            if (i < seen.length - c.width) visit(i + c.width);
+          }
+          cx.putImageData(pixels, 0, 0);
+          var cleanSrc = c.toDataURL('image/png');
+          fEl.setAttribute('src', cleanSrc);
+          if (patchframe) patchframe.setAttribute('data-frame-' + s, cleanSrc);
+          if (edFrame && edFrame.getAttribute('src') === frameSrc) edFrame.setAttribute('src', cleanSrc);
+          fi.src = cleanSrc;
+        } catch (e) { /* Keep the original frame if CORS blocks pixel access. */ }
+      };
+      fi.src = frameSrc; exportFrames[s] = fi;
+    }
   });
 
   // Artwork composited inside the real patch frame — the visual reference of the
@@ -580,9 +638,10 @@
       edFrame.style.width = frW + 'px'; edFrame.style.height = frH + 'px';
       // The mask sits at stage centre; if the window isn't centred in the frame
       // (pendant's bail offsets it upward) shift the frame so its window aligns.
-      // Tiny offsets (hats, ~0) are snapped to 0 so hat frames don't move.
-      var offX = 0.5 - (win.l + win.w / 2); if (Math.abs(offX) < 0.01) offX = 0;
-      var offY = 0.5 - (win.t + win.h / 2); if (Math.abs(offY) < 0.01) offY = 0;
+      // Preserve measured offsets, including small ones: the rectangle window
+      // is 8.5 source pixels below centre. Snapping it exposes a bottom gap.
+      var offX = 0.5 - (win.l + win.w / 2);
+      var offY = 0.5 - (win.t + win.h / 2);
       edFrame.style.transform = 'translate(-50%,-50%) translate(' + (offX * frW) + 'px,' + (offY * frH) + 'px)';
       var src = currentFrameSrc();
       if (src && edFrame.getAttribute('src') !== src) edFrame.setAttribute('src', src);
@@ -693,7 +752,8 @@
   function imgCovers() {
     if (!edState.img || !edState.maskW) return true;
     var ext = edExtent();
-    return ext.ew >= edState.maskW - 0.5 && ext.eh >= edState.maskH - 0.5;
+    return ext.ew >= edState.maskW + 2 * Math.abs(edState.offsetX) - 0.5 &&
+           ext.eh >= edState.maskH + 2 * Math.abs(edState.offsetY) - 0.5;
   }
 
   // Pad (and show the background picker) whenever the patch would otherwise have
@@ -749,26 +809,21 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     clampOffset();
+    syncModeButtons();
     if (edBgWrap) edBgWrap.hidden = !needsPad();   // show whenever the background is padding something
-    // Dimmed full image (shows what's cropped out), then bright inside the window.
-    ctx.save(); ctx.globalAlpha = 0.28; paintImage(ctx, W, H); ctx.restore();
-    var mimg = edMasks[sh(state.shape)];
-    if (mimg && mimg.complete && mimg.naturalWidth) {
-      // Pixel-perfect: paint bright image on an offscreen, keep only the window via the mask.
-      var off = document.createElement('canvas'); off.width = edCanvas.width; off.height = edCanvas.height;
-      var octx = off.getContext('2d'); octx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (needsPad()) {   // pad the gap / transparency with the background, exactly as it will print
-        octx.fillStyle = edState.bg;
-        octx.fillRect(W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
-      }
-      paintImage(octx, W, H);
-      octx.globalCompositeOperation = 'destination-in';
-      octx.drawImage(mimg, W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(off, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    } else {
-      // Fallback (mask not loaded yet): clip via traced shape path.
-      ctx.save(); edShapePath(ctx, W / 2, H / 2, edState.maskW, edState.maskH); ctx.clip(); paintImage(ctx, W, H); ctx.restore();
+    // Keep everything outside the printable patch transparent; artwork is
+    // painted only inside the clipped patch below.
+    // Clip to the calibrated printable boundary. Raster mask images also contain
+    // frame artwork, which can reveal duplicate frame pieces at non-square ratios.
+    ctx.save();
+    edShapePath(ctx, W / 2, H / 2, edState.maskW, edState.maskH);
+    ctx.clip();
+    if (needsPad()) {
+      ctx.fillStyle = edState.bg;
+      ctx.fillRect(W / 2 - edState.maskW / 2, H / 2 - edState.maskH / 2, edState.maskW, edState.maskH);
     }
+    paintImage(ctx, W, H);
+    ctx.restore();
     if (edState.showBox) drawTransformBox(ctx, W, H); else edBox.handles = null;
     drawEditorText(ctx, W, H);
     drawGuides(ctx, W, H);
@@ -1068,7 +1123,11 @@
 
   function syncModeButtons() {
     $$('[data-cl-ai-ed-mode]').forEach(function (b) {
-      b.classList.toggle('is-active', (b.dataset.clAiEdMode || b.getAttribute('data-cl-ai-ed-mode')) === (edState.fit ? 'fit' : 'fill'));
+      var mode = b.getAttribute('data-cl-ai-ed-mode');
+      var active = mode === 'fill' ? !edState.fit && imgCovers() : edState.fit && edState.scale === 1 &&
+        edState.stretchX === 1 && edState.stretchY === 1 && edState.offsetX === 0 && edState.offsetY === 0;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     if (edBgWrap) edBgWrap.hidden = !edState.fit;
     if (edZoom) edZoom.min = minZoom();   // Fit unlocks shrinking below cover
@@ -1077,6 +1136,7 @@
     b.addEventListener('click', function () {
       edState.fit = b.getAttribute('data-cl-ai-ed-mode') === 'fit';
       edState.offsetX = 0; edState.offsetY = 0; edState.scale = 1;
+      edState.stretchX = 1; edState.stretchY = 1;
       if (edZoom) edZoom.value = 1;
       syncModeButtons(); computeMask(); edDraw();
     });
@@ -1111,7 +1171,8 @@
     var outH = swap ? edState.natW * sBX : edState.natH * sBY;
     // Pad with the artwork's own background so the file is full-bleed and
     // production doesn't have to rebuild the background.
-    var covers = outW >= targetW - 0.5 && outH >= targetH - 0.5;
+    var covers = outW >= targetW + 2 * Math.abs(edState.normX || 0) * targetW - 0.5 &&
+                 outH >= targetH + 2 * Math.abs(edState.normY || 0) * targetH - 0.5;
     if (edState.hasAlpha || !covers) { octx.fillStyle = edState.bg; octx.fillRect(0, 0, targetW, targetH); }
     octx.save();
     octx.translate(targetW / 2 + (edState.normX || 0) * targetW,
@@ -1259,7 +1320,7 @@
     var shown = composeWithText(900);
     if (shown) applyArtwork(shown.toDataURL('image/png'));
 
-    if (uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; }
+    var session = newUpload();
     var run = function () {
       uploadTimer = null;
       // Output at the target print DPI for THIS shape's physical size (e.g.
@@ -1268,16 +1329,16 @@
       // Cloudinary's 10 MB delivery cap so the PDF (same asset served as .pdf)
       // can be generated. 600 DPI (2400px) pushed circle PDFs over 10 MB.
       var print = composeWithText(Math.round(patchSize().w * CL_AI_HAT.targetDpi));
-      if (!print) return;
+      if (!print) { uploadArtwork(null, null, function () {}, session); return; }
       var framed = buildPreviewCanvas(print);
       uploadInFlight = new Promise(function (resolve) {
         safeToBlob(print, function (printBlob) {
-          if (!printBlob) { uploadArtwork(null, null, resolve); return; }
+          if (!printBlob) { uploadArtwork(null, null, resolve, session); return; }
           // Tag the print file at the target DPI so it opens at the true patch
           // size in Photoshop (no manual 150 -> 300 resize by production).
           pngSetDpi(printBlob, CL_AI_HAT.targetDpi).then(function (dpiBlob) {
-            if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve); });
-            else uploadArtwork(dpiBlob, null, resolve);
+            if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve, session); });
+            else uploadArtwork(dpiBlob, null, resolve, session);
           });
         });
       });
@@ -1286,13 +1347,46 @@
   }
 
   // Anything queued must finish before the item can be added to the cart.
-  function settleArtwork() {
-    if (uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; refreshArtwork(true); }
-    return uploadInFlight || Promise.resolve();
+  async function settleArtwork() {
+    if (uploadTimer) refreshArtwork(true);
+    var session = activeUpload;
+    if (!session) return;
+    session.submit();
+    // A stalled encoder or network must never leave the CTA stuck. While the
+    // customer is waiting, skip background delays and retry the print once.
+    var timeout;
+    var deadline = new Promise(function (resolve) {
+      timeout = setTimeout(function () {
+        if (!session.stopped) {
+          if (session.expire) session.expire();
+          else {
+            state.failedPrint = '[upload-failed] artwork';
+            if (propArt) propArt.value = state.failedPrint;
+            state.uploadNote = 'support-call / render-timeout';
+            setStatus('err', supportNotice);
+            session.stop();
+          }
+        }
+        resolve();
+      }, 24000);
+    });
+    try {
+      var pending = uploadInFlight || Promise.resolve();
+      await Promise.race([session.printReady, deadline]);
+      if (session !== activeUpload) return settleArtwork();
+      if (!session.stopped && session.finalCheck) await Promise.race([session.finalCheck(), deadline]);
+      if (!session.stopped) await Promise.race([pending, deadline]);
+      if (session !== activeUpload) return settleArtwork();
+    } finally {
+      clearTimeout(timeout);
+      session.submitting = false;
+    }
   }
 
   // Show the composited artwork in the patch frame, hero overlay and QC thumb.
   function applyArtwork(url) {
+    retireUpload();
+    state.uploadNote = ""; state.failedPrint = ""; state.uploadExtras = {};
     if (actions) actions.hidden = false;      // reveal Edit / Replace
     if (pfHint) pfHint.style.display = 'none'; // hide the empty-frame hint
     if (pfArt) pfArt.style.backgroundImage = 'url("' + url + '")';
@@ -1307,13 +1401,16 @@
    * Production needs BOTH: the composite (the customer's exact crop, print-res)
    * and the untouched original (what the team opens in Photoshop). The PDF link
    * is the same composite asset — Cloudinary converts on the fly via extension. */
-  function cloudinaryUpload(fileOrBlob, name) {
+  function cloudinaryUpload(fileOrBlob, name, signal) {
     var fd = new FormData();
     fd.append('file', fileOrBlob, name);
     fd.append('upload_preset', CL_AI_HAT.uploadPreset);
-    return fetch('https://api.cloudinary.com/v1_1/' + CL_AI_HAT.cloudName + '/image/upload', { method: 'POST', body: fd })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.secure_url) return res.secure_url; throw new Error('no url'); });
+    return fetch('https://api.cloudinary.com/v1_1/' + CL_AI_HAT.cloudName + '/image/upload', { method: 'POST', signal: signal, body: fd })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.json().catch(function () { throw new Error('invalid-response'); });
+      })
+      .then(function (res) { if (res && res.secure_url) return res.secure_url; throw new Error('invalid-url'); });
   }
 
   /* Cloudflare R2 upload — POSTs the RAW blob bytes to our Vercel /api/upload
@@ -1321,9 +1418,9 @@
    * endpoint PutObject's it to R2 and returns { url }; for kind 'print' it also
    * writes the matching '.pdf' sibling so the extension-swap PDF link keeps
    * working. Returns a plain URL string — drop-in with cloudinaryUpload. */
-  function cloudflareUpload(fileOrBlob, name, kind) {
+  function cloudflareUpload(fileOrBlob, name, kind, signal) {
     return fetch(CL_AI_HAT.cloudflareUploadUrl, {
-      method: 'POST',
+      method: 'POST', signal: signal,
       headers: {
         'Content-Type': (fileOrBlob && fileOrBlob.type) || 'application/octet-stream',
         'X-Upload-Kind': kind || 'print',
@@ -1331,78 +1428,214 @@
       },
       body: fileOrBlob
     })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.url) return res.url; throw new Error('no url'); });
+      .then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.json().catch(function () { throw new Error('invalid-response'); });
+      })
+      .then(function (res) { if (res && res.url) return res.url; throw new Error('invalid-url'); });
   }
 
   /* Single dispatch point — both backends share the (blob, name) -> Promise<url>
    * contract, so the rest of the code never cares which provider is live. */
-  function providerUpload(fileOrBlob, name, kind) {
+  function providerUpload(fileOrBlob, name, kind, signal) {
     return CL_AI_HAT.storage === 'cloudflare'
-      ? cloudflareUpload(fileOrBlob, name, kind)
-      : cloudinaryUpload(fileOrBlob, name);
+      ? cloudflareUpload(fileOrBlob, name, kind, signal)
+      : cloudinaryUpload(fileOrBlob, name, signal);
   }
 
-  function uploadArtwork(printBlob, previewBlob, done) {
-    var finish = function () { if (typeof done === 'function') done(); };
+  // One recovery session per rendered design. Old requests may never publish
+  // their results into a newer design, even when a cart edit reuses the editor.
+  var activeUpload = null;
+  var supportNotice = 'Your image didn’t upload. You can still order. Our support team will call you to request the image.';
+
+  function retireUpload() {
+    if (uploadTimer) clearTimeout(uploadTimer);
+    uploadTimer = null;
+    if (activeUpload) activeUpload.stop();
+    activeUpload = null;
+    uploadInFlight = null;
+  }
+
+  function newUpload() {
+    retireUpload();
+    var session = { stopped: false, submitting: false, waits: new Set(), requests: new Set() };
+    session.printReady = new Promise(function (resolve) { session.ready = resolve; });
+    activeUpload = session;
+    state.failedPrint = '';
+    state.uploadNote = '';
+    state.uploadExtras = {};
+    [propArt, propOrig, propPreview, propPdf].forEach(function (el) { if (el) el.value = ''; });
+    if (uploadStatus) uploadStatus.setAttribute('role', 'status');
+    function wake() { Array.from(session.waits).forEach(function (resume) { resume(); }); }
+    function online() {
+      wake();
+      if (session.retryPrint) session.retryPrint();
+    }
+    session.stop = function () {
+      session.stopped = true;
+      session.ready();
+      window.removeEventListener('online', online);
+      wake();
+      session.requests.forEach(function (cancel) { cancel(); });
+    };
+    session.submit = function () {
+      session.submitting = true;
+      wake();
+    };
+    session.wait = function (ms) {
+      return new Promise(function (resolve) {
+        function resume() {
+          clearTimeout(timer);
+          session.waits.delete(resume);
+          resolve();
+        }
+        var timer = setTimeout(resume, ms);
+        session.waits.add(resume);
+      });
+    };
+    window.addEventListener('online', online);
+    return session;
+  }
+
+  function uploadDiagnostics() {
+    var extras = state.uploadExtras || {};
+    return [state.uploadNote, extras.original && 'original ' + extras.original,
+      extras.preview && 'preview ' + extras.preview].filter(Boolean).join(' / ');
+  }
+
+  function uploadArtwork(printBlob, previewBlob, done, session) {
+    if (session.stopped) { done(); return; }
+    var source = edState.file;
+    var origName = (source && source.name) || 'artwork';
+    var shape = String(state.shape || 'shape').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'shape';
     var stamp = Date.now();
-    var origName = (edState.file && edState.file.name) || 'artwork';
-    // The patch shape IS known at upload time, so bake it into the filename
-    // (rectangle/square/circle/hexagon) — the order number is NOT known yet
-    // (no order exists until checkout), so the dashboard appends that on download.
-    var shapeSlug = String(state.shape || 'shape').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'shape';
-    var nm = function (part, ext) { return filePrefix + '-' + shapeSlug + '-' + part + '-' + stamp + ext; };
-    if (!storageReady() || !printBlob) {
+    var attempts = 0, reason = '', failed = false;
+    var delays = [1000, 3000, 5000, 10000];
+    function record(kind, code, attempt) {
+      // Keep diagnostics free of filenames, artwork URLs and customer details.
+      console.warn('[CityLocs artwork]', kind, code, attempt);
+      if (kind === 'print') reason = code;
+      else state.uploadExtras[kind] = code;
+    }
+    function fallback(code) {
+      if (session.stopped) return;
+      failed = true;
       state.artUrl = state.localArt;
-      if (propArt) propArt.value = '[local-preview] ' + origName;
-      setStatus('warn', 'Preview only — connect storage to save the file.');
-      finish();
+      state.failedPrint = '[upload-failed] ' + origName;
+      if (propArt) propArt.value = state.failedPrint;
+      state.uploadNote = 'support-call / ' + code + ' / attempts ' + attempts;
+      setStatus('err', supportNotice);
+    }
+    if (!storageReady() || !printBlob || !printBlob.size) {
+      var code = storageReady() ? 'render' : 'storage';
+      record('print', code, 0);
+      fallback(code);
+      session.stop();
+      done();
       return;
     }
     setStatus('ok', 'Uploading…');
-    // Only the print file is critical; the extras fail soft so a hiccup on them
-    // can't stop the customer ordering.
-    var soft = function (p) { return p.catch(function () { return ''; }); };
-    // Retry a (re-invokable) upload a couple of times before giving up. The ORIGINAL
-    // is the raw source file production opens in Photoshop, and it's the one most
-    // prone to a transient miss (largest file; the customer's exact MIME) — so it
-    // gets retries rather than a single silent attempt. `make` must return a FRESH
-    // promise each call (fetch bodies aren't replayable).
-    var retry = function (make, tries) {
-      return make().catch(function (e) {
-        if (tries > 1) return new Promise(function (r) { setTimeout(r, 500); }).then(function () { return retry(make, tries - 1); });
-        return Promise.reject(e);
-      });
-    };
-    var origJob = edState.file
-      ? retry(function () { return providerUpload(edState.file, nm('original', '-' + origName), 'original'); }, 3)
-          .catch(function () { try { console.warn('[cl-ai-hat] original upload failed after retries'); } catch (e) {} return ''; })
-      : Promise.resolve('');
-    var jobs = [
-      // The PRINT is the critical file (what production actually prints) — retry it
-      // 3x with backoff before giving up, so a transient network/CDN blip doesn't
-      // land an order with [upload-failed] and no artwork (see order #405134).
-      retry(function () { return providerUpload(printBlob, nm('print', '.png'), 'print'); }, 3),
-      origJob,
-      soft(previewBlob ? providerUpload(previewBlob, nm('preview', '.png'), 'preview') : Promise.resolve(''))
-    ];
 
-    Promise.all(jobs).then(function (urls) {
-      var printUrl = urls[0], origUrl = urls[1] || '', prevUrl = urls[2] || '';
-      state.artUrl = printUrl;
-      if (propArt) propArt.value = printUrl;
-      if (propOrig) propOrig.value = origUrl;
-      if (propPreview) propPreview.value = prevUrl;
-      // Same asset delivered as PDF — Cloudinary converts by swapping the extension.
-      if (propPdf) propPdf.value = printUrl.replace(/\.(png|jpe?g|webp)$/i, '.pdf');
+    function send(blob, kind, suffix, limit) {
+      var name = filePrefix + '-' + shape + '-' + kind + '-' + stamp + suffix;
+      return new Promise(function (resolve, reject) {
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = setTimeout(function () { cancel('timeout'); }, limit);
+        function cancel(code) {
+          reject(new Error(code || 'cancelled'));
+          if (ctrl) ctrl.abort();
+        }
+        session.requests.add(cancel);
+        Promise.resolve().then(function () {
+          if (session.stopped) throw new Error('cancelled');
+          return providerUpload(blob, name, kind, ctrl && ctrl.signal);
+        }).then(function (url) {
+          if (!/^https:\/\/[^/\s]+\/[^\s]+$/i.test(url)) throw new Error('invalid-url');
+          resolve(url);
+        }).catch(reject).finally(function () {
+          clearTimeout(timer);
+          session.requests.delete(cancel);
+        });
+      });
+    }
+
+    async function transfer(blob, kind, suffix, final) {
+      if (!blob) return '';
+      var print = kind === 'print';
+      var retries = final ? 0 : print ? delays.length : 2;
+      for (var i = 0; i <= retries && !session.stopped; i++) {
+        if (print) attempts++;
+        try {
+          var url = await send(blob, kind, suffix, final ? 8000 : print ? 15000 : 20000);
+          if (!print && !session.stopped) delete state.uploadExtras[kind];
+          return url;
+        } catch (err) {
+          if (session.stopped) return '';
+          var code = /^(http-\d{3}|timeout|invalid-url|invalid-response)$/.test(err && err.message) ? err.message : 'network';
+          record(kind, code, print ? attempts : i + 1);
+          var permanent = /^http-4/.test(code) && !/^http-(408|425|429)$/.test(code);
+          if (i === retries || (print && session.submitting) || permanent) break;
+          if (print) setStatus('warn', 'Retrying your upload. You can keep customizing.');
+          await session.wait(delays[i]);
+          if (print && session.submitting) break;
+        }
+      }
+      return '';
+    }
+
+    async function original() {
+      var url = await transfer(source, 'original', '-' + origName);
+      if (url || !source || session.stopped || typeof buildOriginalFallbackCanvas !== 'function') return url;
+      try {
+        var canvas = buildOriginalFallbackCanvas();
+        if (!canvas) return '';
+        var jpeg = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
+        return transfer(jpeg, 'original', '-fallback.jpg');
+      } catch (_) { return ''; }
+    }
+    function publish(url) {
+      if (session.stopped) return;
+      if (!url) { fallback(reason || 'network'); return; }
+      failed = false;
+      state.failedPrint = '';
+      state.artUrl = url;
+      if (propArt) propArt.value = url;
+      if (propPdf) propPdf.value = url.replace(/\.(png|jpe?g|webp)$/i, '.pdf');
+      state.uploadNote = reason ? 'recovered / ' + reason + ' / attempts ' + attempts : '';
       setStatus('ok', '✓ Artwork uploaded');
-      finish();
-    }).catch(function () {
-      state.artUrl = state.localArt;
-      if (propArt) propArt.value = '[upload-failed] ' + origName;
-      setStatus('err', '⚠ Your image couldn’t be uploaded. You can still place your order — our team will email you to collect your photo so we can make your patch.');
-      finish();
+    }
+    var retrying = null;
+    function lastChance() {
+      if (!failed || session.stopped) return Promise.resolve();
+      if (!retrying) {
+        setStatus('warn', 'Retrying your upload…');
+        retrying = transfer(printBlob, 'print', '.png', true).then(publish).finally(function () {
+          retrying = null;
+        });
+      }
+      return retrying;
+    }
+    session.finalCheck = lastChance;
+    session.retryPrint = function () {
+      if (!failed) return;
+      if (!session.submitting && !session.reconnected) {
+        session.reconnected = true;
+        lastChance();
+      }
+    };
+    // Publish the print as soon as it succeeds. Missing extras cannot discard it.
+    var printJob = transfer(printBlob, 'print', '.png').then(publish).finally(session.ready);
+    var originalJob = original().then(function (url) {
+      if (!session.stopped && propOrig) propOrig.value = url;
     });
+    var previewJob = transfer(previewBlob, 'preview', '.png').then(function (url) {
+      if (!session.stopped && propPreview) propPreview.value = url;
+    });
+    Promise.allSettled([printJob, originalJob, previewJob]).then(done);
+    session.expire = function () {
+      if (!/^https:\/\//i.test(state.artUrl || '')) fallback(reason || 'timeout');
+      session.stop();
+    };
   }
 
   /* ---- client-side print-quality scoring ---- */
@@ -1526,7 +1759,7 @@
     btns.forEach(function (b) {
       var color = b.dataset.value;
       var match = variants.filter(function (v) {
-        return v['option' + si] === state.style && v['option' + ci] === color;
+        return variantMatchesShape(v) && v['option' + si] === state.style && v['option' + ci] === color;
       });
       var exists = match.length > 0;
       b.hidden = !exists;
@@ -1610,7 +1843,7 @@
     var match = variants.filter(function (v) {
       var okStyle = !state.style || !si || v['option' + si] === state.style;
       var okColor = !state.color || !ci || v['option' + ci] === state.color;
-      return okStyle && okColor;
+      return variantMatchesShape(v) && okStyle && okColor;
     });
     var chosen = match.filter(function (v) { return v.available; })[0] || match[0] || variants[0];
     if (chosen) {
@@ -1646,13 +1879,13 @@
   function variantFor(style, color) {
     var si = data.styleOptionIndex, ci = data.colorOptionIndex;
     var match = variants.filter(function (v) {
-      return (!si || v['option' + si] === style) && (!ci || v['option' + ci] === color);
+      return variantMatchesShape(v) && (!si || v['option' + si] === style) && (!ci || v['option' + ci] === color);
     });
     return match.filter(function (v) { return v.available; })[0] || match[0] || null;
   }
   function basePrice() {
     var p = null;
-    variants.forEach(function (v) { if (p == null || v.price < p) p = v.price; });
+    variants.forEach(function (v) { if (variantMatchesShape(v) && (p == null || v.price < p)) p = v.price; });
     return p || 0;
   }
   function totalQty() { var t = 0; Object.keys(qtySel).forEach(function (k) { t += qtySel[k]; }); return t; }
@@ -1858,7 +2091,7 @@
     settleArtwork().then(function () {
       var props = {
         'Patch Shape': state.shape,                                   // which InDesign template
-        '_Artwork Print': (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
+        '_Artwork Print': state.failedPrint || (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
         '_Quality Score': state.score || ''
       };
       // AI Studio appends these hidden fields to the product form when its
@@ -1869,6 +2102,7 @@
         var match = String(input.name || '').match(/^properties\[(.+)\]$/);
         if (match && input.value) props[match[1]] = input.value;
       });
+      if (uploadDiagnostics()) props['_Artwork Upload'] = uploadDiagnostics();
       if (propOrig && propOrig.value) props['_Artwork Original'] = propOrig.value; // for Photoshop
       if (propPdf && propPdf.value) props['_Artwork PDF'] = propPdf.value;
       if (propPreview && propPreview.value) props['_Artwork Preview'] = propPreview.value; // framed patch visual

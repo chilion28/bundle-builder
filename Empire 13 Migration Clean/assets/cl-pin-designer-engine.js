@@ -1963,7 +1963,7 @@
     var shown = composeWithText(900);
     if (shown) applyArtwork(shown.toDataURL('image/png'));
 
-    if (uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; }
+    var session = newUpload();
     var run = function () {
       uploadTimer = null;
       // Output at the target print DPI for THIS shape's physical size (e.g.
@@ -1973,7 +1973,7 @@
       // can be generated. 600 DPI (2400px) pushed circle PDFs over 10 MB.
       var baseW = Math.round(patchSize().w * CL_AI_HAT.targetDpi);
       var print = composeWithText(baseW);
-      if (!print) return;
+      if (!print) { uploadArtwork(null, null, function () {}, session); return; }
       uploadInFlight = new Promise(function (resolve) {
         // The print PNG is POSTed raw to /api/upload (Vercel), which rejects request
         // bodies over ~4.5 MB. A detailed, high-DPI PNG can exceed that and 413 —
@@ -1987,7 +1987,7 @@
         var fitAndUpload = function (canvas, w) {
           var framed = buildPreviewCanvas(canvas);
           safeToBlob(canvas, function (printBlob) {
-            if (!printBlob) { uploadArtwork(null, null, resolve); return; }
+            if (!printBlob) { uploadArtwork(null, null, resolve, session); return; }
             if (printBlob.size > SAFE_UPLOAD_BYTES && w > baseW * 0.45) {
               var next = Math.max(
                 Math.round(baseW * 0.45),
@@ -2002,8 +2002,8 @@
             // size in Photoshop (no manual resize by production).
             var dpi = Math.max(72, Math.round(w / patchSize().w));
             pngSetDpi(printBlob, dpi).then(function (dpiBlob) {
-              if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve); });
-              else uploadArtwork(dpiBlob, null, resolve);
+              if (framed) safeToBlob(framed, function (pv) { uploadArtwork(dpiBlob, pv, resolve, session); });
+              else uploadArtwork(dpiBlob, null, resolve, session);
             });
           });
         };
@@ -2014,13 +2014,46 @@
   }
 
   // Anything queued must finish before the item can be added to the cart.
-  function settleArtwork() {
-    if (uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; refreshArtwork(true); }
-    return uploadInFlight || Promise.resolve();
+  async function settleArtwork() {
+    if (uploadTimer) refreshArtwork(true);
+    var session = activeUpload;
+    if (!session) return;
+    session.submit();
+    // A stalled encoder or network must never leave the CTA stuck. While the
+    // customer is waiting, skip background delays and retry the print once.
+    var timeout;
+    var deadline = new Promise(function (resolve) {
+      timeout = setTimeout(function () {
+        if (!session.stopped) {
+          if (session.expire) session.expire();
+          else {
+            state.failedPrint = '[upload-failed] artwork';
+            if (propArt) propArt.value = state.failedPrint;
+            state.uploadNote = 'support-call / render-timeout';
+            setStatus('err', supportNotice);
+            session.stop();
+          }
+        }
+        resolve();
+      }, 24000);
+    });
+    try {
+      var pending = uploadInFlight || Promise.resolve();
+      await Promise.race([session.printReady, deadline]);
+      if (session !== activeUpload) return settleArtwork();
+      if (!session.stopped && session.finalCheck) await Promise.race([session.finalCheck(), deadline]);
+      if (!session.stopped) await Promise.race([pending, deadline]);
+      if (session !== activeUpload) return settleArtwork();
+    } finally {
+      clearTimeout(timeout);
+      session.submitting = false;
+    }
   }
 
   // Show the composited artwork in the patch frame, hero overlay and QC thumb.
   function applyArtwork(url) {
+    retireUpload();
+    state.uploadNote = ""; state.failedPrint = ""; state.uploadExtras = {};
     if (actions) actions.hidden = false;      // reveal Edit / Replace
     if (pfHint) pfHint.style.display = 'none'; // hide the empty-frame hint
     if (pfArt) pfArt.style.backgroundImage = 'url("' + url + '")';
@@ -2036,13 +2069,16 @@
    * Production needs BOTH: the composite (the customer's exact crop, print-res)
    * and the untouched original (what the team opens in Photoshop). The PDF link
    * is the same composite asset — Cloudinary converts on the fly via extension. */
-  function cloudinaryUpload(fileOrBlob, name) {
+  function cloudinaryUpload(fileOrBlob, name, signal) {
     var fd = new FormData();
     fd.append('file', fileOrBlob, name);
     fd.append('upload_preset', CL_AI_HAT.uploadPreset);
-    return fetch('https://api.cloudinary.com/v1_1/' + CL_AI_HAT.cloudName + '/image/upload', { method: 'POST', body: fd })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.secure_url) return res.secure_url; throw new Error('no url'); });
+    return fetch('https://api.cloudinary.com/v1_1/' + CL_AI_HAT.cloudName + '/image/upload', { method: 'POST', signal: signal, body: fd })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.json().catch(function () { throw new Error('invalid-response'); });
+      })
+      .then(function (res) { if (res && res.secure_url) return res.secure_url; throw new Error('invalid-url'); });
   }
 
   /* Cloudflare R2 upload — POSTs the RAW blob bytes to our Vercel /api/upload
@@ -2050,9 +2086,9 @@
    * endpoint PutObject's it to R2 and returns { url }; for kind 'print' it also
    * writes the matching '.pdf' sibling so the extension-swap PDF link keeps
    * working. Returns a plain URL string — drop-in with cloudinaryUpload. */
-  function cloudflareUpload(fileOrBlob, name, kind) {
+  function cloudflareUpload(fileOrBlob, name, kind, signal) {
     return fetch(CL_AI_HAT.cloudflareUploadUrl, {
-      method: 'POST',
+      method: 'POST', signal: signal,
       headers: {
         'Content-Type': (fileOrBlob && fileOrBlob.type) || 'application/octet-stream',
         'X-Upload-Kind': kind || 'print',
@@ -2060,103 +2096,214 @@
       },
       body: fileOrBlob
     })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.url) return res.url; throw new Error('no url'); });
+      .then(function (r) {
+        if (!r.ok) throw new Error('http-' + r.status);
+        return r.json().catch(function () { throw new Error('invalid-response'); });
+      })
+      .then(function (res) { if (res && res.url) return res.url; throw new Error('invalid-url'); });
   }
 
   /* Single dispatch point — both backends share the (blob, name) -> Promise<url>
    * contract, so the rest of the code never cares which provider is live. */
-  function providerUpload(fileOrBlob, name, kind) {
+  function providerUpload(fileOrBlob, name, kind, signal) {
     return CL_AI_HAT.storage === 'cloudflare'
-      ? cloudflareUpload(fileOrBlob, name, kind)
-      : cloudinaryUpload(fileOrBlob, name);
+      ? cloudflareUpload(fileOrBlob, name, kind, signal)
+      : cloudinaryUpload(fileOrBlob, name, signal);
   }
 
-  function uploadArtwork(printBlob, previewBlob, done) {
-    var finish = function () { if (typeof done === 'function') done(); };
+  // One recovery session per rendered design. Old requests may never publish
+  // their results into a newer design, even when a cart edit reuses the editor.
+  var activeUpload = null;
+  var supportNotice = 'Your image didn’t upload. You can still order. Our support team will call you to request the image.';
+
+  function retireUpload() {
+    if (uploadTimer) clearTimeout(uploadTimer);
+    uploadTimer = null;
+    if (activeUpload) activeUpload.stop();
+    activeUpload = null;
+    uploadInFlight = null;
+  }
+
+  function newUpload() {
+    retireUpload();
+    var session = { stopped: false, submitting: false, waits: new Set(), requests: new Set() };
+    session.printReady = new Promise(function (resolve) { session.ready = resolve; });
+    activeUpload = session;
+    state.failedPrint = '';
+    state.uploadNote = '';
+    state.uploadExtras = {};
+    [propArt, propOrig, propPreview, propPdf].forEach(function (el) { if (el) el.value = ''; });
+    if (uploadStatus) uploadStatus.setAttribute('role', 'status');
+    function wake() { Array.from(session.waits).forEach(function (resume) { resume(); }); }
+    function online() {
+      wake();
+      if (session.retryPrint) session.retryPrint();
+    }
+    session.stop = function () {
+      session.stopped = true;
+      session.ready();
+      window.removeEventListener('online', online);
+      wake();
+      session.requests.forEach(function (cancel) { cancel(); });
+    };
+    session.submit = function () {
+      session.submitting = true;
+      wake();
+    };
+    session.wait = function (ms) {
+      return new Promise(function (resolve) {
+        function resume() {
+          clearTimeout(timer);
+          session.waits.delete(resume);
+          resolve();
+        }
+        var timer = setTimeout(resume, ms);
+        session.waits.add(resume);
+      });
+    };
+    window.addEventListener('online', online);
+    return session;
+  }
+
+  function uploadDiagnostics() {
+    var extras = state.uploadExtras || {};
+    return [state.uploadNote, extras.original && 'original ' + extras.original,
+      extras.preview && 'preview ' + extras.preview].filter(Boolean).join(' / ');
+  }
+
+  function uploadArtwork(printBlob, previewBlob, done, session) {
+    if (session.stopped) { done(); return; }
+    var source = edState.file;
+    var origName = (source && source.name) || 'artwork';
+    var shape = String(state.shape || 'shape').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'shape';
     var stamp = Date.now();
-    var origName = (edState.file && edState.file.name) || 'artwork';
-    // The patch shape IS known at upload time, so bake it into the filename
-    // (rectangle/square/circle/hexagon) — the order number is NOT known yet
-    // (no order exists until checkout), so the dashboard appends that on download.
-    var shapeSlug = String(state.shape || 'shape').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'shape';
-    var nm = function (part, ext) { return filePrefix + '-' + shapeSlug + '-' + part + '-' + stamp + ext; };
-    if (!storageReady() || !printBlob) {
+    var attempts = 0, reason = '', failed = false;
+    var delays = [1000, 3000, 5000, 10000];
+    function record(kind, code, attempt) {
+      // Keep diagnostics free of filenames, artwork URLs and customer details.
+      console.warn('[CityLocs artwork]', kind, code, attempt);
+      if (kind === 'print') reason = code;
+      else state.uploadExtras[kind] = code;
+    }
+    function fallback(code) {
+      if (session.stopped) return;
+      failed = true;
       state.artUrl = state.localArt;
-      if (propArt) propArt.value = '[local-preview] ' + origName;
-      setStatus('warn', 'Preview only — connect storage to save the file.');
-      finish();
+      state.failedPrint = '[upload-failed] ' + origName;
+      if (propArt) propArt.value = state.failedPrint;
+      state.uploadNote = 'support-call / ' + code + ' / attempts ' + attempts;
+      setStatus('err', supportNotice);
+    }
+    if (!storageReady() || !printBlob || !printBlob.size) {
+      var code = storageReady() ? 'render' : 'storage';
+      record('print', code, 0);
+      fallback(code);
+      session.stop();
+      done();
       return;
     }
     setStatus('ok', 'Uploading…');
-    // Only the print file is critical; the extras fail soft so a hiccup on them
-    // can't stop the customer ordering.
-    var soft = function (p) { return p.catch(function () { return ''; }); };
-    // Retry a (re-invokable) upload a couple of times before giving up. The ORIGINAL
-    // is the raw source file production opens in Photoshop, and it's the one most
-    // prone to a transient miss (largest file; the customer's exact MIME) — so it
-    // gets retries rather than a single silent attempt. `make` must return a FRESH
-    // promise each call (fetch bodies aren't replayable).
-    var retry = function (make, tries) {
-      return make().catch(function (e) {
-        if (tries > 1) return new Promise(function (r) { setTimeout(r, 500); }).then(function () { return retry(make, tries - 1); });
-        return Promise.reject(e);
-      });
-    };
-    // When the raw source upload fails after retries (e.g. an unsupported source
-    // MIME 415'ing, order #406554), re-encode a downscaled JPEG of the source and
-    // upload THAT as the original, so production still gets a usable high-res file
-    // instead of nothing. Fail-soft: if the fallback also fails, resolve '' as before.
-    var uploadFallbackOriginal = function () {
-      var c = buildOriginalFallbackCanvas();
-      if (!c) return Promise.resolve('');
-      return new Promise(function (resolve) {
-        try {
-          c.toBlob(function (b) {
-            if (!b) { resolve(''); return; }
-            retry(function () { return providerUpload(b, nm('original', '-fallback.jpg'), 'original'); }, 3)
-              .then(resolve, function () { resolve(''); });
-          }, 'image/jpeg', 0.92);
-        } catch (e) { resolve(''); }
-      });
-    };
-    var origJob = edState.file
-      ? retry(function () { return providerUpload(edState.file, nm('original', '-' + origName), 'original'); }, 3)
-          .catch(function () {
-            try { console.warn('[cl-ai-hat] original upload failed after retries; trying downscaled fallback'); } catch (e) {}
-            return uploadFallbackOriginal();
-          })
-      : Promise.resolve('');
-    var jobs = [
-      // The PRINT is the critical file (what production actually prints) — retry it
-      // 3x with backoff before giving up, so a transient network/CDN blip doesn't
-      // land an order with [upload-failed] and no artwork (see order #405134).
-      retry(function () { return providerUpload(printBlob, nm('print', '.png'), 'print'); }, 3),
-      origJob,
-      // Preview is fail-soft too, but give it the SAME retries as print/original —
-      // a single transient blip was silently losing the dashboard preview thumbnail
-      // (e.g. order #406647). Still soft so a hard failure never blocks the order.
-      soft(previewBlob
-        ? retry(function () { return providerUpload(previewBlob, nm('preview', '.png'), 'preview'); }, 3)
-        : Promise.resolve(''))
-    ];
 
-    Promise.all(jobs).then(function (urls) {
-      var printUrl = urls[0], origUrl = urls[1] || '', prevUrl = urls[2] || '';
-      state.artUrl = printUrl;
-      if (propArt) propArt.value = printUrl;
-      if (propOrig) propOrig.value = origUrl;
-      if (propPreview) propPreview.value = prevUrl;
-      // Same asset delivered as PDF — Cloudinary converts by swapping the extension.
-      if (propPdf) propPdf.value = printUrl.replace(/\.(png|jpe?g|webp)$/i, '.pdf');
+    function send(blob, kind, suffix, limit) {
+      var name = filePrefix + '-' + shape + '-' + kind + '-' + stamp + suffix;
+      return new Promise(function (resolve, reject) {
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = setTimeout(function () { cancel('timeout'); }, limit);
+        function cancel(code) {
+          reject(new Error(code || 'cancelled'));
+          if (ctrl) ctrl.abort();
+        }
+        session.requests.add(cancel);
+        Promise.resolve().then(function () {
+          if (session.stopped) throw new Error('cancelled');
+          return providerUpload(blob, name, kind, ctrl && ctrl.signal);
+        }).then(function (url) {
+          if (!/^https:\/\/[^/\s]+\/[^\s]+$/i.test(url)) throw new Error('invalid-url');
+          resolve(url);
+        }).catch(reject).finally(function () {
+          clearTimeout(timer);
+          session.requests.delete(cancel);
+        });
+      });
+    }
+
+    async function transfer(blob, kind, suffix, final) {
+      if (!blob) return '';
+      var print = kind === 'print';
+      var retries = final ? 0 : print ? delays.length : 2;
+      for (var i = 0; i <= retries && !session.stopped; i++) {
+        if (print) attempts++;
+        try {
+          var url = await send(blob, kind, suffix, final ? 8000 : print ? 15000 : 20000);
+          if (!print && !session.stopped) delete state.uploadExtras[kind];
+          return url;
+        } catch (err) {
+          if (session.stopped) return '';
+          var code = /^(http-\d{3}|timeout|invalid-url|invalid-response)$/.test(err && err.message) ? err.message : 'network';
+          record(kind, code, print ? attempts : i + 1);
+          var permanent = /^http-4/.test(code) && !/^http-(408|425|429)$/.test(code);
+          if (i === retries || (print && session.submitting) || permanent) break;
+          if (print) setStatus('warn', 'Retrying your upload. You can keep customizing.');
+          await session.wait(delays[i]);
+          if (print && session.submitting) break;
+        }
+      }
+      return '';
+    }
+
+    async function original() {
+      var url = await transfer(source, 'original', '-' + origName);
+      if (url || !source || session.stopped || typeof buildOriginalFallbackCanvas !== 'function') return url;
+      try {
+        var canvas = buildOriginalFallbackCanvas();
+        if (!canvas) return '';
+        var jpeg = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
+        return transfer(jpeg, 'original', '-fallback.jpg');
+      } catch (_) { return ''; }
+    }
+    function publish(url) {
+      if (session.stopped) return;
+      if (!url) { fallback(reason || 'network'); return; }
+      failed = false;
+      state.failedPrint = '';
+      state.artUrl = url;
+      if (propArt) propArt.value = url;
+      if (propPdf) propPdf.value = url.replace(/\.(png|jpe?g|webp)$/i, '.pdf');
+      state.uploadNote = reason ? 'recovered / ' + reason + ' / attempts ' + attempts : '';
       setStatus('ok', '✓ Artwork uploaded');
-      finish();
-    }).catch(function () {
-      state.artUrl = state.localArt;
-      if (propArt) propArt.value = '[upload-failed] ' + origName;
-      setStatus('err', '⚠ Your image couldn’t be uploaded. You can still place your order — our team will email you to collect your photo so we can make your patch.');
-      finish();
+    }
+    var retrying = null;
+    function lastChance() {
+      if (!failed || session.stopped) return Promise.resolve();
+      if (!retrying) {
+        setStatus('warn', 'Retrying your upload…');
+        retrying = transfer(printBlob, 'print', '.png', true).then(publish).finally(function () {
+          retrying = null;
+        });
+      }
+      return retrying;
+    }
+    session.finalCheck = lastChance;
+    session.retryPrint = function () {
+      if (!failed) return;
+      if (!session.submitting && !session.reconnected) {
+        session.reconnected = true;
+        lastChance();
+      }
+    };
+    // Publish the print as soon as it succeeds. Missing extras cannot discard it.
+    var printJob = transfer(printBlob, 'print', '.png').then(publish).finally(session.ready);
+    var originalJob = original().then(function (url) {
+      if (!session.stopped && propOrig) propOrig.value = url;
     });
+    var previewJob = transfer(previewBlob, 'preview', '.png').then(function (url) {
+      if (!session.stopped && propPreview) propPreview.value = url;
+    });
+    Promise.allSettled([printJob, originalJob, previewJob]).then(done);
+    session.expire = function () {
+      if (!/^https:\/\//i.test(state.artUrl || '')) fallback(reason || 'timeout');
+      session.stop();
+    };
   }
 
   /* ---- client-side print-quality scoring ---- */
@@ -2788,7 +2935,7 @@
   function artworkProperties() {
       var props = {
         'Patch Shape': state.shape,                                   // which InDesign template
-        '_Artwork Print': (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
+        '_Artwork Print': state.failedPrint || (propArt && propArt.value) || state.artUrl, // customer's exact crop, 300 DPI (1200px)
         '_Quality Score': state.score || ''
       };
       // Group id shared by every line from this one add-to-cart (one artwork across
@@ -2797,6 +2944,7 @@
       var editorSettings = restoredEditorState;
       if (editorSettings) props['_Artwork Editor'] = JSON.stringify(editorSettings);
       props['_cl_batch'] = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      if (uploadDiagnostics()) props['_Artwork Upload'] = uploadDiagnostics();
       if (propOrig && propOrig.value) props['_Artwork Original'] = propOrig.value; // for Photoshop
       if (propPdf && propPdf.value) props['_Artwork PDF'] = propPdf.value;
       if (propPreview && propPreview.value) props['_Artwork Preview'] = propPreview.value; // framed patch visual
@@ -3055,6 +3203,7 @@
     var pinInputs = $$('input[type="hidden"][name^="properties["]', root);
     var freshInputs = pinInputs.map(function (input) { return input.value; });
     function loadPin(snapshot) {
+      retireUpload();
       pinRevision = snapshot ? (snapshot.revision || 0) : 0; pinImageLoading = false;
       if (uploadTimer) { clearTimeout(uploadTimer); uploadTimer = null; }
       closeEditor(); hideStep2(); hideStudio();
@@ -3072,7 +3221,12 @@
       if (textToggle) textToggle.checked = !!state.text;
       if (textGroup) textGroup.hidden = !state.text;
       if (fileInput) fileInput.value = '';
-      if (state.artUrl) applyArtwork(state.artUrl);
+      if (state.artUrl) {
+        applyArtwork(state.artUrl);
+        state.uploadNote = snapshot && snapshot.state.uploadNote || '';
+        state.failedPrint = snapshot && snapshot.state.failedPrint || '';
+        state.uploadExtras = snapshot && snapshot.state.uploadExtras || {};
+      }
       else {
         if (actions) actions.hidden = true;
         if (pfHint) pfHint.style.display = '';
@@ -3103,12 +3257,14 @@
         return settleArtwork().then(function () {
           if(captureRevision !== pinRevision) throw new Error('Your design changed while saving. Please save it again.');
           var properties = artworkProperties();
-          if (!/^https:\/\//.test(properties['_Artwork Print'] || '')) throw new Error('Your artwork is still preparing. Please try again.');
+          var support = /^\[upload-failed\]/.test(properties['_Artwork Print'] || '') &&
+            /^support-call /.test(state.uploadNote || '') && !!state.localArt;
+          if (!support && !/^https:\/\//.test(properties['_Artwork Print'] || '')) throw new Error('Your artwork is still preparing. Please try again.');
           return {
             variantId: (variantIdInput && variantIdInput.value) || (variants[0] && variants[0].id),
             revision: pinRevision,
             properties: properties,
-            preview: properties['_Artwork Preview'] || properties['_Artwork Print'],
+            preview: properties['_Artwork Preview'] || (support ? state.localArt : properties['_Artwork Print']),
             state: Object.assign({}, state), editor: copyPinEditor(edState),
             editorSettings: restoredEditorState, original: restoredOriginalUrl, print: restoredPrintUrl,
             enhanceUrls: restoredEnhanceUrls.slice(), aiDetail: lastAiDetail,
