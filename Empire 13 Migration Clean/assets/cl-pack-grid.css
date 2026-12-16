@@ -678,7 +678,7 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
     max-height: none; overflow: visible;
   }
   html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-pins"], [href$="/collections/us-license-plate-hats-mix-and-match-copy"])) .cl-golf-summary-footer {
-    position: sticky; bottom: 0; z-index: 5; background: #fff; border-top: 1px solid #e5e5e5; padding-top: 10px; box-shadow: 0 -4px 12px rgba(0, 0, 0, .06);
+    position: sticky; bottom: 0; z-index: 5; background: #fff; border-top: 1px solid #e5e5e5; padding-top: 10px; box-shadow: none;
   }
 }
 
