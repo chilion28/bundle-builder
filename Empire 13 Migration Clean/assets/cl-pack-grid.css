@@ -719,8 +719,81 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
 }
 .cl-perso-actions button { min-height: 44px !important; padding: 6px 4px !important; }
 .cl-perso-actions button[data-cl-hat-edit-handle] { color: #00a0ea !important; }
-.cl-pin-sheet .cl-clear-pack { min-width: 44px !important; min-height: 44px !important; padding: 6px 8px !important; }
-.cl-pin-sheet .cl-mobile-summary-close { white-space: nowrap !important; }
+
+/* Desktop & Mobile: allow GemPages accordion to auto-grow when dynamic fields appear,
+   and tighten shared-personalization typography & spacing (~20% smaller, consistent gaps). */
+.bundle-text-form .gp-accordion-item_body:not([style*="max-height: 0"]) {
+  max-height: none !important;
+}
+.bundle-text-form .cl-pack-shared-text,
+.bundle-text-form .cl-pack-second-line,
+.bundle-text-form [data-cl-shared-block] {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+.bundle-text-form [data-cl-shared-block] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+.bundle-text-form .cl-pack-shared-text {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+.bundle-text-form .cl-pack-shared-text input {
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 7px 10px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  box-sizing: border-box !important;
+}
+.bundle-text-form .cl-pack-second-line {
+  margin: 2px 0 0 !important;
+}
+.bundle-text-form .cl-pack-second-line p {
+  margin: 4px 0 0 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+.cl-pin-sheet .cl-golf-summary-head {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.cl-pin-sheet .cl-golf-summary-head h3 {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.2 !important;
+}
+.cl-pin-sheet .cl-clear-pack {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: auto !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 0 6px !important;
+  font-size: 12px !important;
+}
+.cl-pin-sheet .cl-mobile-summary-close {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
 .cl-pin-sheet .cl-golf-summary-qty button { min-width: 44px !important; min-height: 44px !important; }
 
 @media (max-width: 767px) {
@@ -754,8 +827,8 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
   .cl-hat-sheet .cl-pack-second-line p { margin: 4px 0 10px; font-size: 12px; }
   .cl-hat-sheet .cl-pack-shared-text input { margin-top: 4px; }
   .cl-hat-sheet [data-cl-shared-block] { margin: 0; }
-  .cl-hat-sheet .cl-pack-shared-text input { width: 100%; font-size: 16px; min-height: 44px; box-sizing: border-box; }
-  .cl-hat-sheet .cl-pack-shared-text, .cl-hat-sheet .cl-pack-second-line { font-size: 14px; overflow-wrap: anywhere; }
+  .cl-hat-sheet .cl-pack-shared-text input { width: 100%; font-size: 14px !important; min-height: 40px !important; padding: 7px 10px !important; box-sizing: border-box; }
+  .cl-hat-sheet .cl-pack-shared-text, .cl-hat-sheet .cl-pack-second-line { font-size: 12px !important; overflow-wrap: anywhere; }
   .cl-hat-sheet .cl-golf-summary-variant-row { grid-template-columns: 40px minmax(0,1fr) 116px; gap: 8px; }
   .cl-hat-sheet .cl-golf-summary-variant { overflow-wrap: anywhere; }
   .cl-hat-sheet .cl-golf-summary-qty { max-width: 100%; }
