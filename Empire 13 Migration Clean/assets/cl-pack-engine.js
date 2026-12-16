@@ -959,14 +959,14 @@
     }
 
     async function readCart() {
-      var response = await fetch('/cart.js', { headers: { Accept: 'application/json' } });
+      var response = await fetch('/cart.js', { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('The cart could not be read.');
       reconciledCart = await response.json();
       return reconciledCart;
     }
 
     async function removeCurrentBundle() {
-      var cart = reconciledCart || await readCart();
+      var cart = await readCart();
       var updates = {};
       (cart.items || []).forEach(function (line) {
         var props = line.properties || {};
@@ -1043,13 +1043,13 @@
       return values;
     }
 
-    async function restoreFromCart() {
+    async function restoreFromCart(force) {
       if (cartConfig.restoreOnLoad === false) return;
       if (slotConfigErrors.length) return;
       try {
         restoring = true;
         var cart = await readCart();
-        if (userHasInteracted) return;
+        if (userHasInteracted && !force) return;
         var candidate = (cart.items || []).filter(function (line) {
           return matchesBuilder(line.properties) && (line.properties || {})[propNames.bundleItem || '_bundle_item'] === 'true';
         });
@@ -1206,6 +1206,7 @@
     }, true);
 
     checkout.addEventListener('click', async function () {
+      if (window.clCheckoutInProgress) return;
       var totals = estimate();
       if (slotConfigErrors.length) { showError(slotConfigErrors[0]); return; }
       var missingSlots = incompleteSlots();
@@ -1249,9 +1250,12 @@
         properties[propNames.freeGiftLabel || '_bundle_free_gift_label'] = reward.label || 'Free gift included';
         items.push({ id: Number(reward.variantId), quantity: Number(reward.quantity) || 1, properties: properties });
       });
+      window.clCheckoutInProgress = true;
+      checkout.disabled = true;
+      try { await readCart(); } catch (error) { reconciledCart = null; }
       if (cartAlreadyMatches(items)) {
         cacheSelection();
-        if (typeof window.CLFreeGiftBuy2Reconcile === 'function') await window.CLFreeGiftBuy2Reconcile();
+        try { if (typeof window.CLFreeGiftBuy2Reconcile === 'function') await window.CLFreeGiftBuy2Reconcile(); } catch (promoError) {}
         window.location.assign((config.checkout || {}).destination || '/checkout');
         return;
       }
@@ -1268,6 +1272,7 @@
           var body = await response.json().catch(function () { return {}; });
           throw new Error(body.description || body.message || 'The bundle could not be added.');
         }
+        reconciledCart = null;
         cacheSelection();
         if (typeof window.CLFreeGiftBuy2Reconcile === 'function') await window.CLFreeGiftBuy2Reconcile();
         window.location.assign((config.checkout || {}).destination || '/checkout');
@@ -1276,6 +1281,54 @@
         showError(error.message || 'The bundle could not be added. Please try again.');
         render();
       }
+    });
+
+    // After Back from checkout the cart may have changed (removed, edited, emptied).
+    // Reconcile the page with it; the cart is re-read again at submit time.
+    function selectionMatchesCart(lines) {
+      var wanted = {};
+      var have = {};
+      selected.forEach(function (item) {
+        var key = String(item.variantId);
+        wanted[key] = (wanted[key] || 0) + item.quantity;
+      });
+      lines.forEach(function (line) {
+        var key = String(line.variant_id || line.id);
+        have[key] = (have[key] || 0) + line.quantity;
+      });
+      return Object.keys(wanted).concat(Object.keys(have)).every(function (key) {
+        return (wanted[key] || 0) === (have[key] || 0);
+      });
+    }
+
+    async function reconcileAfterReturn() {
+      if (window.clCheckoutInProgress) return;
+      try {
+        var cart = await readCart();
+        var lines = (cart.items || []).filter(function (line) {
+          return matchesBuilder(line.properties) && (line.properties || {})[propNames.bundleItem || '_bundle_item'] === 'true';
+        });
+        if (!lines.length) {
+          // The cart no longer holds this bundle: keep the selection as an unsubmitted draft.
+          if (selected.size) { bundleId = uid(builder.key); }
+          render();
+          return;
+        }
+        if (selectionMatchesCart(lines)) { render(); return; }
+        // The cart holds a different bundle than the page shows: the cart wins.
+        await restoreFromCart(true);
+      } catch (error) {
+        reconciledCart = null;
+        render();
+      }
+    }
+
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      window.clCheckoutInProgress = false;
+      reconciledCart = null;
+      render();
+      reconcileAfterReturn();
     });
 
     installSlotPresentation();

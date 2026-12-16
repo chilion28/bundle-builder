@@ -1820,6 +1820,7 @@ gp-product.cl-in-pack .gkBonhMcMd {
 
 <script>
   window.CL_BUILDER_CONFIG = {
+    collectionHandle: {{ collection.handle | json }},
     personalizationMode: {{ collection.metafields.custom.builder_personalization_mode.value | json }},
     minimumQuantity: {{ collection.metafields.custom.builder_minimum_quantity.value | json }},
     title: {{ collection.metafields.custom.builder_title | json }},
@@ -2102,6 +2103,7 @@ function initClPackBuilder() {
       : null;
 
     function checkoutRequirement(items, totalQty, sharedGroups) {
+      if (!getCurrentCollectionHandle()) return 'Open this builder from its collection page to check out';
       if (includedDesignHandles && items.some(item => !includedDesignHandles.has(item.handle))) {
         return 'Remove hats from designs outside this offer';
       }
@@ -4057,24 +4059,24 @@ descEl.innerHTML = product.description || '';
 }
 
     function getCurrentCollectionHandle() {
-  return window.location.pathname
-    .split('/collections/')[1]
-    ?.split('/')[0]
-    ?.split('?')[0] || '';
-}
-
-
-function getCurrentCollectionHandle() {
-  return window.location.pathname
-    .split('/collections/')[1]
-    ?.split('/')[0]
-    ?.split('?')[0] || '';
+  const clean = value => /^[a-z0-9][a-z0-9-]*$/i.test(String(value || '')) ? String(value) : '';
+  // 1) Configured by Liquid from the collection this section renders in.
+  // 2) Explicit pin for hosts that render outside a collection (page copies): window.CL_BUILDER_COLLECTION_HANDLE.
+  const configured = clean(window.CL_BUILDER_CONFIG?.collectionHandle) || clean(window.CL_BUILDER_COLLECTION_HANDLE);
+  if (configured) return configured;
+  // 3) Canonical URL, then 4) the path, as before. No guess is made beyond that.
+  const canonical = document.querySelector('link[rel="canonical"]')?.href || '';
+  return clean(canonical.split(/[?#]/)[0].split('/collections/')[1]?.split('/')[0]) ||
+    clean(window.location.pathname.split('/collections/')[1]?.split('/')[0]);
 }
 
 try {
-  var clPackMap = JSON.parse(localStorage.getItem('cl_bundle_collections') || '{}');
-  clPackMap[builderConfig.title] = getCurrentCollectionHandle();
-  localStorage.setItem('cl_bundle_collections', JSON.stringify(clPackMap));
+  const clResolvedHandle = getCurrentCollectionHandle();
+  if (clResolvedHandle) {
+    var clPackMap = JSON.parse(localStorage.getItem('cl_bundle_collections') || '{}');
+    clPackMap[builderConfig.title] = clResolvedHandle;
+    localStorage.setItem('cl_bundle_collections', JSON.stringify(clPackMap));
+  }
 } catch (e) {}
 
 
@@ -4221,6 +4223,12 @@ async function removeBuilderCartLines(lines) {
   if (clCheckoutInProgress) return;
   const bundleName = builderConfig.title;
   const bundleCollection = getCurrentCollectionHandle();
+  if (!bundleCollection) {
+    const identityMessage = 'We could not identify this collection, so checkout is paused. Please open this builder from its collection page.';
+    if (window.showBundleCartNotice) window.showBundleCartNotice(identityMessage);
+    else showPackNotice(identityMessage);
+    return;
+  }
 
   const chosen = Array.from(selected.values())
     .filter(item => item.qty > 0 && item.variantId);
@@ -4340,6 +4348,14 @@ async function removeBuilderCartLines(lines) {
     });
 
     document.querySelector('.cl-golf-checkout')?.addEventListener('click', addSelectedToCart);
+
+    // Restored from the back/forward cache: the checkout flag and button are stale.
+    // The cart itself is re-read on every submit, so no cart reconciliation is needed here.
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      clCheckoutInProgress = window.clCheckoutInProgress = false;
+      renderSummary();
+    });
 
     restoreBundleFromCart()
       .catch(error => console.warn('Could not restore the bundle cart.', error))
