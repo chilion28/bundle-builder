@@ -717,31 +717,6 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
   min-width: 44px !important;
   min-height: 44px !important;
 }
-.cl-perso-accordion {
-  margin: 8px 0 10px;
-  border: 1px solid #e2e2e2;
-  border-radius: 10px;
-  background: #fafafa;
-  padding: 0 12px;
-}
-.cl-perso-accordion__toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #111;
-  cursor: pointer;
-  list-style: none;
-}
-.cl-perso-accordion__toggle::-webkit-details-marker { display: none; }
-.cl-perso-accordion__toggle::after {
-  content: "▾";
-  font-size: 14px;
-  transition: transform .15s ease;
-}
-.cl-perso-accordion[open] > .cl-perso-accordion__toggle::after { transform: rotate(180deg); }
 .cl-perso-actions button { min-height: 44px !important; padding: 6px 4px !important; }
 .cl-perso-actions button[data-cl-hat-edit-handle] { color: #00a0ea !important; }
 .cl-pin-sheet .cl-clear-pack { min-width: 44px !important; min-height: 44px !important; padding: 6px 8px !important; }

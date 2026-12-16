@@ -1395,31 +1395,12 @@
     // The existing product editor is a body-level modal. Yield the top layer to it.
     var editor = document.querySelector('[data-cl-product-modal]');
     function editing() { return editor && editor.classList.contains('is-open'); }
-    function wrapHatFields() {
-      if (!hats || !media.matches) return;
-      var head = summary.querySelector('.cl-golf-summary-head');
-      var fields = summary.querySelector('.bundle-text-form, .cl-pack-shared-drawer');
-      if (!head || !fields) return;
-      var acc = summary.querySelector('.cl-perso-accordion');
-      if (!acc) {
-        acc = document.createElement('details');
-        acc.className = 'cl-perso-accordion';
-        acc.open = true;
-        var sum = document.createElement('summary');
-        sum.className = 'cl-perso-accordion__toggle';
-        sum.textContent = 'Custom Text & Personalization';
-        acc.append(sum);
-        head.after(acc);
-      }
-      if (fields.parentElement !== acc) acc.append(fields);
-    }
     function sync() {
       var open = !editing() && media.matches && summary.classList.contains('is-mobile-open');
       bar.hidden = open || (media.matches && editing());
       toggle.setAttribute('aria-expanded', String(open));
       if (!open && sheet.open) sheet.close();
       if (open && !sheet.open) {
-        wrapHatFields();
         sheet.showModal();
         sheet.scrollTop = summary.scrollTop = 0;
         close.focus({ preventScroll: true });
@@ -1439,26 +1420,12 @@
       if (media.matches) {
         document.body.append(bar, sheet);
         sheet.append(summary);
-        // Keep shared inputs in the scrollable part, outside the sticky checkout footer,
-        // wrapped in a collapsible accordion so Pack Reward & items stay reachable.
+        // Keep shared inputs in the scrollable part, outside the sticky checkout footer.
         if (hats) {
           var footer = summary.querySelector('.cl-golf-summary-footer');
           var fields = footer && footer.querySelector('.bundle-text-form, .cl-pack-shared-drawer');
           var head = summary.querySelector('.cl-golf-summary-head');
-          if (fields && head) {
-            var acc = summary.querySelector('.cl-perso-accordion');
-            if (!acc) {
-              acc = document.createElement('details');
-              acc.className = 'cl-perso-accordion';
-              acc.open = true;
-              var sum = document.createElement('summary');
-              sum.className = 'cl-perso-accordion__toggle';
-              sum.textContent = 'Custom Text & Personalization';
-              acc.append(sum);
-              head.after(acc);
-            }
-            acc.append(fields);
-          }
+          if (fields && head) head.after(fields);
         }
         bar.classList.add('cl-pin-dock');
       } else {
