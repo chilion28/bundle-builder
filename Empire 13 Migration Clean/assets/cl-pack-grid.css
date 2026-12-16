@@ -726,8 +726,26 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
 @media (max-width: 767px) {
   .cl-hat-sheet .bundle-text-form {
     display: block !important; position: static !important; width: 100% !important;
-    padding: 12px 0 !important; margin: 0 !important; min-width: 0;
+    padding: 8px 0 12px !important; margin: 0 !important; min-width: 0;
   }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-item {
+    border: 1px solid #dbdbdb; border-radius: 8px; background: #fff; overflow: hidden;
+  }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-item_header {
+    display: flex !important; flex-direction: row-reverse !important; align-items: center !important;
+    justify-content: space-between !important; gap: 12px !important; padding: 10px 12px !important; cursor: pointer;
+  }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-item_header > .gp-flex {
+    display: flex !important; align-items: center !important; gap: 8px !important; min-width: 0;
+  }
+  .cl-hat-sheet .bundle-text-form .gp-inline-flex {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 auto;
+  }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-text-content {
+    font-size: 14px !important; font-weight: 600 !important; line-height: 1.4 !important; color: #151515 !important;
+  }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-text-content p { margin: 0 !important; }
+  .cl-hat-sheet .bundle-text-form .gp-accordion-item > div:last-child { padding: 0 12px 12px !important; }
   .cl-hat-sheet .bundle-text-form h2, .cl-hat-sheet .bundle-text-form h3 {
     font: 700 15px/1.3 Inter, Arial, sans-serif !important; margin: 0 0 8px !important;
   }
