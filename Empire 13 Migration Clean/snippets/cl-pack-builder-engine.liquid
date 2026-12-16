@@ -2816,6 +2816,7 @@ function initClPackBuilder() {
   });
 
     message.textContent = getProgressMessage(totalQty);
+    message.hidden = builderConfig.giftTiers.length > 0;
 }
 
     function groupSummaryItems(items) {
@@ -3007,6 +3008,8 @@ function renderGiftProgressBanner(totalQty) {
 
   // Single pack size: the gift is already folded into the main progress line.
   if (packSizes.length <= 1) { el?.remove(); return; }
+  // The visual gift card below the reward box now carries the gift countdown.
+  if (builderConfig.giftTiers.length) { el?.remove(); return; }
 
   const tier = getNextGiftTier(totalQty);
 
@@ -3169,7 +3172,14 @@ function renderGiftProgressBanner(totalQty) {
       pill.textContent = `${money(price)} / ${builderConfig.itemSingular} ✓`;
       pill.classList.add('is-unlocked');
     } else {
-      pill.textContent = `Unlock ${money(price)}/${builderConfig.itemSingular} when you buy ${focus}`;
+      if (builderConfig.giftTiers.length) {
+        const left = focus - totalQty;
+        pill.textContent = totalQty === 0
+          ? `Add ${focus} ${focus === 1 ? builderConfig.itemSingular : builderConfig.itemPlural} for ${money(price)}/${builderConfig.itemSingular}`
+          : `Add ${left} more for ${money(price)}/${builderConfig.itemSingular}`;
+      } else {
+        pill.textContent = `Unlock ${money(price)}/${builderConfig.itemSingular} when you buy ${focus}`;
+      }
       pill.classList.remove('is-unlocked');
     }
   }
@@ -3179,7 +3189,7 @@ function renderGiftProgressBanner(totalQty) {
   if (giftEl) {
     const giftTier =
       builderConfig.giftTiers.find(t => t.minQty === focus) || getNextGiftTier(totalQty);
-    if (giftTier) {
+    if (giftTier && !builderConfig.giftTiers.length) {
       giftEl.textContent = `Free gift: ${giftTier.variants.map(v => v.title).join(' & ')}`;
       giftEl.style.display = '';
     } else {
@@ -3288,6 +3298,9 @@ document.querySelector('.cl-discount-breakdown')?.remove();
 
     if (!items.length) {
       list.innerHTML = '';
+      // Show the locked gift card from the start (0 pins), not only after the first pin.
+      const lockedGiftCards = buildGiftCardsHtml(0);
+      if (lockedGiftCards) list.insertAdjacentHTML('afterbegin', lockedGiftCards);
       return;
     }
 
@@ -3401,7 +3414,9 @@ list.innerHTML = groups.map(group => {
   `;
 }).join('');
 
-const giftCardsHtml = builderConfig.giftTiers.flatMap(tier => {
+// Declared as a function so the locked gift card can also show at 0 pins.
+function buildGiftCardsHtml(totalQty) {
+return builderConfig.giftTiers.flatMap(tier => {
   const isUnlocked = totalQty >= tier.minQty;
   const tierKey = tier.minQty;
   const justUnlocked = isUnlocked && !unlockedGiftTierKeys.has(tierKey);
@@ -3438,7 +3453,7 @@ const giftCardsHtml = builderConfig.giftTiers.flatMap(tier => {
         <img src="${normalizeImage(gift.image)}" alt="">
         <div class="cl-free-gift-wrap">
           <div class="cl-free-gift-title">${gift.title}</div>
-          <div class="cl-free-gift-label">Add ${remaining} more ${itemWord} to unlock</div>
+          <div class="cl-free-gift-label">${totalQty === 0 ? `Add ${remaining} ${itemWord} to unlock FREE` : `Add ${remaining} more ${itemWord} to unlock`}</div>
           <div class="cl-golf-summary-price">
             <strong>${money(gift.price)}</strong>
           </div>
@@ -3452,6 +3467,9 @@ const giftCardsHtml = builderConfig.giftTiers.flatMap(tier => {
     `;
   });
 }).join('');
+}
+
+const giftCardsHtml = buildGiftCardsHtml(totalQty);
 
 if (giftCardsHtml) {
   list.insertAdjacentHTML('afterbegin', giftCardsHtml);
