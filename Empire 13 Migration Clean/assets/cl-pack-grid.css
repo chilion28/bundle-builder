@@ -802,8 +802,19 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
     padding: 8px 0 12px !important; margin: 0 !important; min-width: 0;
   }
   .cl-hat-sheet .bundle-text-form .gp-accordion-item {
-    border: 1px solid #dbdbdb; border-radius: 8px; background: #fff; overflow: hidden;
+    border: 1px solid #dbdbdb; border-radius: 10px !important; background: #fff; overflow: hidden;
   }
+  .cl-pin-sheet .cl-golf-reward-card { border-radius: 10px !important; padding: 12px !important; }
+  .cl-pin-sheet .cl-golf-reward-top { gap: 6px !important; align-items: center !important; }
+  .cl-pin-sheet .cl-golf-reward-label { font-size: 10px !important; letter-spacing: .06em !important; white-space: nowrap !important; }
+  .cl-pin-sheet .cl-golf-reward-pill {
+    font-size: 10.5px !important; line-height: 1.2 !important; padding: 5px 10px !important;
+    white-space: nowrap !important; border-radius: 8px !important; text-align: center !important;
+  }
+  dialog.cl-pin-sheet { border-radius: 12px 12px 0 0 !important; }
+  body > .cl-mobile-pack-bar.cl-pin-dock,
+  .cl-pin-dock.cl-mobile-pack-bar button.cl-mobile-pack-toggle { border-radius: 12px !important; }
+  .cl-pin-sheet .cl-mobile-summary-close { border-radius: 10px !important; }
   .cl-hat-sheet .bundle-text-form .gp-accordion-item_header {
     display: flex !important; flex-direction: row-reverse !important; align-items: center !important;
     justify-content: space-between !important; gap: 12px !important; padding: 10px 12px !important; cursor: pointer;
