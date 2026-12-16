@@ -754,9 +754,11 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
 .bundle-text-form .cl-pack-second-line {
   margin: 2px 0 0 !important;
 }
-.bundle-text-form .cl-pack-second-line p {
+.bundle-text-form .cl-pack-second-line p,
+.bundle-text-form .gp-accordion-item_body [data-gp-text],
+.bundle-text-form .gp-accordion-item_body [data-gp-text] p {
   margin: 4px 0 0 !important;
-  font-size: 11px !important;
+  font-size: 10px !important;
   line-height: 1.35 !important;
 }
 .cl-pin-sheet .cl-golf-summary-head {
