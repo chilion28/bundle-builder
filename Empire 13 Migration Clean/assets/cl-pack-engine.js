@@ -141,6 +141,7 @@
     var userHasInteracted = false;
     var restoring = false;
     var cachedDraft = null;
+    var pendingAttempt = null;
     var editingSelectionId = '';
     var editorSourceCard = null;
     var editorSelectionId = '';
@@ -1211,6 +1212,152 @@
       else summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, true);
 
+    // ---- Cart transaction helpers (add-first replacement) -------------------
+    function cartError(kind, message, status, retryAfter) {
+      var error = new Error(message);
+      error.kind = kind;
+      error.status = status || 0;
+      error.retryAfter = retryAfter || 0;
+      return error;
+    }
+
+    function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+    // kind: server | network | rejected
+    async function addItems(list) {
+      var response;
+      try {
+        response = await fetch('/cart/add.js', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: list })
+        });
+      } catch (networkError) {
+        throw cartError('network', 'Connection problem while adding the bundle.');
+      }
+      if (response.ok) return response;
+      var body = await response.json().catch(function () { return {}; });
+      var text = String(body.description || body.message || '');
+      throw cartError(response.status >= 500 ? 'server' : 'rejected', text || 'The bundle could not be added.', response.status);
+    }
+
+    function isAmbiguous(error) { return !!error && (error.kind === 'network' || error.kind === 'server'); }
+
+    function bundleLines(cart, id) {
+      return ((cart && cart.items) || []).filter(function (line) {
+        return (line.properties || {})[propNames.bundleId || '_bundle_id'] === id;
+      });
+    }
+
+    function isGiftLine(line) {
+      return (line.properties || {})[propNames.freeGift || '_bundle_free_gift'] === 'true';
+    }
+
+    function stagedFor(cart, id) {
+      var lines = bundleLines(cart, id);
+      var paid = 0;
+      var gifts = {};
+      var total = 0;
+      lines.forEach(function (line) {
+        total += line.quantity;
+        if (isGiftLine(line)) gifts[String(line.variant_id || line.id)] = (gifts[String(line.variant_id || line.id)] || 0) + line.quantity;
+        else paid += line.quantity;
+      });
+      return { lines: lines, paid: paid, gifts: gifts, total: total };
+    }
+
+    async function updateCart(updates, failureMessage) {
+      if (!Object.keys(updates).length) return reconciledCart;
+      var response;
+      try {
+        response = await fetch('/cart/update.js', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ updates: updates })
+        });
+      } catch (networkError) {
+        throw cartError('network', failureMessage);
+      }
+      if (!response.ok) throw cartError(response.status >= 500 ? 'server' : 'rejected', failureMessage, response.status);
+      reconciledCart = await response.json();
+      return reconciledCart;
+    }
+
+    async function removeLines(lines, message) {
+      var updates = {};
+      lines.forEach(function (line) { updates[line.key] = 0; });
+      return updateCart(updates, message || 'The bundle could not be updated.');
+    }
+
+    // Removes only lines carrying this attempt's id. Used for proven partial attempts.
+    async function removeBundleById(id) {
+      var cart = await readCart();
+      return removeLines(bundleLines(cart, id));
+    }
+
+    // Verify the new bundle, then remove every other line that belongs to this builder in one update.
+    async function finalizeBundle(keepId, expectedPaid) {
+      var cart = await readCart();
+      var updates = {};
+      var paidQuantity = 0;
+      (cart.items || []).forEach(function (line) {
+        var props = line.properties || {};
+        if (props[propNames.bundleId || '_bundle_id'] === keepId) {
+          if (!isGiftLine(line)) paidQuantity += line.quantity;
+          return;
+        }
+        if (matchesBuilder(props)) updates[line.key] = 0;
+      });
+      if (paidQuantity !== expectedPaid) throw cartError('partial', 'Your bundle was only partly added. Please try again.');
+      await updateCart(updates, 'Your previous bundle could not be updated. Please try again.');
+      if (!Object.keys(updates).length) reconciledCart = cart;
+      return reconciledCart;
+    }
+
+    function bundleProperties(id, totals) {
+      var properties = {};
+      properties[propNames.pack || 'Pack'] = builder.title;
+      properties[propNames.builder || '_builder'] = builder.key;
+      properties[propNames.bundleName || '_bundle_name'] = builder.title;
+      properties[propNames.bundleId || '_bundle_id'] = id;
+      properties[propNames.bundleCollection || '_bundle_collection'] = (config.source || {}).collectionHandle || '';
+      // The deployed checkout validator treats this as the size actually
+      // submitted, not the promotion target. Keep partial packs valid while
+      // the pricing backend independently unlocks the target discount.
+      properties[propNames.bundleSize || '_bundle_size'] = String(totals.total);
+      properties[propNames.bundleMax || '_bundle_max'] = String(maximum);
+      properties[propNames.bundleBuilderUrl || '_bundle_builder_url'] = builder.builderUrl || window.location.pathname;
+      return properties;
+    }
+
+    function buildSubmission(id, totals) {
+      var paid = Array.from(selected.values()).map(function (item) {
+        var properties = Object.assign({}, item.properties, bundleProperties(id, totals));
+        properties[propNames.bundleItem || '_bundle_item'] = 'true';
+        return { id: Number(item.variantId), quantity: item.quantity, properties: properties };
+      });
+      var gifts = rewards.filter(function (reward) {
+        return reward.autoAdd !== false && rewardIsUnlocked(reward, totals.total);
+      }).map(function (reward) {
+        var properties = bundleProperties(id, totals);
+        properties[propNames.freeGift || '_bundle_free_gift'] = 'true';
+        properties[propNames.freeGiftMin || '_bundle_free_gift_min'] = String(Number(reward.minimum) || target);
+        properties[propNames.freeGiftLabel || '_bundle_free_gift_label'] = reward.label || 'Free gift included';
+        return { id: Number(reward.variantId), quantity: Number(reward.quantity) || 1, properties: properties };
+      });
+      return { paid: paid, gifts: gifts };
+    }
+
+    function goToCheckout() {
+      window.location.assign((config.checkout || {}).destination || '/checkout');
+    }
+
+    // Promo reconciliation is optional and must never undo or block a committed bundle.
+    async function reconcilePromo() {
+      if (typeof window.CLFreeGiftBuy2Reconcile !== 'function') return;
+      try {
+        await Promise.race([Promise.resolve(window.CLFreeGiftBuy2Reconcile()), sleep(4000)]);
+      } catch (promoError) { /* ignored on purpose */ }
+    }
+
     checkout.addEventListener('click', async function () {
       if (window.clCheckoutInProgress) return;
       var totals = estimate();
@@ -1223,69 +1370,82 @@
         return;
       }
       if (totals.total < minimumCheckout) { showError('Please select at least ' + minimumCheckout + ' ' + itemSingular + '.'); return; }
-      var items = Array.from(selected.values()).map(function (item) {
-        var properties = Object.assign({}, item.properties);
-        properties[propNames.pack || 'Pack'] = builder.title;
-        properties[propNames.builder || '_builder'] = builder.key;
-        properties[propNames.bundleName || '_bundle_name'] = builder.title;
-        properties[propNames.bundleId || '_bundle_id'] = bundleId;
-        properties[propNames.bundleCollection || '_bundle_collection'] = (config.source || {}).collectionHandle || '';
-        properties[propNames.bundleItem || '_bundle_item'] = 'true';
-        // The deployed checkout validator treats this as the size actually
-        // submitted, not the promotion target. Keep partial packs valid while
-        // the pricing backend independently unlocks the target discount.
-        properties[propNames.bundleSize || '_bundle_size'] = String(totals.total);
-        properties[propNames.bundleMax || '_bundle_max'] = String(maximum);
-        properties[propNames.bundleBuilderUrl || '_bundle_builder_url'] = builder.builderUrl || window.location.pathname;
-        return { id: Number(item.variantId), quantity: item.quantity, properties: properties };
-      });
-      rewards.filter(function (reward) {
-        return reward.autoAdd !== false && rewardIsUnlocked(reward, totals.total);
-      }).forEach(function (reward) {
-        var properties = {};
-        properties[propNames.pack || 'Pack'] = builder.title;
-        properties[propNames.builder || '_builder'] = builder.key;
-        properties[propNames.bundleName || '_bundle_name'] = builder.title;
-        properties[propNames.bundleId || '_bundle_id'] = bundleId;
-        properties[propNames.bundleCollection || '_bundle_collection'] = (config.source || {}).collectionHandle || '';
-        properties[propNames.bundleSize || '_bundle_size'] = String(totals.total);
-        properties[propNames.bundleMax || '_bundle_max'] = String(maximum);
-        properties[propNames.bundleBuilderUrl || '_bundle_builder_url'] = builder.builderUrl || window.location.pathname;
-        properties[propNames.freeGift || '_bundle_free_gift'] = 'true';
-        properties[propNames.freeGiftMin || '_bundle_free_gift_min'] = String(Number(reward.minimum) || target);
-        properties[propNames.freeGiftLabel || '_bundle_free_gift_label'] = reward.label || 'Free gift included';
-        items.push({ id: Number(reward.variantId), quantity: Number(reward.quantity) || 1, properties: properties });
-      });
-      window.clCheckoutInProgress = true;
-      checkout.disabled = true;
-      try { await readCart(); } catch (error) { reconciledCart = null; }
-      if (cartAlreadyMatches(items)) {
-        cacheSelection(true);
-        try { if (typeof window.CLFreeGiftBuy2Reconcile === 'function') await window.CLFreeGiftBuy2Reconcile(); } catch (promoError) {}
-        window.location.assign((config.checkout || {}).destination || '/checkout');
+      if (!(config.source || {}).collectionHandle) {
+        showError('This bundle cannot be checked out from this page. Please open it from its collection.');
+        validationError('missing_collection_handle', 'Bundle collection handle is empty.', {});
         return;
       }
+
+      // Synchronous from here to the first await: a second tap cannot start another submit.
+      window.clCheckoutInProgress = true;
       checkout.disabled = true;
-      checkout.textContent = 'Adding your bundle...';
+      var navigating = false;
+      var attemptId = null;
       try {
-        window.clCheckoutInProgress = true;
-        await removeCurrentBundle();
-        var response = await fetch('/cart/add.js', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ items: items })
-        });
-        if (!response.ok) {
-          var body = await response.json().catch(function () { return {}; });
-          throw new Error(body.description || body.message || 'The bundle could not be added.');
+        try { await readCart(); } catch (readError) {
+          reconciledCart = null;
+          throw cartError('network', 'We could not check your cart. Please check your connection and try again.');
         }
-        reconciledCart = null;
+        var current = buildSubmission(bundleId, totals);
+        if (cartAlreadyMatches(current.paid.concat(current.gifts))) {
+          cacheSelection(true);
+          await reconcilePromo();
+          navigating = true;
+          goToCheckout();
+          return;
+        }
+
+        // One id per distinct submission. An ambiguous failure keeps the id, so a retry
+        // finds what was already staged and adds only what is missing.
+        var probe = buildSubmission('', totals);
+        var signature = JSON.stringify([probe.paid, probe.gifts]);
+        if (!pendingAttempt || pendingAttempt.signature !== signature) {
+          pendingAttempt = { signature: signature, id: uid(builder.key) };
+        }
+        attemptId = pendingAttempt.id;
+        var next = buildSubmission(attemptId, totals);
+        var all = next.paid.concat(next.gifts);
+        var expectedPaid = next.paid.reduce(function (sum, item) { return sum + item.quantity; }, 0);
+        var expectedAll = all.reduce(function (sum, item) { return sum + item.quantity; }, 0);
+        checkout.textContent = 'Adding your bundle...';
+
+        var staged = stagedFor(reconciledCart, attemptId);
+        if (staged.total !== expectedAll) {
+          // Only lines carrying this attempt's own id are removed; the shopper's existing bundle is untouched.
+          await removeLines(staged.lines, 'A previous attempt could not be cleared. Please try again.');
+          try { await addItems(all); } catch (addError) {
+            if (!isAmbiguous(addError)) throw addError;
+            // Ambiguous: Shopify may have processed the request. Trust the cart, not the error.
+            var after = null;
+            try { after = await readCart(); } catch (readError) { after = null; }
+            if (!after || stagedFor(after, attemptId).total !== expectedAll) {
+              addError.unconfirmed = true;
+              throw addError;
+            }
+          }
+        }
+
+        await finalizeBundle(attemptId, expectedPaid);
+        // Committed: nothing below may remove the new bundle.
+        bundleId = attemptId;
+        pendingAttempt = null;
         cacheSelection(true);
-        if (typeof window.CLFreeGiftBuy2Reconcile === 'function') await window.CLFreeGiftBuy2Reconcile();
-        window.location.assign((config.checkout || {}).destination || '/checkout');
+        await reconcilePromo();
+        navigating = true;
+        goToCheckout();
       } catch (error) {
-        window.clCheckoutInProgress = false;
-        showError(error.message || 'The bundle could not be added. Please try again.');
-        render();
+        if (error && error.kind === 'partial' && attemptId) {
+          // Proven partial: this attempt's lines are incomplete. Remove only them.
+          try { await removeBundleById(attemptId); pendingAttempt = null; } catch (cleanupError) {}
+        }
+        var message = error && error.message || 'The bundle could not be added. Please try again.';
+        if (error && error.unconfirmed) message = 'We could not confirm your bundle was saved. Tap checkout again; it will not be added twice.';
+        showError(message);
+      } finally {
+        if (!navigating) {
+          window.clCheckoutInProgress = false;
+          render();
+        }
       }
     });
 
