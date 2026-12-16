@@ -1840,7 +1840,8 @@ gp-product.cl-in-pack .gkBonhMcMd {
             title: {{ variant.product.title | json }},
             variantTitle: {{ variant.title | json }},
             image: {{ variant.image | default: variant.product.featured_image | image_url: width: 160 | json }},
-            price: {{ variant.price | json }}
+            price: {{ variant.price | json }},
+            available: {{ variant.available | json }}
           }{% unless forloop.last %},{% endunless %}
         {% endfor %}
       ]
@@ -1894,6 +1895,8 @@ function initClPackBuilder() {
     let activeModalCard = null;
     let clCheckoutInProgress = false;
     let pendingSubmission = null;
+    let giftSkipKey = null;
+    let giftSkipReason = '';
     let discountStatus = "loading";
 
     function normalizeConfigValue(value, fallback) {
@@ -3263,7 +3266,8 @@ document.querySelector('.cl-discount-breakdown')?.remove();
     checkoutBtn.disabled = clCheckoutInProgress || Boolean(requirement);
     if (!clCheckoutInProgress) {
       checkoutBtn.textContent = requirement ||
-        (estimatePending ? 'Go to Checkout' : `Go to Checkout (${money(estimatedTotal)})`);
+        (giftSkipKey !== null && giftSkipKey === submissionKey() ? 'Continue without free gift' :
+          (estimatePending ? 'Go to Checkout' : `Go to Checkout (${money(estimatedTotal)})`));
     }
 
     const mobileCount = document.querySelector('[data-cl-mobile-pack-count]');
@@ -4080,6 +4084,111 @@ try {
 } catch (e) {}
 
 
+function notifyPack(message) {
+  if (window.showBundleCartNotice) window.showBundleCartNotice(message);
+  else showPackNotice(message);
+}
+
+function cartError(kind, message, status, retryAfter) {
+  const error = new Error(message);
+  error.kind = kind;
+  error.status = status || 0;
+  error.retryAfter = retryAfter || 0;
+  return error;
+}
+
+// kind: inventory | rate_limit | server | network | rejected
+async function postCartItems(list) {
+  let response;
+  try {
+    response = await fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: list })
+    });
+  } catch (networkError) {
+    throw cartError('network', 'Connection problem while adding your pack.');
+  }
+  if (response.ok) return response;
+  const data = await response.json().catch(() => ({}));
+  const text = String(data.description || data.message || '');
+  let kind = 'rejected';
+  if (response.status === 429 || response.status === 430) kind = 'rate_limit';
+  else if (response.status >= 500) kind = 'server';
+  else if (response.status === 422 && /sold out|out of stock|not available|unavailable|can only add|only have|are in your cart|no longer|insufficient/i.test(text)) kind = 'inventory';
+  throw cartError(kind, text || 'Could not add your pack. Please try again.', response.status, Number(response.headers.get('Retry-After')) || 0);
+}
+
+function isAmbiguousCartError(error) {
+  return error?.kind === 'network' || error?.kind === 'server';
+}
+
+function stagedFor(cart, bundleId) {
+  const lines = cart.items.filter(line => line.properties?._bundle_id === bundleId);
+  const gifts = {};
+  let paid = 0;
+  lines.forEach(line => {
+    if (line.properties?._bundle_free_gift === 'true') {
+      const key = String(line.variant_id || line.id);
+      gifts[key] = (gifts[key] || 0) + line.quantity;
+    } else paid += line.quantity;
+  });
+  return { lines, paid, gifts };
+}
+
+// A repeated add would merge into the existing gift line and create a second, paid unit,
+// so gifts are added only when missing, with one bounded retry for transient errors.
+async function addMissingGifts(gifts, bundleId) {
+  let cart = await readBuilderCart();
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const have = stagedFor(cart, bundleId).gifts;
+    const missing = gifts.filter(gift => (have[String(gift.id)] || 0) < gift.quantity);
+    if (!missing.length) return null;
+    try {
+      await postCartItems(missing);
+      return null;
+    } catch (error) {
+      if (error.kind === 'inventory') return { kind: 'inventory' };
+      const transient = error.kind === 'rate_limit' || isAmbiguousCartError(error);
+      if (!transient || attempt === 1) return { kind: error.kind === 'rate_limit' ? 'busy' : (error.kind === 'rejected' ? 'rejected' : 'network') };
+      await new Promise(resolve => setTimeout(resolve, error.retryAfter ? Math.min(error.retryAfter * 1000, 3000) : 1200));
+      try { cart = await readBuilderCart(); } catch (readError) { return { kind: 'network' }; }
+    }
+  }
+  return null;
+}
+
+function giftIssueMessage() {
+  return giftSkipReason === 'inventory'
+    ? 'Your free gift just sold out. Your pack price is unchanged.'
+    : 'We could not add your free gift right now. Your pack is saved and the price is unchanged. You can continue without it.';
+}
+
+async function updateBuilderCart(updates) {
+  if (!Object.keys(updates).length) return;
+  let response;
+  try {
+    response = await fetch('/cart/update.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updates })
+    });
+  } catch (networkError) {
+    throw cartError('network', 'Could not update your previous pack. Please try again.');
+  }
+  if (!response.ok) throw cartError(response.status >= 500 ? 'server' : 'rejected', 'Could not update your previous pack. Please try again.', response.status);
+}
+
+function submissionKey() {
+  return JSON.stringify([
+    Array.from(selected.entries(), ([key, item]) => [key, item.qty]),
+    sharedTextInput?.value || '',
+    sharedSecondLineToggle?.checked || false,
+    sharedSecondLineInput?.value || '',
+    Array.from(sharedExtraInputs.values(), control => control.input.value)
+  ]);
+}
+
 async function readBuilderCart() {
   const response = await fetch('/cart.js', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not read your cart.');
@@ -4261,7 +4370,7 @@ async function removeBuilderCartLines(lines) {
 
   const freeGiftItems = builderConfig.giftTiers
     .filter(tier => totalQty >= tier.minQty)
-    .flatMap(tier => tier.variants.map(gift => ({
+    .flatMap(tier => tier.variants.filter(gift => gift.available !== false).map(gift => ({
       id: Number(gift.id),
       quantity: 1,
       properties: {
@@ -4277,58 +4386,91 @@ async function removeBuilderCartLines(lines) {
     }
     })));
 
-  const items = [...selectedItems, ...freeGiftItems];
-  const signature = JSON.stringify(items);
+  const skipGifts = giftSkipKey !== null && giftSkipKey === submissionKey();
+  const signature = JSON.stringify([selectedItems, freeGiftItems]);
   if (pendingSubmission?.signature !== signature) {
     pendingSubmission = { signature, bundleId: `cl-pack-${Date.now()}-${Math.random().toString(36).slice(2)}` };
   }
   const { bundleId } = pendingSubmission;
-  items.forEach(item => { item.properties._bundle_id = bundleId; });
+  [...selectedItems, ...freeGiftItems].forEach(item => { item.properties._bundle_id = bundleId; });
+  const paidQty = selectedItems.reduce((qty, item) => qty + item.quantity, 0);
 
   const btn = document.querySelector('.cl-golf-checkout');
   clCheckoutInProgress = window.clCheckoutInProgress = true;
   btn.disabled = true;
   btn.textContent = 'Preparing checkout...';
 
+  let navigating = false;
   try {
-    const existing = await readBuilderCart();
-    const staged = existing.items.filter(line => line.properties?._bundle_id === bundleId);
-    const expectedQty = items.reduce((qty, item) => qty + item.quantity, 0);
-    const stagedQty = staged.reduce((qty, line) => qty + line.quantity, 0);
-    if (stagedQty !== expectedQty) {
-      // An interrupted request can leave partial lines. Remove only this attempt.
-      await removeBuilderCartLines(staged);
-      const response = await fetch('/cart/add.js', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items })
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.description || data.message || 'Could not add your pack. Please try again.');
+    let cart = await readBuilderCart();
+    let staged = stagedFor(cart, bundleId);
+    if (staged.paid !== paidQty) {
+      // Only lines carrying this attempt's own id are removed; the shopper's existing pack is untouched.
+      await removeBuilderCartLines(staged.lines);
+      try {
+        await postCartItems(selectedItems);
+      } catch (error) {
+        if (!isAmbiguousCartError(error)) throw error;
+        // Ambiguous (network / 5xx): Shopify may have processed it. Trust the cart, not the error.
+        const after = await readBuilderCart().catch(() => null);
+        if (!after || stagedFor(after, bundleId).paid !== paidQty) {
+          error.unconfirmed = true;
+          throw error;
+        }
       }
     }
 
-    const cart = await readBuilderCart();
-    const replacementQty = cart.items
-      .filter(line => line.properties?._bundle_id === bundleId)
-      .reduce((qty, line) => qty + line.quantity, 0);
-    if (replacementQty !== expectedQty) throw new Error('Your pack was only partly added. Please try again.');
+    // Gifts are optional to pricing and validation: they never block the paid pack.
+    let giftIssue = null;
+    if (freeGiftItems.length && !skipGifts) giftIssue = await addMissingGifts(freeGiftItems, bundleId);
 
-    await removeBuilderCartLines(cart.items.filter(line =>
-      bundleCollection && line.properties?._bundle_collection === bundleCollection &&
-      line.properties?._bundle_id !== bundleId
-    ));
+    cart = await readBuilderCart();
+    staged = stagedFor(cart, bundleId);
+    if (staged.paid !== paidQty) {
+      const partial = new Error('Your pack was only partly added. Please try again.');
+      partial.kind = 'partial';
+      throw partial;
+    }
+
+    // Trim merged gifts above the requested quantity, then remove the shopper's other packs for this collection.
+    const wantedGifts = new Map(skipGifts || giftIssue ? [] : freeGiftItems.map(gift => [String(gift.id), gift.quantity]));
+    const updates = {};
+    cart.items.forEach(line => {
+      if (line.properties?._bundle_id === bundleId) {
+        if (line.properties?._bundle_free_gift === 'true') {
+          const wanted = wantedGifts.get(String(line.variant_id || line.id)) || 0;
+          if (line.quantity > wanted) updates[line.key] = wanted;
+        }
+      } else if (bundleCollection && line.properties?._bundle_collection === bundleCollection) {
+        updates[line.key] = 0;
+      }
+    });
+    await updateBuilderCart(updates);
+
+    if (giftIssue) {
+      giftSkipKey = submissionKey();
+      giftSkipReason = giftIssue.kind;
+      notifyPack(giftIssueMessage());
+      return;
+    }
 
     btn.textContent = 'Going to checkout...';
+    navigating = true;
     window.location.href = '/checkout';
   } catch (error) {
-    clCheckoutInProgress = window.clCheckoutInProgress = false;
     console.error(error);
-    renderSummary();
-    const message = error.message || 'Could not save your pack. Please try again.';
-    if (window.showBundleCartNotice) window.showBundleCartNotice(message);
-    else showPackNotice(message);
+    if (error?.kind === 'partial') {
+      try { await removeBuilderCartLines(stagedFor(await readBuilderCart(), bundleId).lines); } catch (cleanupError) {}
+    }
+    let message = error?.message || 'Could not save your pack. Please try again.';
+    if (error?.unconfirmed) message = 'We could not confirm your pack was saved. Tap checkout again; it will not be added twice.';
+    else if (error?.kind === 'rate_limit') message = 'The store is busy. Please wait a moment and try again.';
+    notifyPack(message);
+  } finally {
+    if (!navigating) {
+      clCheckoutInProgress = window.clCheckoutInProgress = false;
+      renderSummary();
+    }
   }
 }
 

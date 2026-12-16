@@ -106,7 +106,7 @@
     var pricing = config.pricing || {};
     var pricingTiers = Array.isArray(pricing.tiers) ? pricing.tiers.slice() : [];
     var rewards = Array.isArray(config.rewards) ? config.rewards.filter(function (reward) {
-      return reward && reward.type === 'free_product' && reward.variantId;
+      return reward && reward.type === 'free_product' && reward.variantId && reward.available !== false;
     }) : [];
     var editingConfig = config.editing || {};
     var cartConfig = config.cart || {};
@@ -142,6 +142,8 @@
     var restoring = false;
     var cachedDraft = null;
     var pendingAttempt = null;
+    var giftSkipPending = false;
+    var giftSkipReason = '';
     var editingSelectionId = '';
     var editorSourceCard = null;
     var editorSelectionId = '';
@@ -326,6 +328,8 @@
       }
     }
     function publishChanged(reason) {
+      giftSkipPending = false;
+      giftSkipReason = '';
       cacheSelection();
       dispatch('cl:pack:changed', { builderKey: builder.key, bundleId: bundleId, state: state(), reason: reason });
     }
@@ -590,6 +594,7 @@
           (messageMissingSlots.length ? 'Next: choose your ' + messageMissingSlots[0].label + ' to unlock' + (pricing.mode === 'fixed_total' && Number(pricing.fixedTotal) ? ' the ' + money(pricing.fixedTotal) + ' bundle.' : ' your discount.') :
           'Add ' + remaining + ' more ' + (remaining === 1 ? itemSingular : itemPlural) + ' to unlock your discount.');
       }
+      if (messageEl && giftSkipPending) messageEl.textContent = giftIssueMessage();
       if (nextDiscountEl) {
         var baseTier = pricingTiers.slice().sort(function (a, b) { return Number(a.minimum) - Number(b.minimum); })[0];
         var currentUnit = totals.tier ? Number(totals.tier.unitPrice) : (baseTier ? Number(baseTier.unitPrice) : Infinity);
@@ -625,6 +630,7 @@
         (totals.total < minimumCheckout ? 'Add ' + itemPlural + ' to get started' :
           (missingSlots.length && !allowPartialCheckout ? 'Choose your ' + missingSlots[0].label + checkoutReward :
             (missingSlots.length ? 'Checkout (' + money(totals.estimated) + ')' : checkoutLabel + ' (' + money(totals.estimated) + ')')));
+      if (giftSkipPending && !checkout.disabled) checkout.textContent = 'Continue without free gift';
     }
 
     function closeEditor() {
@@ -1223,7 +1229,7 @@
 
     function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
-    // kind: server | network | rejected
+    // kind: inventory | rate_limit | server | network | rejected
     async function addItems(list) {
       var response;
       try {
@@ -1237,7 +1243,12 @@
       if (response.ok) return response;
       var body = await response.json().catch(function () { return {}; });
       var text = String(body.description || body.message || '');
-      throw cartError(response.status >= 500 ? 'server' : 'rejected', text || 'The bundle could not be added.', response.status);
+      var retry = Number(response.headers.get('Retry-After')) || 0;
+      var kind = 'rejected';
+      if (response.status === 429 || response.status === 430) kind = 'rate_limit';
+      else if (response.status >= 500) kind = 'server';
+      else if (response.status === 422 && /sold out|out of stock|not available|unavailable|can only add|only have|are in your cart|no longer|insufficient/i.test(text)) kind = 'inventory';
+      throw cartError(kind, text || 'The bundle could not be added.', response.status, retry);
     }
 
     function isAmbiguous(error) { return !!error && (error.kind === 'network' || error.kind === 'server'); }
@@ -1293,15 +1304,49 @@
       return removeLines(bundleLines(cart, id));
     }
 
-    // Verify the new bundle, then remove every other line that belongs to this builder in one update.
-    async function finalizeBundle(keepId, expectedPaid) {
+    // Gifts are optional to pricing and validation. They never block the paid bundle,
+    // are added only when missing (a repeat add would merge into a second, paid unit),
+    // and report WHY they failed so the shopper is told the truth.
+    async function addMissingGifts(gifts, id) {
+      var cart = await readCart();
+      for (var attempt = 0; attempt < 2; attempt += 1) {
+        var have = stagedFor(cart, id).gifts;
+        var missing = gifts.filter(function (gift) { return (have[String(gift.id)] || 0) < gift.quantity; });
+        if (!missing.length) return null;
+        try {
+          await addItems(missing);
+          return null;
+        } catch (error) {
+          if (error.kind === 'inventory') return { kind: 'inventory' };
+          var transient = error.kind === 'rate_limit' || isAmbiguous(error);
+          if (!transient || attempt === 1) return { kind: error.kind === 'rate_limit' ? 'busy' : (error.kind === 'rejected' ? 'rejected' : 'network') };
+          await sleep(error.retryAfter ? Math.min(error.retryAfter * 1000, 3000) : 1200);
+          try { cart = await readCart(); } catch (readError) { return { kind: 'network' }; }
+        }
+      }
+      return null;
+    }
+
+    function giftIssueMessage() {
+      if (giftSkipReason === 'inventory') return 'Your free gift just sold out. Your bundle price is unchanged.';
+      return 'We could not add your free gift right now. Your bundle is saved and the price is unchanged. You can continue without it.';
+    }
+
+    // Verify the new bundle, trim any merged gift above its requested quantity,
+    // then remove every other line that belongs to this builder in one update.
+    async function finalizeBundle(keepId, expectedPaid, gifts) {
       var cart = await readCart();
       var updates = {};
       var paidQuantity = 0;
+      var wantedGifts = {};
+      gifts.forEach(function (gift) { wantedGifts[String(gift.id)] = gift.quantity; });
       (cart.items || []).forEach(function (line) {
         var props = line.properties || {};
         if (props[propNames.bundleId || '_bundle_id'] === keepId) {
-          if (!isGiftLine(line)) paidQuantity += line.quantity;
+          if (isGiftLine(line)) {
+            var wanted = wantedGifts[String(line.variant_id || line.id)] || 0;
+            if (line.quantity > wanted) updates[line.key] = wanted;
+          } else paidQuantity += line.quantity;
           return;
         }
         if (matchesBuilder(props)) updates[line.key] = 0;
@@ -1380,14 +1425,16 @@
       window.clCheckoutInProgress = true;
       checkout.disabled = true;
       var navigating = false;
+      var committed = false;
       var attemptId = null;
       try {
         try { await readCart(); } catch (readError) {
           reconciledCart = null;
           throw cartError('network', 'We could not check your cart. Please check your connection and try again.');
         }
+        var skipGifts = giftSkipPending;
         var current = buildSubmission(bundleId, totals);
-        if (cartAlreadyMatches(current.paid.concat(current.gifts))) {
+        if (cartAlreadyMatches(current.paid.concat(skipGifts ? [] : current.gifts))) {
           cacheSelection(true);
           await reconcilePromo();
           navigating = true;
@@ -1404,32 +1451,39 @@
         }
         attemptId = pendingAttempt.id;
         var next = buildSubmission(attemptId, totals);
-        var all = next.paid.concat(next.gifts);
         var expectedPaid = next.paid.reduce(function (sum, item) { return sum + item.quantity; }, 0);
-        var expectedAll = all.reduce(function (sum, item) { return sum + item.quantity; }, 0);
         checkout.textContent = 'Adding your bundle...';
 
         var staged = stagedFor(reconciledCart, attemptId);
-        if (staged.total !== expectedAll) {
+        if (staged.paid !== expectedPaid) {
           // Only lines carrying this attempt's own id are removed; the shopper's existing bundle is untouched.
           await removeLines(staged.lines, 'A previous attempt could not be cleared. Please try again.');
-          try { await addItems(all); } catch (addError) {
+          try { await addItems(next.paid); } catch (addError) {
             if (!isAmbiguous(addError)) throw addError;
             // Ambiguous: Shopify may have processed the request. Trust the cart, not the error.
             var after = null;
             try { after = await readCart(); } catch (readError) { after = null; }
-            if (!after || stagedFor(after, attemptId).total !== expectedAll) {
+            if (!after || stagedFor(after, attemptId).paid !== expectedPaid) {
               addError.unconfirmed = true;
               throw addError;
             }
           }
         }
 
-        await finalizeBundle(attemptId, expectedPaid);
-        // Committed: nothing below may remove the new bundle.
+        var giftIssue = null;
+        if (next.gifts.length && !skipGifts) giftIssue = await addMissingGifts(next.gifts, attemptId);
+
+        await finalizeBundle(attemptId, expectedPaid, skipGifts || giftIssue ? [] : next.gifts);
+        committed = true;
         bundleId = attemptId;
         pendingAttempt = null;
         cacheSelection(true);
+
+        if (giftIssue) {
+          giftSkipPending = true;
+          giftSkipReason = giftIssue.kind;
+          return;
+        }
         await reconcilePromo();
         navigating = true;
         goToCheckout();
@@ -1440,6 +1494,7 @@
         }
         var message = error && error.message || 'The bundle could not be added. Please try again.';
         if (error && error.unconfirmed) message = 'We could not confirm your bundle was saved. Tap checkout again; it will not be added twice.';
+        else if (error && error.kind === 'rate_limit') message = 'The store is busy. Please wait a moment and try again.';
         showError(message);
       } finally {
         if (!navigating) {

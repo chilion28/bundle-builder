@@ -171,6 +171,7 @@
                 "variantTitle": {{ gift_variant.title | json }},
                 "image": {% if cl_gift_image != blank %}{{ cl_gift_image | image_url: width: 160 | json }}{% else %}null{% endif %},
                 "price": {{ gift_variant.price | json }},
+                "available": {{ gift_variant.available | json }},
                 "label": {{ cl_gift_label | json }},
                 "quantity": 1,
                 "autoAdd": true
@@ -193,6 +194,7 @@
             "variantTitle": {{ gift_variant.title | json }},
             "image": {% if cl_gift_image != blank %}{{ cl_gift_image | image_url: width: 160 | json }}{% else %}null{% endif %},
             "price": {{ gift_variant.price | json }},
+            "available": {{ gift_variant.available | json }},
             "label": {{ cl_gift_label | json }},
             "quantity": 1,
             "autoAdd": true
@@ -211,6 +213,7 @@
             "variantTitle": {{ cl_gift_variants.title | json }},
             "image": {% if cl_gift_image != blank %}{{ cl_gift_image | image_url: width: 160 | json }}{% else %}null{% endif %},
             "price": {{ cl_gift_variants.price | json }},
+            "available": {{ cl_gift_variants.available | json }},
             "label": {{ cl_gift_label | json }},
             "quantity": 1,
             "autoAdd": true
