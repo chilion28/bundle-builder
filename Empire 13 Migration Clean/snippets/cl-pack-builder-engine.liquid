@@ -2396,7 +2396,12 @@ function initClPackBuilder() {
       const imageEl = modal.querySelector('[data-cl-modal-image]');
       if (imageEl) { imageEl.src = item.image; imageEl.alt = item.title; }
       modal.querySelector('[data-cl-modal-price]').textContent = money(item.price);
-      modal.querySelector('[data-cl-modal-variant]').textContent = item.variant ? `Color: ${item.variant}` : '';
+      const modalVarEl = modal.querySelector('[data-cl-modal-variant]');
+      const isDefaultVar = !item.variant || /^default title$/i.test(String(item.variant).trim());
+      if (modalVarEl) {
+        modalVarEl.textContent = isDefaultVar ? '' : `Color: ${item.variant}`;
+        modalVarEl.hidden = isDefaultVar;
+      }
       modal.querySelector('[data-cl-modal-description]').innerHTML = '';
       const thumbs = modal.querySelector('[data-cl-modal-thumbs]'); if (thumbs) thumbs.innerHTML = '';
       setupModalPersonalization(modalEditingData, item.personalization || {});
@@ -3350,7 +3355,7 @@ list.innerHTML = groups.map(group => {
             <div class="cl-golf-summary-variant-row cl-is-personalized">
               <img src="${item.image}" alt="">
               <div class="cl-golf-summary-variant">
-                ${item.variant ? `<div>${escapeHtml(item.variant)}</div>` : ''}
+                ${item.variant && !/^default title$/i.test(String(item.variant).trim()) ? `<div>${escapeHtml(item.variant)}</div>` : ''}
                                 <div class="cl-perso-lines">${lines}</div>
                 <div class="cl-perso-actions">
                   <button type="button" data-cl-edit-key="${pkey}">Edit</button>
@@ -3364,12 +3369,19 @@ list.innerHTML = groups.map(group => {
               </div>
             </div>`;
         }
+        const nonPersoKey = escapeHtml(item.key);
+        const nonPersoHandle = escapeHtml(item.handle || '');
+        const nonPersoVar = item.variant && !/^default title$/i.test(String(item.variant).trim()) ? escapeHtml(item.variant) : '';
         return `
         <div class="cl-golf-summary-variant-row">
           <img src="${escapeHtml(item.image)}" alt="">
 
           <div class="cl-golf-summary-variant">
-            ${item.variant || ''}
+            ${nonPersoVar ? `<div>${nonPersoVar}</div>` : ''}
+            <div class="cl-perso-actions">
+              ${nonPersoHandle ? `<button type="button" data-cl-hat-edit-handle="${nonPersoHandle}">Edit</button>` : ''}
+              <button type="button" data-cl-remove-key="${nonPersoKey}">Remove</button>
+            </div>
           </div>
 
           <div class="cl-golf-summary-qty">
@@ -4608,6 +4620,16 @@ if (milestoneDot) {
     if (editBtn) {
       const item = selected.get(editBtn.getAttribute('data-cl-edit-key'));
       if (item) openPersonalizationEditor(item);
+      return;
+    }
+
+    const hatEditBtn = event.target.closest('[data-cl-hat-edit-handle]');
+    if (hatEditBtn) {
+      const handle = hatEditBtn.getAttribute('data-cl-hat-edit-handle');
+      const summaryEl = document.querySelector('.cl-golf-summary');
+      if (summaryEl) summaryEl.classList.remove('is-mobile-open');
+      const card = handle && document.querySelector(`[data-cl-card][data-handle="${CSS.escape(handle)}"]`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
