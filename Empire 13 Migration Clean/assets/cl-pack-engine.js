@@ -140,6 +140,7 @@
     var reconciledCart = null;
     var userHasInteracted = false;
     var restoring = false;
+    var cachedDraft = null;
     var editingSelectionId = '';
     var editorSourceCard = null;
     var editorSelectionId = '';
@@ -268,7 +269,7 @@
         slots: hasSlots ? slotStates() : []
       };
     }
-    function cacheSelection() {
+    function cacheSelection(submitted) {
       try {
         if (!selected.size) {
           window.sessionStorage.removeItem(selectionCacheKey);
@@ -276,6 +277,8 @@
         }
         window.sessionStorage.setItem(selectionCacheKey, JSON.stringify({
           bundleId: bundleId,
+          submitted: submitted === true,
+          savedAt: Date.now(),
           items: Array.from(selected.values()).map(function (item) {
             return {
               variantId: item.variantId,
@@ -294,6 +297,7 @@
       try {
         var cached = JSON.parse(window.sessionStorage.getItem(selectionCacheKey) || 'null');
         if (!cached || !Array.isArray(cached.items) || !cached.items.length) return false;
+        if (cached.savedAt && Date.now() - cached.savedAt > 24 * 60 * 60 * 1000) { clearSelectionCache(); return false; }
         var restored = new Map();
         var restoredTotal = 0;
         if (cached.bundleId) bundleId = cached.bundleId;
@@ -313,6 +317,7 @@
         });
         if (!restored.size) { clearSelectionCache(); return false; }
         selected = restored;
+        cachedDraft = { bundleId: bundleId, submitted: cached.submitted === true };
         return true;
       } catch (error) {
         clearSelectionCache();
@@ -1054,6 +1059,7 @@
           return matchesBuilder(line.properties) && (line.properties || {})[propNames.bundleItem || '_bundle_item'] === 'true';
         });
         if (!candidate.length) {
+          if (cachedDraft && !cachedDraft.submitted && selected.size) { render(); return; }
           selected.clear();
           clearSelectionCache();
           render();
@@ -1254,7 +1260,7 @@
       checkout.disabled = true;
       try { await readCart(); } catch (error) { reconciledCart = null; }
       if (cartAlreadyMatches(items)) {
-        cacheSelection();
+        cacheSelection(true);
         try { if (typeof window.CLFreeGiftBuy2Reconcile === 'function') await window.CLFreeGiftBuy2Reconcile(); } catch (promoError) {}
         window.location.assign((config.checkout || {}).destination || '/checkout');
         return;
@@ -1273,7 +1279,7 @@
           throw new Error(body.description || body.message || 'The bundle could not be added.');
         }
         reconciledCart = null;
-        cacheSelection();
+        cacheSelection(true);
         if (typeof window.CLFreeGiftBuy2Reconcile === 'function') await window.CLFreeGiftBuy2Reconcile();
         window.location.assign((config.checkout || {}).destination || '/checkout');
       } catch (error) {
@@ -1310,7 +1316,7 @@
         });
         if (!lines.length) {
           // The cart no longer holds this bundle: keep the selection as an unsubmitted draft.
-          if (selected.size) { bundleId = uid(builder.key); }
+          if (selected.size) { bundleId = uid(builder.key); cacheSelection(false); }
           render();
           return;
         }
