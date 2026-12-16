@@ -734,7 +734,13 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
 .bundle-text-form [data-cl-shared-block] {
   display: flex !important;
   flex-direction: column !important;
-  gap: 8px !important;
+  gap: 10px !important;
+  margin: 0 !important;
+}
+.bundle-text-form [data-cl-shared-block] > div {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
   margin: 0 !important;
 }
 .bundle-text-form .cl-pack-shared-text {
@@ -742,6 +748,9 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
   flex-direction: column !important;
   gap: 4px !important;
   margin: 0 !important;
+}
+.bundle-text-form .cl-pack-shared-text + .cl-pack-shared-text {
+  margin-top: 2px !important;
 }
 .bundle-text-form .cl-pack-shared-text input {
   width: 100% !important;
@@ -751,8 +760,11 @@ html:has(link[rel="canonical"]:is([href$="/collections/us-license-plate-enamel-p
   font-size: 13px !important;
   box-sizing: border-box !important;
 }
-.bundle-text-form .cl-pack-second-line {
-  margin: 2px 0 0 !important;
+.bundle-text-form .cl-pack-second-line,
+.bundle-text-form .cl-pack-second-line label {
+  min-height: auto !important;
+  margin: 0 !important;
+  padding: 2px 0 !important;
 }
 .bundle-text-form .cl-pack-second-line p,
 .bundle-text-form .gp-accordion-item_body [data-gp-text],
