@@ -1,0 +1,203 @@
+/* =====================================================================
+   6-HAT BUNDLE HERO: "Bundle & Save"  (GemPages Custom CSS)
+   Cleaned 2026-12-14 from the pasted page CSS. Tested live on
+   /products/6-pack-custom-us-license-plate-bundle-mix-and-match.
+
+   Uses classes and structure only (no GemPages element IDs), so it keeps
+   working when the hero is copied to another page. Classes it relies on:
+   .cl-hero (hero row)  .cl-eyebrow  .cl-bfcm-row  .cl-bf-heading
+   .cl-cm-heading  .cl-amp  .cl-hats  .cl-price-wrap  .cl-price
+   Optional: .cl-pricing-callout
+
+   The row after the one holding .cl-bfcm-row is the description. The row
+   after that is the CTA button.
+
+   1. All screens   2. Desktop + tablet   3. Phones
+   ===================================================================== */
+
+
+/* ---------- 1. ALL SCREENS ---------- */
+
+/* Headline sizes (phones are set in section 3) */
+:is(.cl-bf-heading, .cl-cm-heading, .cl-amp) .gp-text-instant {
+  --size: clamp(1.75rem, 7vw, 164px) !important;
+  --size-tablet: clamp(1.75rem, 7vw, 164px) !important;
+}
+.cl-hats .gp-text-instant {
+  --size: clamp(1rem, 5.6vw, 110px) !important;
+  --size-tablet: clamp(1rem, 5.6vw, 110px) !important;
+}
+.cl-price .gp-text-instant {
+  --size: clamp(2rem, 13vw, 240px) !important;
+  --size-tablet: clamp(2rem, 13vw, 240px) !important;
+}
+
+/* Text wrapping: stops words being clipped or split */
+:is(.cl-bf-heading, .cl-cm-heading, .cl-amp, .cl-hats, .cl-price) .gp-text-instant {
+  line-height: 1 !important;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+
+/* Group the columns centered, plus the -2deg tilt.
+   (Remove .cl-eyebrow from this list if you want the eyebrow level.) */
+.cl-bfcm-row, .cl-price-wrap, .cl-eyebrow {
+  justify-content: center !important;
+  align-items: center !important;
+  transform: rotate(-2deg) !important;
+  transform-origin: center center !important;
+}
+.cl-hats .gp-text-instant {
+  transform: rotate(-2deg) !important;
+  transform-origin: center center !important;
+}
+
+/* "&" stays level with "Bundle" and "Save" at every width */
+.cl-bfcm-row { align-items: start !important; }
+.cl-bfcm-row > * { align-self: start !important; }
+.cl-bfcm-row .cl-amp { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+/* Eyebrow ("Build your custom 6-pack") */
+.cl-eyebrow .gp-text-instant {
+  --size: clamp(11px, 1.35vw, 32px) !important;
+  --size-tablet: clamp(11px, 1.35vw, 32px) !important;
+  --size-mobile: clamp(12px, 3.6vw, 18px) !important;
+  --ls: .12em !important;
+  --ls-tablet: .12em !important;
+  --ls-mobile: .12em !important;
+  --lh: 130% !important;
+  --lh-tablet: 130% !important;
+  --lh-mobile: 125% !important;
+}
+
+/* Description under the price */
+gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant {
+  --size: clamp(13px, 1.15vw, 28px) !important;
+  --size-tablet: clamp(13px, 1.15vw, 28px) !important;
+  --size-mobile: clamp(13px, 3.6vw, 17px) !important;
+  --lh: 135% !important;
+  --lh-tablet: 135% !important;
+  --lh-mobile: 135% !important;
+  --w: 40vw !important;
+  --w-tablet: 42vw !important;
+  --w-mobile: 100% !important;
+  max-width: 100%;
+}
+gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant p { text-wrap: balance; }
+
+/* Callout badge never rides above the menu drawer */
+.cl-pricing-callout { z-index: 1 !important; }
+
+
+/* ---------- 2. DESKTOP + TABLET ---------- */
+
+@media (min-width: 768px) {
+  .cl-eyebrow .gp-text-instant p { white-space: nowrap !important; }
+
+  /* Callout badge: free it from its tiny column, then pin it */
+  div:has(> .cl-pricing-callout) {
+    position: static !important;
+    overflow: visible !important;
+  }
+  .cl-pricing-callout {
+    position: absolute !important;
+    width: clamp(150px, 15vw, 250px) !important;
+    height: clamp(150px, 15vw, 250px) !important;
+    max-width: none !important;
+    left: auto !important;
+    right: 2vw !important;   /* more negative = further right over the hats */
+    top: -5vw !important;    /* smaller = higher up */
+    margin: 0 !important;
+  }
+}
+
+
+/* ---------- 3. PHONES ---------- */
+
+@media (max-width: 767px) {
+
+  /* Headline */
+  :is(.cl-bf-heading, .cl-cm-heading, .cl-amp) .gp-text-instant {
+    --size-mobile: clamp(1.75rem, 9vw, 44px) !important;
+  }
+  .cl-bfcm-row { column-gap: .4em !important; }
+
+  /* Eyebrow: ONE line, centered. (gp-row.cl-eyebrow beats GemPages' own
+     max-width and the generic row rules.) */
+  gp-row.cl-eyebrow {
+    width: 100% !important;
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  gp-row.cl-eyebrow .gp-flex { justify-content: center !important; }
+  gp-row.cl-eyebrow .gp-text-instant.gp-text {
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    text-align: center !important;
+  }
+  gp-row.cl-eyebrow .gp-text-instant p {
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  /* Description row: full width, centered, tight to the price */
+  gp-row:has(.cl-bfcm-row) + gp-row {
+    width: 100% !important;
+    margin: 6px 0 0 !important;
+    padding: 0 22px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  gp-row:has(.cl-bfcm-row) + gp-row > *,
+  gp-row:has(.cl-bfcm-row) + gp-row > div > div { width: 100% !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row .gp-flex { justify-content: center !important; }
+  gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant {
+    max-width: 27em !important;
+    text-align: center !important;
+  }
+  gp-row:has(.cl-bfcm-row) + gp-row .gp-text-instant p {
+    text-shadow: 0 1px 3px #000, 0 0 10px #000;
+  }
+  /* CTA row right after it: no extra gap */
+  gp-row:has(.cl-bfcm-row) + gp-row + gp-row { margin-top: 0 !important; }
+
+  /* Show the hero CTA on phones. The theme hides hero buttons that link to
+     the builder as "duplicates" of the sticky dock; we want this one. */
+  .cl-hero a.gp-button-base[data-cl-guided-mobile-duplicate] {
+    display: inline-flex !important;
+  }
+
+  /* Hats: drawn from the mobile background image (Hero-LP-HAT-mobile,
+     756x1344), full width, fading in from the page color at the top.
+     If the image changes, re-check the size and position numbers. */
+  .cl-hero {
+    --cl-u: min(1vw, 4.8px);
+    background-color: #05060a !important;
+    background-size: 0 0 !important;   /* hidden here, redrawn by ::after */
+    padding-bottom: 12px !important;
+  }
+  .cl-hero::after {
+    content: "";
+    display: block;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(100 * var(--cl-u));
+    height: calc(96 * var(--cl-u));
+    margin-top: calc(-8 * var(--cl-u));   /* tuck the empty top under the button */
+    pointer-events: none;
+    background-image: inherit;
+    background-repeat: no-repeat;
+    background-size: calc(100 * var(--cl-u)) auto;
+    background-position: 0 calc(-62.2 * var(--cl-u));
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 15%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 15%, #000 92%, transparent 100%);
+  }
+}
+
+/* Small phones: no sideways scroll (applies to the whole page) */
+@media (max-width: 425px) {
+  html, body { overflow-x: hidden; }
+}
