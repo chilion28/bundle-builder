@@ -64,6 +64,10 @@ function createApi(store, token) {
       });
       if (r.status === 429 || r.status >= 500) { await new Promise((s) => setTimeout(s, attempt * 1000)); continue; }
       const j = await r.json().catch(() => ({}));
+      if (j.errors?.some(e => e.extensions?.code === 'THROTTLED')) {
+        await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+        continue;
+      }
       if (!r.ok) throw new Error(`Admin API ${r.status}: ${JSON.stringify(j).slice(0, 300)}`);
       if (j.errors) throw new Error(`GraphQL: ${JSON.stringify(j.errors).slice(0, 400)}`);
       return j.data;
@@ -72,14 +76,15 @@ function createApi(store, token) {
   };
 }
 
+import { lineReader } from './order-lines.mjs';
+const lines = lineReader('title variantTitle');
 const ORDERS_QUERY = `
   query AiHatOrders($cursor: String) {
     orders(first: 50, after: $cursor, reverse: true, sortKey: CREATED_AT, query: "status:any") {
       pageInfo { hasNextPage endCursor }
       edges { node {
         id name createdAt closed displayFulfillmentStatus
-        lineItems(first: 25) { edges { node { id title quantity variantTitle customAttributes { key value } } } }
-      } }
+        ${lines.first} } }
     }
   }`;
 
@@ -98,14 +103,15 @@ export async function getJobs({ days = 60, scanLimit = 1000 } = {}) {
     for (const { node: o } of conn.edges) {
       scanned += 1;
       if (new Date(o.createdAt).getTime() < cutoff) return { store, jobs };
-      for (const { node: li } of o.lineItems.edges) {
+      for (const li of await lines.read(gql, o)) {
+        if ((li.currentQuantity ?? li.quantity) < 1) continue;
         const a = Object.fromEntries((li.customAttributes || []).map((x) => [x.key, x.value]));
         const print = pick(a, P.print);
         if (!print) continue;
         jobs.push({
           order: o.name, orderId: o.id.split('/').pop(), lineId: (li.id || '').split('/').pop(), createdAt: o.createdAt,
           fulfillment: o.displayFulfillmentStatus, archived: o.closed,
-          title: li.title, variant: li.variantTitle || '', qty: li.quantity,
+          title: li.title, variant: li.variantTitle || '', qty: li.currentQuantity ?? li.quantity,
           shape: a[P.shape] || '', print,
           original: pick(a, P.original), pdf: pick(a, P.pdf), preview: pick(a, P.preview),
           score: pick(a, P.score), text: pick(a, P.text), textColor: pick(a, P.textColor),

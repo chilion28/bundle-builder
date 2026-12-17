@@ -56,13 +56,13 @@ async function pngSize(url) {
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 }
 
+import { lineReader } from './order-lines.mjs';
+const lines = lineReader('');
 const ORDERS_QUERY = `
   query VerifyAiHat($cursor: String) {
     orders(first: 50, after: $cursor, reverse: true, sortKey: CREATED_AT) {
       pageInfo { hasNextPage endCursor }
-      edges { node { name createdAt lineItems(first: 25) { edges { node {
-        customAttributes { key value }
-      } } } } }
+      edges { node { id name createdAt ${lines.first} } }
     }
   }`;
 
@@ -84,22 +84,7 @@ async function main() {
     return j.data;
   };
 
-  const cutoff = Date.now() - days * 864e5;
-  const jobs = [];
-  let cursor = null;
-  outer: while (true) {
-    const conn = (await gql(ORDERS_QUERY, { cursor })).orders;
-    for (const { node: o } of conn.edges) {
-      if (new Date(o.createdAt).getTime() < cutoff) break outer;
-      for (const { node: li } of o.lineItems.edges) {
-        const a = Object.fromEntries(li.customAttributes.map((x) => [x.key, x.value]));
-        const print = a['_Artwork Print'] || a['_Artwork URL'];
-        if (print) jobs.push({ order: o.name, shape: a['Patch Shape'] || '?', text: a['Custom Text'] || '', print });
-      }
-    }
-    if (!conn.pageInfo.hasNextPage) break;
-    cursor = conn.pageInfo.endCursor;
-  }
+  const jobs = await collectPrints(gql, days);
 
   if (!jobs.length) { console.log(`\nNo AI Hat orders in the last ${days} days.\n`); return; }
 
@@ -131,4 +116,26 @@ async function main() {
   process.exitCode = bad ? 1 : 0;
 }
 
-main().catch((e) => { console.error('\n' + (e.message || e) + '\n'); process.exit(1); });
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error('\n' + (e.message || e) + '\n'); process.exit(1); });
+
+export async function collectPrints(gql, days) {
+  const cutoff = Date.now() - days * 864e5;
+  const jobs = [];
+  let cursor = null;
+  outer: while (true) {
+    const conn = (await gql(ORDERS_QUERY, { cursor })).orders;
+    for (const { node: o } of conn.edges) {
+      if (new Date(o.createdAt).getTime() < cutoff) break outer;
+      for (const li of await lines.read(gql, o)) {
+        if ((li.currentQuantity ?? li.quantity) < 1) continue;
+        const a = Object.fromEntries(li.customAttributes.map((x) => [x.key, x.value]));
+        const print = a['_Artwork Print'] || a['_Artwork URL'];
+        if (print) jobs.push({ order: o.name, shape: a['Patch Shape'] || '?', text: a['Custom Text'] || '', print });
+      }
+    }
+    if (!conn.pageInfo.hasNextPage) break;
+    cursor = conn.pageInfo.endCursor;
+  }
+
+  return jobs;
+}

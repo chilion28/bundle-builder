@@ -112,6 +112,10 @@ function createApi({ store, token }) {
         continue;
       }
       const payload = await res.json().catch(() => ({}));
+      if (payload.errors?.some(e => e.extensions?.code === 'THROTTLED')) {
+        await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+        continue;
+      }
       if (!res.ok) throw new Error(`Admin API ${res.status}: ${JSON.stringify(payload).slice(0, 300)}`);
       if (payload.errors) throw new Error(`GraphQL: ${JSON.stringify(payload.errors).slice(0, 400)}`);
       return payload.data;
@@ -121,6 +125,8 @@ function createApi({ store, token }) {
 }
 
 /* ----------------------------------------------------------------- fetch --- */
+import { lineReader } from './order-lines.mjs';
+const lines = lineReader('title variantTitle');
 const ORDERS_QUERY = `
   query AiHatOrders($cursor: String) {
     orders(first: 50, after: $cursor, reverse: true, sortKey: CREATED_AT, query: "status:any") {
@@ -131,13 +137,7 @@ const ORDERS_QUERY = `
         createdAt
         closed
         displayFulfillmentStatus
-        lineItems(first: 25) { edges { node {
-          title
-          quantity
-          variantTitle
-          customAttributes { key value }
-        } } }
-      } }
+        ${lines.first} } }
     }
   }`;
 
@@ -146,7 +146,7 @@ const pick = (attrs, keys) => {
   return '';
 };
 
-async function collectJobs(graphql, { days, scanLimit }) {
+export async function collectJobs(graphql, { days, scanLimit }) {
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
   const jobs = [];
   let cursor = null;
@@ -158,7 +158,8 @@ async function collectJobs(graphql, { days, scanLimit }) {
     for (const { node: order } of conn.edges) {
       scanned += 1;
       if (new Date(order.createdAt).getTime() < cutoff) return jobs;   // sorted desc — done
-      for (const { node: li } of order.lineItems.edges) {
+      for (const li of await lines.read(graphql, order)) {
+        if ((li.currentQuantity ?? li.quantity) < 1) continue;
         const attrs = Object.fromEntries((li.customAttributes || []).map((a) => [a.key, a.value]));
         const print = pick(attrs, P.print);
         if (!print) continue;                                          // not an AI-Hat line
@@ -170,7 +171,7 @@ async function collectJobs(graphql, { days, scanLimit }) {
           archived: order.closed,
           title: li.title,
           variant: li.variantTitle || '',
-          qty: li.quantity,
+          qty: li.currentQuantity ?? li.quantity,
           shape: attrs[P.shape] || '',
           print,
           original: pick(attrs, P.original),
@@ -445,7 +446,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((err) => {
   console.error('\n' + (err && err.message ? err.message : err) + '\n');
   process.exit(1);
 });
